@@ -77,6 +77,7 @@ spray-painter-style-airlockstandard-medical = Медичний
 spray-painter-style-airlockstandard-salvage = Шахтарський
 spray-painter-style-airlockstandard-science = Науковий
 spray-painter-style-airlockstandard-security = Служба безпеки
+spray-painter-style-airlockstandard-service = Сервіс
 spray-painter-style-airlockstandard-virology = Вірусологія
 
 spray-painter-style-airlockglass-atmospherics = Атмос

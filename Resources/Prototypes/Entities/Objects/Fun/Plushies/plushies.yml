@@ -320,7 +320,7 @@
 
 - type: entity
   parent: BasePlushieSmall
-  id: PlushieArachind
+  id: PlushieArachnid
   name: плюшевий арахнід
   description: "Чарівна м'яка іграшка, що нагадує павука. На дотик шовковиста."
   components:
