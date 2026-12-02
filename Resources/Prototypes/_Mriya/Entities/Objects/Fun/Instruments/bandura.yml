@@ -1,0 +1,18 @@
+﻿- type: entity
+  parent: BaseStringInstrumentClothing
+  id: MRBanduraInstrument
+  name: бандура
+  description: Давній струнний інструмент сліпих музикантів.
+  components:
+  - type: Instrument
+    program: 0
+    bank: 10 # Defined in Bandura.sf2
+  - type: Sprite
+    sprite: _Mriya/Objects/Fun/Instruments/bandura.rsi
+  - type: Wieldable
+    unwieldOnUse: false
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - belt
+    - back
