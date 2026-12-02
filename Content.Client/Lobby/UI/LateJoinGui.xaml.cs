@@ -44,7 +44,6 @@ namespace Content.Client.Lobby.UI
         private readonly Dictionary<NetEntity, Dictionary<string, BoxContainer>> _jobCategories = new();
         private readonly List<ScrollContainer> _jobLists = new();
 
-        private int? _selectedSlot;
         private NetEntity? _selectedStation;
         private string? _selectedJobId;
 
@@ -92,7 +91,6 @@ namespace Content.Client.Lobby.UI
                 var characterPickerButton =
                     new CharacterPickerButton(_prototypeManager, _playerManager, group, profile, isSelected, true);
                 CharacterList.AddChild(characterPickerButton);
-                _selectedSlot = slot;
                 characterPickerButton.OnPressed += _ =>
                 {
                     _preferencesManager.SelectCharacter(slot);
@@ -403,13 +401,14 @@ namespace Content.Client.Lobby.UI
 
         private void JoinButtonPressed()
         {
-            if (_selectedStation == null || _selectedJobId == null || _selectedSlot == null)
+            var selectedSlot = _preferencesManager.Preferences?.SelectedCharacterIndex;
+            if (_selectedStation == null || _selectedJobId == null || selectedSlot == null)
             {
                 JoinButton.Disabled = true;
                 return;
             }
             _sawmill.Info($"Late joining as ID: {_selectedJobId}");
-            _consoleHost.ExecuteCommand($"joingame {_selectedSlot} {CommandParsing.Escape(_selectedJobId)} {_selectedStation}");
+            _consoleHost.ExecuteCommand($"joingame {selectedSlot} {CommandParsing.Escape(_selectedJobId)} {_selectedStation}");
             Close();
         }
 
@@ -417,7 +416,7 @@ namespace Content.Client.Lobby.UI
         {
             base.ExitedTree();
 
-            _jobRequirements.Updated -= UpdateUI;
+            _jobRequirements.Updated -= UpdateJobList;
             _lobbyController.CharacterSetupChanged -= UpdateUI;
             _gameTicker.LobbyJobsAvailableUpdated -= UpdateJobList;
         }
