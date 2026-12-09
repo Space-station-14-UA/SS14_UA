@@ -60,6 +60,10 @@
   - MRplushieTeri
   - MRplushieSenseiCar
   - MRplushieLizardRanquill
+  - PlushieSharkBlue
+  - PlushieSharkPink
+  - PlushieSharkGrey
+  - HandheldStationMap
 
 - type: loadoutGroup
   id: AssistiveItems
