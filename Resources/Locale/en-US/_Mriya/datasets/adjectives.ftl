@@ -798,9 +798,9 @@ adjectives-dataset-133 =
   }
 adjectives-dataset-134 =
   { GENDER($ent) ->
-    *[male] огид
-    [female] огид
-    [neuter] огид
+    *[male] огидний
+    [female] огидна
+    [neuter] огидне
   }
 adjectives-dataset-135 =
   { GENDER($ent) ->
