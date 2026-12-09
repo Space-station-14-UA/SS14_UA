@@ -1,2 +1,2 @@
-ent-MobMothroach =
+ent-MobMothroach = тарганоміль
   .gender = female

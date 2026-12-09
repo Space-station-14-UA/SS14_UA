@@ -1,2 +1,2 @@
-ent-MobMoproach =
+ent-MobMoproach = шваброміль
   .gender = female
