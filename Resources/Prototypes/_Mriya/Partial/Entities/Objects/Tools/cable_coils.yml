@@ -1,0 +1,83 @@
+- type: entity
+  id: IPCHealingContainer
+  abstract: true
+  components:
+  - type: Healing
+    damageContainers:
+      - Silicon
+      - IPC
+
+- type: !PartialOnly entity
+  id: CableHVStack
+  description: Кабелі для високої напруги, використовуються для підключення генераторів електрики до надпотужного обладнання, підстанцій та НАМів. Також ними можна ремонтувати ІПШ з гарною ефективністю.
+  components:
+  - type: Healing
+    delay: 0.6
+    damageContainers:
+      - Silicon
+      - IPC
+    damage:
+      types:
+        Heat: -2
+        Cold: -2
+        Shock: -2 
+        Caustic: -2
+    healingBeginSound:
+      path: "/Audio/Items/Medical/brutepack_begin.ogg"
+      params:
+        volume: 1.0
+        variation: 0.125
+    healingEndSound:
+      path: "/Audio/Items/Medical/brutepack_end.ogg"
+      params:
+        volume: 1.0
+        variation: 0.125
+        
+        
+- type: !PartialOnly entity
+  id: CableMVStack
+  parent: IPCHealingContainer
+  description: Кабелі для середньої напруги, використовуються для підключення підстанцій до зональних контролерів живлення (ЗКЖ), а також для живлення ще деяких пристроїв, таких, як випромінювачі. Також ними можна ремонтувати ІПШ з непоганю ефективністю.
+  components:
+  - type: Healing
+    delay: 0.6
+    damage:
+      types:
+        Heat: -1.8
+        Cold: -1.8
+        Shock: -1.8 
+        Caustic: -1.8
+    healingBeginSound:
+      path: "/Audio/Items/Medical/brutepack_begin.ogg"
+      params:
+        volume: 1.0
+        variation: 0.125
+    healingEndSound:
+      path: "/Audio/Items/Medical/brutepack_end.ogg"
+      params:
+        volume: 1.0
+        variation: 0.125
+        
+- type: !PartialOnly entity
+  id: CableApcStack
+  parent: IPCHealingContainer
+  description: Кабелі для низької напруги, використовуються для підключення ЗКЖ до інших машин абощо. Також ними можна ремонтувати ІПШ з невеликою ефективністю.
+  components:
+  - type: Healing
+    delay: 0.6
+    damage:
+      types:
+        Heat: -1.6
+        Cold: -1.6
+        Shock: -1.6 
+        Caustic: -1.6
+    healingBeginSound:
+      path: "/Audio/Items/Medical/brutepack_begin.ogg"
+      params:
+        volume: 1.0
+        variation: 0.125
+    healingEndSound:
+      path: "/Audio/Items/Medical/brutepack_end.ogg"
+      params:
+        volume: 1.0
+        variation: 0.125
