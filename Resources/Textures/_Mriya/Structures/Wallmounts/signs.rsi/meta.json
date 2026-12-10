@@ -1,0 +1,303 @@
+{
+    "version": 1,
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from https://github.com/discordia-space/CEV-Eris at commit 4e0bbe682d0a00192d24708fdb7031008aa03f18 and bee station at commit https://github.com/BeeStation/BeeStation-Hornet/commit/13dd5ac712385642574138f6d7b30eea7c2fab9c, Job signs by EmoGarbage404 (github) with inspiration from yogstation and tgstation, 'direction_exam' and 'direction_icu' made by rosieposieeee (github), 'direction_atmos' made by SlamBamActionman, 'vox' based on sprites taken from vgstation13 at https://github.com/vgstation-coders/vgstation13/blob/e7f005f8b8d3f7d89cbee3b87f76c23f9e951c27/icons/obj/decals.dmi, 'direction_pods' derived by WarPigeon from existing directional signs., 'detective' derived by Soupkilove from existing security sign, direction_evac_glow made by moomoobeef based on existing direction_evac, 'arrivals' made by SlamBamActionman",
+    "states": [
+        {
+            "name": "ai"
+        },
+        {
+            "name": "vault"
+        },
+        {
+            "name": "xenoarch"
+        },
+        {
+            "name": "anomaly"
+        },
+        {
+            "name": "arcade"
+        },
+        {
+            "name": "armory"
+        },
+        {
+            "name": "barbershop"
+        },
+        {
+            "name": "ass"
+        },
+        {
+            "name": "atmos"
+        },
+        {
+            "name": "bar"
+        },
+        {
+            "name": "biblio"
+        },
+        {
+            "name": "bridge"
+        },
+        {
+            "name": "cargo"
+        },
+        {
+            "name": "cargo_dock"
+        },
+        {
+            "name": "chapel"
+        },
+        {
+            "name": "chem"
+        },
+        {
+            "name": "chem2"
+        },
+        {
+            "name": "commander"
+        },
+        {
+            "name": "conference_room"
+        },
+        {
+            "name": "deathsposal"
+        },
+        {
+            "name": "detective"
+        },
+        {
+            "name": "direction_atmos",
+            "directions": 4
+        },
+        {
+            "name": "direction_bar",
+            "directions": 4
+        },
+        {
+            "name": "direction_exam",
+            "directions": 4
+        },
+        {
+            "name": "direction_icu",
+            "directions": 4
+        },
+        {
+            "name": "direction_janitor",
+            "directions": 4
+        },
+        {
+            "name": "direction_food",
+            "directions": 4
+        },
+        {
+            "name": "direction_hop",
+            "directions": 4
+        },
+        {
+            "name": "direction_library",
+            "directions": 4
+        },
+        {
+            "name": "direction_chemistry",
+            "directions": 4
+        },
+        {
+            "name": "direction_eng",
+            "directions": 4
+        },
+        {
+            "name": "direction_evac",
+            "directions": 4
+        },
+        {
+            "name": "direction_evac_glow",
+            "directions": 4
+        },
+        {
+            "name": "direction_supply",
+            "directions": 4
+        },
+        {
+            "name": "direction_bridge",
+            "directions": 4
+        },
+        {
+            "name": "direction_med",
+            "directions": 4
+        },
+        {
+            "name": "direction_sci",
+            "directions": 4
+        },
+        {
+            "name": "direction_sec",
+            "directions": 4
+        },
+        {
+            "name": "direction_brig",
+            "directions": 4
+        },
+        {
+            "name": "direction_chapel",
+            "directions": 4
+        },
+        {
+            "name": "direction_hydro",
+            "directions": 4
+        },
+        {
+            "name": "direction_dorms",
+            "directions": 4
+        },
+        {
+            "name": "direction_cryo",
+            "directions": 4
+        },
+        {
+            "name": "direction_gravity",
+            "directions": 4
+        },
+        {
+            "name": "direction_salvage",
+            "directions": 4
+        },
+        {
+            "name": "direction_wash",
+            "directions": 4
+        },
+        {
+            "name": "dock"
+        },
+        {
+            "name": "doors"
+        },
+        {
+            "name": "eng"
+        },
+        {
+            "name": "engine"
+        },
+        {
+            "name": "eva"
+        },
+        {
+            "name": "examroom"
+        },
+        {
+            "name": "cloning"
+        },
+        {
+            "name": "gravi"
+        },
+        {
+            "name": "hydro"
+        },
+        {
+            "name": "hydro2"
+        },
+        {
+            "name": "hydro3"
+        },
+        {
+            "name": "hydro4"
+        },
+        {
+            "name": "janitor"
+        },
+        {
+            "name": "law"
+        },
+        {
+            "name": "mail"
+        },
+        {
+            "name": "medbay"
+        },
+        {
+            "name": "morgue"
+        },
+        {
+            "name": "news"
+        },
+        {
+            "name": "kitchen"
+        },
+        {
+            "name": "drama1"
+        },
+        {
+            "name": "drama2"
+        },
+        {
+            "name": "drama3"
+        },
+        {
+            "name": "nosmoking2"
+        },
+        {
+            "name": "surgery"
+        },
+        {
+            "name": "pods"
+        },
+        {
+            "name": "prison"
+        },
+        {
+            "name": "psychology"
+        },
+        {
+            "name": "rnd"
+        },
+        {
+            "name": "robo"
+        },
+        {
+            "name": "salvage"
+        },
+        {
+            "name": "sci"
+        },
+        {
+            "name": "sci1"
+        },
+        {
+            "name": "sci2"
+        },
+        {
+            "name": "space"
+        },
+        {
+            "name": "toxins"
+        },
+        {
+            "name": "virology"
+        },
+        {
+            "name": "xenobio"
+        },
+        {
+            "name": "xenobio2"
+        },
+        {
+            "name": "zomlab"
+        },
+        {
+            "name": "vox"
+        },
+        {
+            "name": "security"
+        },
+        {
+            "name": "data"
+        },
+        {
+            "name": "cryo"
+        }
+    ]
+}
