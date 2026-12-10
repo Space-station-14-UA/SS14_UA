@@ -28,6 +28,7 @@
   description: A direction sign, pointing out which way the Atmospherics department is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_atmos
 
 - type: entity
@@ -37,6 +38,7 @@
   description: A direction sign, pointing out which way the bar is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_bar
 
 - type: entity
@@ -46,6 +48,7 @@
   description: A direction sign, pointing out which way the Bridge is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_bridge
 
 - type: entity
@@ -55,6 +58,7 @@
   description: A direction sign, pointing out which way the Brig is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_brig
 
 - type: entity
@@ -64,6 +68,7 @@
   description: A direction sign, pointing out which way the Chapel is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_chapel
 
 - type: entity
@@ -73,6 +78,7 @@
   description: A direction sign, pointing out which way the chemistry lab is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_chemistry
 
 - type: entity
@@ -82,6 +88,7 @@
   description: A direction sign, pointing out the way to cryogenics.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_cryo
 
 - type: entity
@@ -91,6 +98,7 @@
   description: A direction sign, pointing out which way the Dorms are.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_dorms
 
 - type: entity
@@ -100,6 +108,7 @@
   description: A direction sign, pointing out which way the Engineering department is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_eng
 
 - type: entity
@@ -109,6 +118,7 @@
   description: A direction sign, pointing out which way evac is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     layers:
     - state: direction_evac
     - state: direction_evac_glow
@@ -126,6 +136,7 @@
   description: A direction sign, pointing out which way the examination room(s) are.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_exam
 
 - type: entity
@@ -135,6 +146,7 @@
   description: A direction sign, pointing out which way the kitchen is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_food
 
 - type: entity
@@ -144,6 +156,7 @@
   description: A direction sign, pointing out which way the gravity generator is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_gravity
 
 - type: entity
@@ -153,6 +166,7 @@
   description: A direction sign, pointing out which way Head of Personnel's office is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_hop
 
 - type: entity
@@ -162,6 +176,7 @@
   description: A direction sign, pointing out which way hydroponics is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_hydro
 
 - type: entity
@@ -171,6 +186,7 @@
   description: A direction sign, pointing out which way the ICU is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_icu
 
 - type: entity
@@ -180,6 +196,7 @@
   description: A direction sign, pointing out which way the janitor's closet is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_janitor
 
 - type: entity
@@ -189,6 +206,7 @@
   description: A direction sign, pointing out which way the library is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_library
 
 - type: entity
@@ -198,6 +216,7 @@
   description: A direction sign, pointing out which way the Medical department is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_med
 
 - type: entity
@@ -207,6 +226,7 @@
   description: A direction sign, pointing out which way the Salvage department is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_salvage
 
 - type: entity
@@ -216,6 +236,7 @@
   description: A direction sign, pointing out which way the Science department is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_sci
 
 - type: entity
@@ -225,6 +246,7 @@
   description: A direction sign, pointing out which way Security is.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_sec
 
 - type: entity
@@ -243,6 +265,7 @@
   description: A direction sign, pointing to some supplies.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_supply
 
 - type: entity
@@ -252,6 +275,7 @@
   description: A direction sign, pointing to the way to a washroom.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: direction_wash
 
 - type: entity
@@ -272,6 +296,7 @@
   description: A sign, indicating an AI is present.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: ai
 
 - type: entity
@@ -290,6 +315,7 @@
   description: A sign indicating the arcade.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: arcade
 
 - type: entity
@@ -299,6 +325,7 @@
   description: A sign indicating the armory.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: armory
 
 - type: entity
@@ -317,6 +344,7 @@
   description: A sign indicating the tool storage room.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: ass
 
 - type: entity
@@ -326,6 +354,7 @@
   description: A sign indicating the xenoarchaeology lab.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: xenoarch
 
 - type: entity
@@ -335,6 +364,7 @@
   description: A sign indicating the anomalous research lab.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: anomaly
 
 - type: entity
@@ -344,6 +374,7 @@
   description: A sign indicating the atmospherics area.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: atmos
 
 - type: entity
@@ -353,6 +384,7 @@
   description: A sign indicating the bar.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: bar
 
 - type: entity
@@ -371,6 +403,7 @@
   description: The heart of the home. And disease.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: kitchen
 
 - type: entity
@@ -380,6 +413,7 @@
   description: Would it even be Space Station without drama?
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     layers:
     - state: drama1
       map: [ "base" ]
@@ -397,6 +431,7 @@
   description: A sign indicating the barbershop.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: barbershop
 
 - type: entity
@@ -424,6 +459,7 @@
   description: A sign indicating the bridge.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: bridge
 
 - type: entity
@@ -442,6 +478,7 @@
   description: A sign indicating the cargo area.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: cargo
 
 - type: entity
@@ -451,6 +488,7 @@
   description: A sign indicating a cargo dock.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: cargo_dock
 
 - type: entity
@@ -460,6 +498,7 @@
   description: A sign indicating the chapel.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: chapel
 
 - type: entity
@@ -469,6 +508,7 @@
   description: A sign indicating the chemistry lab.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: chem
 
 - type: entity
@@ -478,6 +518,7 @@
   description: A sign indicating the cloning lab.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: cloning
 
 - type: entity
@@ -487,6 +528,7 @@
   description: Where work happens.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: conference_room
 
 - type: entity
@@ -496,6 +538,7 @@
   description: Just like that? You're gonna chicken out?
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: cryo
 
 
@@ -506,6 +549,7 @@
   description: A sign indicating a disposal area.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: deathsposal
 
 - type: entity
@@ -515,6 +559,7 @@
   description: A sign indicating doors.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: doors
 
 - type: entity
@@ -542,6 +587,7 @@
   description: Where the powa happens.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: engine
 
 - type: entity
@@ -551,6 +597,7 @@
   description: A sign indicating the engineering area.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: eng
 
 - type: entity
@@ -560,6 +607,7 @@
   description: A sign indicating the escape pods.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: pods
 
 - type: entity
@@ -569,6 +617,7 @@
   description: A sign indicating an EVA area. EVA equipment may be required beyond this point.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: eva
 
 - type: entity
@@ -587,6 +636,7 @@
   description: A sign indicating a medical examination room.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: examroom
 
 - type: entity
@@ -605,6 +655,7 @@
   description: A sign indicating the gravity generator.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: gravi
 
 - type: entity
@@ -614,6 +665,7 @@
   description: An official sign indicating the dwellings of a Nanotrasen-certified head of department.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: commander
 
 - type: entity
@@ -623,6 +675,7 @@
   description: A sign indicating a hydroponics area.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: hydro
 
 - type: entity
@@ -641,6 +694,7 @@
   description: A sign labelling an area where the janitor works.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: janitor
 
 - type: entity
@@ -659,6 +713,7 @@
   description: A sign indicating the presence of the (typically absent) rule of law.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: law
 
 - type: entity
@@ -668,6 +723,7 @@
   description: A sign indicating the library.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: biblio
 
 - type: entity
@@ -677,6 +733,7 @@
   description: A sign indicating mail.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: mail
 
 - type: entity
@@ -686,6 +743,7 @@
   description: A sign indicating the medical bay.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: medbay
 
 - type: entity
@@ -695,6 +753,7 @@
   description: A sign indicating the morgue.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: morgue
 
 - type: entity
@@ -704,6 +763,7 @@
   description: A sign indicating where the Reporter works.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: news
 
 - type: entity
@@ -731,6 +791,7 @@
   description: A sign indicating the prison.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: prison
 
 - type: entity
@@ -740,6 +801,7 @@
   description: A sign labelling an area where the Psychologist works.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: psychology
 
 - type: entity
@@ -758,6 +820,7 @@
   description: A sign indicating the research and development lab.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: rnd
 
 - type: entity
@@ -767,6 +830,7 @@
   description: A sign indicating the robotics lab.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: robo
 
 - type: entity
@@ -776,6 +840,7 @@
   description: A sign indicating the salvage area.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: salvage
 
 - type: entity
@@ -785,6 +850,7 @@
   description: A sign indicating the science area.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: sci
 
 - type: entity
@@ -794,6 +860,7 @@
   description: Ever heard of Big Data? This is it, chump. The biggest.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: data
 
 - type: entity
@@ -820,6 +887,7 @@
   description: A sign indicating the where the evac shuttle will (likely) arrive.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: dock
 
 - type: entity
@@ -829,6 +897,7 @@
   description: A sign warning that the area ahead is nothing but cold, empty space.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: space
 
 - type: entity
@@ -838,6 +907,7 @@
   description: A sign indicating the operating theater.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: surgery
 
 - type: entity
@@ -856,6 +926,7 @@
   description: A sign indicating the toxin lab.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: toxins
 
 - type: entity
@@ -865,6 +936,7 @@
   description: A sign indicating the vault. Who knows what secrets lie inside?
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: vault
 
 - type: entity
@@ -874,6 +946,7 @@
   description: A sign indicating the virology lab.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: virology
 
 - type: entity
@@ -1010,6 +1083,7 @@
   description: A sign indicating the xenobiology lab.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: xenobio
 
 - type: entity
@@ -1019,6 +1093,7 @@
   description: The final remains of a shut-down Nanotrasen research project that aimed to harness the powers of Romerol. I wonder how that went...
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: zomlab
 
 - type: entity
@@ -1155,6 +1230,7 @@
   description: A sign indicating that the area ahead is intended for Vox crew members and does not have an oxygen atmosphere.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: vox
 
 # Atmos Warnings
@@ -1238,6 +1314,7 @@
   description: A warning sign which reads 'NO SMOKING'.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: nosmoking2
 
 - type: entity
@@ -1265,6 +1342,7 @@
   description: A sign depicting the security insignia.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: security
 
 - type: entity
@@ -1274,6 +1352,7 @@
   description: A sign depicting the detective's office.
   components:
   - type: Sprite
+    sprite: _Mriya/Structures/Wallmounts/signs.rsi
     state: detective
 
 - type: entity
