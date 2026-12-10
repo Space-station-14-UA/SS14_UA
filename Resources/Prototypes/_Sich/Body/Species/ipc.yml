@@ -323,7 +323,7 @@
   components:
   - type: Metabolizer
     updateInterval: 1.5
-    maxReagents: 20 # ІПШ фактично немають метаболізму, рідина просто циркулює по їхній системі
+    maxReagents: 1 # ІПШ фактично немають метаболізму, рідина просто циркулює по їхній системі
     metabolizerTypes: [IPC]
     stages: [ Digestion, Bloodstream, Metabolites ]
 
