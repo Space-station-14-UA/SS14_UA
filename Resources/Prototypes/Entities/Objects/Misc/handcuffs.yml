@@ -1,8 +1,7 @@
 - type: entity
-  name: кайданки
-  description: Використовується для затримання злочинців та інших покидьків.
-  id: Handcuffs
+  id: BaseHandcuffs
   parent: [BaseItem, BaseSecurityCommandContraband]
+  abstract: true
   components:
   # Mriya: add interaction sounds start
   - type: EmitSoundOnPickup
@@ -43,10 +42,19 @@
     delay: 3
 
 - type: entity
+  name: кайданки
+  description: Використовується для затримання злочинців та інших покидьків.
+  id: Handcuffs
+  parent: BaseHandcuffs
+  components:
+  - type: UseDelay
+    delay: 15
+
+- type: entity
   name: саморобні кайданки
   description: Саморобні кайданки, виготовлені з залишків кабелю.
   id: Cablecuffs
-  parent: Handcuffs
+  parent: BaseHandcuffs
   components:
   - type: Handcuff
     breakoutTime: 3
@@ -85,7 +93,7 @@
   name: застібки-блискавки
   description: Міцні одноразові пластикові застібки-блискавки, ідеально підходять для стримування буйних в'язнів.
   id: Zipties
-  parent: Handcuffs
+  parent: BaseHandcuffs
   components:
   - type: Item
     size: Tiny
@@ -154,7 +162,7 @@
           color: forestgreen
 
 - type: entity
-  parent: Handcuffs
+  parent: BaseHandcuffs
   id: ClothingOuterStraightjacket
   name: гамівна сорочка
   description: Використовується для стримування тих, хто може завдати шкоди собі або іншим.

@@ -716,6 +716,8 @@
   minLimit: 0
   maxLimit: 2
   loadouts:
+  - MRBandura
+  - MRSopilka
   - Glockenspiel
   - MusicBox
   - Xylophone

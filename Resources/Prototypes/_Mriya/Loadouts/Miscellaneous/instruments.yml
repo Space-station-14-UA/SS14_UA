@@ -1,0 +1,11 @@
+- type: loadout
+  id: MRBandura
+  storage:
+    back:
+    - MRBanduraInstrument
+
+- type: loadout
+  id: MRSopilka
+  storage:
+    back:
+    - MRSopilkaInstrument
