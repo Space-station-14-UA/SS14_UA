@@ -1,0 +1,6 @@
+- type: !PartialOnly entity
+  id: ExosuitFabricator
+  components:
+  - type: Lathe
+    staticPacks:
+    - MRSiliconRepiringItemsStatic #додано для Мрії
