@@ -11,8 +11,6 @@
   - type: StaticPrice
     price: 0
 
-
-
 - type: entity
   name: пакет олії
   description: Містить у собі олію для ІПШ, аби замінювати при її недостачі.
