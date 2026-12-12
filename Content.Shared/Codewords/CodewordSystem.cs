@@ -83,7 +83,7 @@ public sealed partial class CodewordSystem : EntitySystem
         var codewords = new string[finalCodewordCount];
         for (var i = 0; i < finalCodewordCount; i++)
         {
-            codewords[i] = Loc.GetString(_random.PickAndTake(codewordPool));
+            codewords[i] = Loc.GetString(_random.PickAndTake(codewordPool), ("ent", string.Empty));
         }
         return codewords;
     }
