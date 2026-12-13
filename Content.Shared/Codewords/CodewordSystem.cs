@@ -83,6 +83,8 @@ public sealed partial class CodewordSystem : EntitySystem
         var codewords = new string[finalCodewordCount];
         for (var i = 0; i < finalCodewordCount; i++)
         {
+            // This GetString makes a call to the localization datasets with selectors which expect an entity with a gender.
+            // Since we're don't have an entity with a gender, we're providing an empty string so it uses the default option, usually male.
             codewords[i] = Loc.GetString(_random.PickAndTake(codewordPool), ("ent", string.Empty));
         }
         return codewords;
