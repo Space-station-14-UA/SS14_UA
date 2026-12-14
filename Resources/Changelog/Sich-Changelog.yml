@@ -1232,3 +1232,12 @@
   id: 83
   time: '2026-12-02T15:29:48.0000000+00:00'
   url: https://github.com/Space-station-14-UA/SS14_UA/pull/131
+- author: Plat251
+  changes:
+  - message: "\u0412\u0438\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E \u043A\u043E\
+      \u0434\u043E\u0432\u0456 \u0441\u043B\u043E\u0432\u0430-\u043F\u0440\u0438\u043A\
+      \u043C\u0435\u0442\u043D\u0438\u043A\u0438."
+    type: Fix
+  id: 84
+  time: '2026-12-14T14:38:11.0000000+00:00'
+  url: https://github.com/Space-station-14-UA/SS14_UA/pull/134
