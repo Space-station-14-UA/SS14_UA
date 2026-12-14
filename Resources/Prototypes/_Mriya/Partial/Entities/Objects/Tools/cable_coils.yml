@@ -1,21 +1,10 @@
-- type: entity
-  id: IPCHealingContainer
-  abstract: true
-  components:
-  - type: Healing
-    damageContainers:
-      - Silicon
-      - IPC
-
 - type: !PartialOnly entity
   id: CableHVStack
   description: Кабелі для високої напруги, використовуються для підключення генераторів електрики до надпотужного обладнання, підстанцій та НАМів. Також ними можна ремонтувати ІПШ з гарною ефективністю.
+  parent: [IPCHealingContainer] #якщо спитаєте чому це саме тут, то це тому що у кабелів ВВ воно інакше перезапише сам парент що поламає текстуру.
   components:
   - type: Healing
     delay: 0.6
-    damageContainers:
-      - Silicon
-      - IPC
     damage:
       types:
         Heat: -2

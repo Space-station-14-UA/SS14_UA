@@ -1,19 +1,19 @@
 - type: entity
-  parent: BaseItem
-  id: BaseIPCHealingItem
+  id: IPCHealingContainer
   abstract: true
   components:
-  - type: Sprite
-    sprite: Objects/Specific/Medical/medical.rsi
-  - type: Item
-    size: Small
-  # Inherited
-  - type: StaticPrice
-    price: 1
   - type: Healing
     damageContainers:
       - Silicon
       - IPC
+
+- type: entity
+  parent: [BaseItem, IPCHealingContainer]
+  id: BaseIPCHealingItem
+  abstract: true
+  components:
+  - type: Item
+    size: Small
 
 - type: entity
   name: пакет олії
