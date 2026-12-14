@@ -3,4 +3,5 @@ ent-MobSnail = равлик
   .gender = male
 
 ent-MobSnailMoth = слиміль
+  .desc = {""}
   .gender = female
