@@ -1,0 +1,149 @@
+# MR. Direction tree of the "Great Construction" mode (first version: 3 main directions).
+# Branch milestone thresholds are counted from the score at which the direction was chosen.
+# Room offers: factor > 1 = high priority for this direction, factor < 1 = low priority.
+# The other main directions (science, military, mining, trade, medical, housing colony)
+# can be added here as data only.
+
+# --- Entertainment -------------------------------------------------------------
+- type: mrConstructionDirection
+  id: MRDirectionEntertainment
+  name: mr-direction-entertainment
+  description: mr-direction-entertainment-desc
+  advanceMoney: 5000
+  advanceSpawns:
+  - CrateServiceBoozeDispenser
+  - CrateServiceSodaDispenser
+  - CrateMaterialWood
+  rooms: # MR. The bar is needed early for an entertainment station.
+  - roomType: MRRoomBar
+    factor: 2
+  - roomType: MRRoomKitchen
+    factor: 1.5
+  milestones:
+  - threshold: 2000
+    money: 5000
+    spawns:
+    - CrateFunBoardGames
+    rooms:
+    - roomType: MRRoomArcade
+      factor: 1.5
+  - threshold: 4000
+    money: 10000
+    spawns:
+    - CrateServiceTheatre
+    - CrateMaterialSteel
+  - threshold: 9000
+    money: 20000
+    spawns:
+    - CrateFunInstrumentsVariety
+
+# --- Engineering ---------------------------------------------------------------
+- type: mrConstructionDirection
+  id: MRDirectionEngineering
+  name: mr-direction-engineering
+  description: mr-direction-engineering-desc
+  advanceMoney: 5000
+  advanceSpawns:
+  - CrateMaterialSteel
+  - CrateEngineeringCableBulk
+  rooms:
+  - roomType: MRRoomWorkshop
+    factor: 2
+  - roomType: MRRoomPower
+    factor: 1.3
+  milestones:
+  - threshold: 2000
+    money: 5000
+    spawns:
+    - CrateEngineeringToolbox
+    rooms: # MR. Universal rooms come later and with low priority here.
+    - roomType: MRRoomKitchen
+      factor: 1.1
+    - roomType: MRRoomBar
+      factor: 0.8
+  - threshold: 4000
+    money: 10000
+    spawns:
+    - CrateMaterialSteel
+    - CrateMaterialPlasteel
+    choices: # MR. Fork into sub-directions.
+    - MRDirectionEngineeringEnergy
+    - MRDirectionEngineeringComms
+
+- type: mrConstructionDirection
+  id: MRDirectionEngineeringEnergy
+  name: mr-direction-engineering-energy
+  description: mr-direction-engineering-energy-desc
+  advanceMoney: 5000
+  advanceSpawns:
+  - CrateEngineeringSolar
+  - CrateEngineeringCableHV
+  rooms:
+  - roomType: MRRoomPower
+    factor: 2
+  milestones:
+  - threshold: 3000
+    money: 10000
+    spawns:
+    - CrateEngineeringSolar
+  - threshold: 6000
+    money: 20000
+    spawns:
+    - CrateMaterialPlasteel
+
+- type: mrConstructionDirection
+  id: MRDirectionEngineeringComms
+  name: mr-direction-engineering-comms
+  description: mr-direction-engineering-comms-desc
+  advanceMoney: 5000
+  advanceSpawns:
+  - CrateMaterialSteel
+  - CrateEngineeringElectricalSupplies
+  rooms:
+  - roomType: MRRoomTelecom
+    factor: 2
+  milestones:
+  - threshold: 3000
+    money: 10000
+    spawns:
+    - CrateEngineeringStationBeaconBundle
+  - threshold: 6000
+    money: 20000
+    spawns:
+    - CrateMaterialPlasteel
+
+# --- Agrarian ------------------------------------------------------------------
+- type: mrConstructionDirection
+  id: MRDirectionAgrarian
+  name: mr-direction-agrarian
+  description: mr-direction-agrarian-desc
+  advanceMoney: 5000
+  advanceSpawns:
+  - CrateHydroponicsTray
+  - CrateHydroponicsSeeds
+  - CrateHydroponicsTools
+  rooms:
+  - roomType: MRRoomHydroponics
+    factor: 2
+  - roomType: MRRoomKitchen
+    factor: 1.5
+  milestones:
+  - threshold: 2000
+    money: 5000
+    spawns:
+    - CrateHydroponicsSeedsExotic
+    rooms:
+    - roomType: MRRoomBioprocessing
+      factor: 1.5
+  - threshold: 4000
+    money: 10000
+    spawns:
+    - CrateHydroponicsTray
+    - CrateMaterialSteel
+    rooms:
+    - roomType: MRRoomBar
+      factor: 1.1
+  - threshold: 9000
+    money: 20000
+    spawns:
+    - CrateHydroponicsSeedsMedicinal

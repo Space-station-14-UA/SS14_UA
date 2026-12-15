@@ -3,8 +3,8 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._Mriya.StationScore;
 
 /// <summary>
-/// MR. Milestones of the "Great Construction" mode: score thresholds, one-time rewards
-/// and the point where the crew chooses the station direction.
+/// MR. Base milestones of the "Great Construction" mode: score thresholds, one-time rewards
+/// and the point where the crew chooses the first station direction.
 /// </summary>
 [Prototype("mrConstructionProgression")]
 public sealed partial class MRConstructionProgressionPrototype : IPrototype
@@ -13,13 +13,14 @@ public sealed partial class MRConstructionProgressionPrototype : IPrototype
     public string ID { get; private set; } = default!;
 
     /// <summary>
-    /// MR. Milestones in increasing order of their thresholds.
+    /// MR. Base milestones in increasing order of their thresholds. Thresholds are absolute.
     /// </summary>
     [DataField(required: true)]
     public List<MRConstructionMilestone> Milestones = new();
 
     /// <summary>
-    /// MR. Directions the crew can choose from.
+    /// MR. Main directions. Offered at the milestone with <see cref="MRConstructionMilestone.ChooseDirection"/>,
+    /// and again (the ones not chosen yet) every time the current branch is finished.
     /// </summary>
     [DataField]
     public List<ProtoId<MRConstructionDirectionPrototype>> Directions = new();
@@ -28,6 +29,10 @@ public sealed partial class MRConstructionProgressionPrototype : IPrototype
 [DataDefinition]
 public sealed partial class MRConstructionMilestone
 {
+    /// <summary>
+    /// MR. Score needed. Absolute for base milestones; for direction milestones it is counted
+    /// from the score at which the direction was chosen (so branches work in any order).
+    /// </summary>
     [DataField(required: true)]
     public float Threshold;
 
@@ -44,14 +49,42 @@ public sealed partial class MRConstructionMilestone
     public List<EntProtoId> Spawns = new();
 
     /// <summary>
-    /// MR. If true and no direction is chosen yet, the crew is asked to choose one.
+    /// MR. Base milestones only: if true, the crew is asked to choose a main direction.
     /// </summary>
     [DataField]
     public bool ChooseDirection;
+
+    /// <summary>
+    /// MR. Room tasks offered at this milestone: these room types get the direction bonus from now on.
+    /// </summary>
+    [DataField]
+    public List<MRRoomOffer> Rooms = new();
+
+    /// <summary>
+    /// MR. Fork: the crew chooses one of these directions (usually sub-directions) to continue with.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<MRConstructionDirectionPrototype>> Choices = new();
 }
 
 /// <summary>
-/// MR. Station direction: entertainment, engineering, agrarian...
+/// MR. A room task of a direction: the room type gets <see cref="Factor"/> on top of its own multiplier.
+/// A low factor means a low priority for this direction.
+/// </summary>
+[DataDefinition]
+public sealed partial class MRRoomOffer
+{
+    [DataField(required: true)]
+    public ProtoId<MRRoomTypePrototype> RoomType;
+
+    [DataField]
+    public float Factor = 1.5f;
+}
+
+/// <summary>
+/// MR. Station direction (entertainment, engineering...) or a sub-direction (energy, comms...).
+/// A direction is a "development vector": choosing it gives an advance right away
+/// and offers room tasks, then its own milestones follow, possibly with forks.
 /// </summary>
 [Prototype("mrConstructionDirection")]
 public sealed partial class MRConstructionDirectionPrototype : IPrototype
@@ -64,4 +97,26 @@ public sealed partial class MRConstructionDirectionPrototype : IPrototype
 
     [DataField(required: true)]
     public LocId Description;
+
+    /// <summary>
+    /// MR. Advance given right when the direction is chosen.
+    /// </summary>
+    [DataField]
+    public int AdvanceMoney;
+
+    [DataField]
+    public List<EntProtoId> AdvanceSpawns = new();
+
+    /// <summary>
+    /// MR. Room tasks offered right when the direction is chosen.
+    /// </summary>
+    [DataField]
+    public List<MRRoomOffer> Rooms = new();
+
+    /// <summary>
+    /// MR. Milestones of this branch, thresholds counted from the moment it was chosen.
+    /// When all are reached and the last one has no fork, the branch is finished.
+    /// </summary>
+    [DataField]
+    public List<MRConstructionMilestone> Milestones = new();
 }

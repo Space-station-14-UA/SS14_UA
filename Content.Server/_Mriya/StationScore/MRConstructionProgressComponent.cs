@@ -4,7 +4,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._Mriya.StationScore;
 
 /// <summary>
-/// MR. Milestones, rewards and the chosen direction of a station in the "Great Construction" mode.
+/// MR. Milestones, rewards and the direction tree of a station in the "Great Construction" mode.
 /// Put on the station together with <see cref="MRStationScoreComponent"/>.
 /// </summary>
 [RegisterComponent, Access(typeof(MRConstructionProgressSystem))]
@@ -14,23 +14,53 @@ public sealed partial class MRConstructionProgressComponent : Component
     public ProtoId<MRConstructionProgressionPrototype> Progression;
 
     /// <summary>
-    /// MR. Indices of milestones whose reward was already given. Never removed,
+    /// MR. Indices of base milestones whose reward was already given. Never removed,
     /// even if the score drops later.
     /// </summary>
     [ViewVariables]
     public HashSet<int> Reached = new();
 
-    [ViewVariables]
-    public ProtoId<MRConstructionDirectionPrototype>? Direction;
-
     /// <summary>
-    /// MR. The crew reached a milestone that asks to choose a direction, and has not chosen yet.
+    /// MR. All chosen directions and sub-directions, in order.
     /// </summary>
     [ViewVariables]
-    public bool ChoicePending;
+    public List<ProtoId<MRConstructionDirectionPrototype>> Chosen = new();
 
     /// <summary>
-    /// MR. Event log: milestones, rewards, chosen direction. Used for testing and the round summary.
+    /// MR. Branch whose milestones are tracked now. Null while a choice is pending or all is done.
+    /// </summary>
+    [ViewVariables]
+    public ProtoId<MRConstructionDirectionPrototype>? Active;
+
+    /// <summary>
+    /// MR. Score from which the thresholds of the active branch are counted.
+    /// </summary>
+    [ViewVariables]
+    public float ActiveBase;
+
+    /// <summary>
+    /// MR. Indices of milestones of the active branch whose reward was already given.
+    /// </summary>
+    [ViewVariables]
+    public HashSet<int> ActiveReached = new();
+
+    /// <summary>
+    /// MR. Directions the crew can choose from right now. Empty if no choice is pending.
+    /// </summary>
+    [ViewVariables]
+    public List<ProtoId<MRConstructionDirectionPrototype>> PendingChoices = new();
+
+    [ViewVariables]
+    public float PendingBase;
+
+    /// <summary>
+    /// MR. Room tasks offered so far: room type -> direction factor.
+    /// </summary>
+    [ViewVariables]
+    public Dictionary<ProtoId<MRRoomTypePrototype>, float> RoomFactors = new();
+
+    /// <summary>
+    /// MR. Event log: milestones, rewards, chosen directions. Used for testing and the round summary.
     /// </summary>
     [ViewVariables]
     public List<MRConstructionLogEntry> Log = new();

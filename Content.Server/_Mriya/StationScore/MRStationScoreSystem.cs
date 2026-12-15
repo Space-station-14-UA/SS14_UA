@@ -226,7 +226,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                 {
                     multiplier = config.EnclosedMultiplier;
                     result.EnclosedTileCount += region.Tiles.Count;
-                    EvaluateRoomTypes(grid, region, roomTypes, room);
+                    EvaluateRoomTypes(ent, grid, region, roomTypes, room);
                 }
 
                 var score = 0f;
@@ -360,7 +360,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         return grid.Doors.Contains(pos) || IsBlocked(grid, pos, AtmosDirection.All);
     }
 
-    private void EvaluateRoomTypes(GridData grid, Region region, List<MRRoomTypePrototype> roomTypes, MRRoomScoreData room)
+    private void EvaluateRoomTypes(EntityUid station, GridData grid, Region region, List<MRRoomTypePrototype> roomTypes, MRRoomScoreData room)
     {
         if (roomTypes.Count == 0)
             return;
@@ -415,9 +415,11 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             var tooSmall = region.Tiles.Count < type.MinTiles;
             if (missing.Count == 0 && !tooSmall)
             {
-                if (type.Multiplier > room.Multiplier)
+                // MR. Room tasks of the chosen directions get their direction factor on top.
+                var multiplier = type.Multiplier * _progress.GetRoomFactor(station, type.ID);
+                if (multiplier > room.Multiplier)
                 {
-                    room.Multiplier = type.Multiplier;
+                    room.Multiplier = multiplier;
                     room.RoomType = type.Name;
                 }
 

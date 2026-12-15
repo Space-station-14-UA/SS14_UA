@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using System.Text;
 using Content.Client.UserInterface.Controls;
@@ -95,9 +96,21 @@ public sealed class MRStationScoreWindow : FancyWindow
             ("reached", state.ReachedMilestones),
             ("total", state.TotalMilestones)));
 
-        summary.AppendLine(state.ChosenDirection != null
-            ? Loc.GetString("mr-station-score-direction", ("direction", Loc.GetString(state.ChosenDirection)))
+        summary.AppendLine(state.DirectionPath.Count > 0
+            ? Loc.GetString("mr-station-score-direction",
+                ("direction", string.Join(" → ", state.DirectionPath.Select(d => Loc.GetString(d)))))
             : Loc.GetString("mr-station-score-no-direction"));
+
+        if (state.Tasks.Count > 0)
+        {
+            summary.AppendLine(Loc.GetString("mr-station-score-tasks-header"));
+            foreach (var task in state.Tasks)
+            {
+                summary.AppendLine(Loc.GetString(task.Built ? "mr-station-score-task-built" : "mr-station-score-task",
+                    ("room", Loc.GetString(task.RoomType)),
+                    ("multiplier", MathF.Round(task.Multiplier, 2))));
+            }
+        }
 
         summary.AppendLine(Loc.GetString("mr-station-score-tiles",
             ("total", state.TileCount),

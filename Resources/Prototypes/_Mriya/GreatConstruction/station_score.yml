@@ -23,6 +23,11 @@
   - MRRoomBar
   - MRRoomWorkshop
   - MRRoomHydroponics
+  - MRRoomKitchen
+  - MRRoomArcade
+  - MRRoomPower
+  - MRRoomTelecom
+  - MRRoomBioprocessing
   updateInterval: 20
   manualRefreshCooldown: 5
 
@@ -68,3 +73,66 @@
     count: 3
   - name: mr-room-equipment-seed-extractor
     prototypes: [ SeedExtractor ]
+
+# MR. Universal room.
+- type: mrRoomType
+  id: MRRoomKitchen
+  name: mr-room-type-kitchen
+  multiplier: 2.5
+  minTiles: 6
+  equipment:
+  - name: mr-room-equipment-microwave
+    prototypes: [ KitchenMicrowave ]
+  - name: mr-room-equipment-grinder
+    prototypes: [ KitchenReagentGrinder ]
+  - name: mr-room-equipment-table
+    prototypes: [ TableBase ]
+    requirePower: false
+
+# MR. Entertainment direction.
+- type: mrRoomType
+  id: MRRoomArcade
+  name: mr-room-type-arcade
+  multiplier: 2
+  minTiles: 6
+  equipment:
+  - name: mr-room-equipment-arcade
+    prototypes: [ ArcadeBase ]
+    count: 2
+
+# MR. Engineering direction, energy.
+- type: mrRoomType
+  id: MRRoomPower
+  name: mr-room-type-power
+  multiplier: 2.5
+  minTiles: 6
+  equipment:
+  - name: mr-room-equipment-smes
+    prototypes: [ SMESBasic ]
+    count: 2
+  - name: mr-room-equipment-substation
+    prototypes: [ SubstationBasic ]
+
+# MR. Engineering direction, comms relay.
+- type: mrRoomType
+  id: MRRoomTelecom
+  name: mr-room-type-telecom
+  multiplier: 2.5
+  minTiles: 6
+  equipment:
+  - name: mr-room-equipment-telecom-server
+    prototypes: [ TelecomServer ]
+    count: 2
+
+# MR. Agrarian direction.
+- type: mrRoomType
+  id: MRRoomBioprocessing
+  name: mr-room-type-bioprocessing
+  multiplier: 2
+  minTiles: 6
+  equipment:
+  - name: mr-room-equipment-biogenerator
+    prototypes: [ Biogenerator ]
+  - name: mr-room-equipment-table
+    prototypes: [ TableBase ]
+    requirePower: false

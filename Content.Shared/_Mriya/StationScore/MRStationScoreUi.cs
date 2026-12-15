@@ -36,14 +36,27 @@ public sealed class MRStationScoreBoundUserInterfaceState : BoundUserInterfaceSt
     public int TotalMilestones;
 
     /// <summary>
-    /// MR. Localization id of the chosen direction name, null if not chosen.
+    /// MR. Localization ids of chosen directions, in the order they were chosen.
     /// </summary>
-    public string? ChosenDirection;
+    public List<string> DirectionPath = new();
+
+    /// <summary>
+    /// MR. Room tasks offered by chosen directions, with their full multiplier.
+    /// </summary>
+    public List<MRRoomTaskData> Tasks = new();
 
     /// <summary>
     /// MR. Not empty while the crew has to choose a direction.
     /// </summary>
     public List<MRDirectionChoiceData> DirectionChoices = new();
+}
+
+[Serializable, NetSerializable]
+public sealed class MRRoomTaskData
+{
+    public string RoomType = string.Empty;
+    public float Multiplier;
+    public bool Built;
 }
 
 [Serializable, NetSerializable]
