@@ -22,3 +22,5 @@
   categories: [ HideSpawnMenu ]
   components:
     - type: Transform
+    - type: MRStationScore # MR. Construction score of the station.
+      config: MRGreatConstructionScore

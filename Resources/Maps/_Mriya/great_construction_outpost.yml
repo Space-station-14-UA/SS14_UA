@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/15/2026 10:58:43
-  entityCount: 180
+  entityCount: 181
 maps:
 - 1
 grids:
@@ -580,6 +580,13 @@ entities:
     - type: Transform
       parent: 2
       pos: 16.5,9.5
+- proto: MRComputerStationScore
+  entities:
+  - uid: 181
+    components:
+    - type: Transform
+      parent: 2
+      pos: 9.5,11.5
 - proto: PartRodMetal
   entities:
   - uid: 167

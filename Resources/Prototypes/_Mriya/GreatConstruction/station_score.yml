@@ -1,0 +1,71 @@
+# MR. Station score of the "Great Construction" mode. All values are for balancing.
+- type: mrStationScoreConfig
+  id: MRGreatConstructionScore
+  defaultTilePrice: 2 # MR. Any built floor (steel floor tile: 1 steel sheet = 4 tiles).
+  tilePrices:
+    Lattice: 0.5
+    Plating: 1
+    FloorReinforced: 4
+    FloorReinforcedHardened: 4
+    FloorWood: 5
+    FloorWoodTile: 5
+    FloorWoodLarge: 5
+    FloorLino: 4
+    FloorBar: 5
+    FloorCarpetOffice: 5
+    FloorCarpetClown: 5
+    FloorWhiteMarble: 5
+    FloorWhiteMarbleMono: 5
+  enclosedMultiplier: 1.5
+  tileSoftCap: 300
+  overflowFactor: 0.25
+  roomTypes:
+  - MRRoomBar
+  - MRRoomWorkshop
+  - MRRoomHydroponics
+  milestones: [ 1000, 5000, 10000 ]
+  updateInterval: 20
+  manualRefreshCooldown: 5
+
+# MR. Entertainment direction.
+- type: mrRoomType
+  id: MRRoomBar
+  name: mr-room-type-bar
+  multiplier: 3
+  minTiles: 6
+  equipment:
+  - name: mr-room-equipment-booze-dispenser
+    prototypes: [ BoozeDispenserEmpty ]
+  - name: mr-room-equipment-soda-dispenser
+    prototypes: [ SodaDispenserEmpty ]
+  - name: mr-room-equipment-counter
+    prototypes: [ CounterBase ]
+    count: 2
+    requirePower: false
+
+# MR. Engineering direction.
+- type: mrRoomType
+  id: MRRoomWorkshop
+  name: mr-room-type-workshop
+  multiplier: 2.5
+  minTiles: 6
+  equipment:
+  - name: mr-room-equipment-autolathe
+    prototypes: [ Autolathe ]
+  - name: mr-room-equipment-table
+    prototypes: [ TableBase ]
+    count: 2
+    requirePower: false
+
+# MR. Agrarian direction.
+- type: mrRoomType
+  id: MRRoomHydroponics
+  name: mr-room-type-hydroponics
+  multiplier: 3
+  minTiles: 6
+  equipment:
+  - name: mr-room-equipment-hydro-tray
+    prototypes: [ HydroponicsTray ]
+    count: 3
+  - name: mr-room-equipment-seed-extractor
+    prototypes: [ SeedExtractor ]

@@ -1,0 +1,35 @@
+# MR. Terminal that shows the station construction score.
+- type: entity
+  id: MRComputerStationScore
+  parent: BaseComputerAiAccess
+  name: термінал будівництва
+  description: Показує бал станції, найближчу сходинку і чого бракує кімнатам.
+  components:
+  - type: ComputerVisuals
+    stateScreen: request
+  - type: MRStationScoreConsole
+  - type: ActivatableUI
+    key: enum.MRStationScoreUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.MRStationScoreUiKey.Key:
+        type: MRStationScoreBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: Computer
+    board: MRStationScoreComputerCircuitboard
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#b89f25"
+
+- type: entity
+  id: MRStationScoreComputerCircuitboard
+  parent: BaseComputerCircuitboard
+  name: плата термінала будівництва
+  description: Друкована плата термінала будівництва.
+  components:
+  - type: Sprite
+    state: cpu_supply
+  - type: ComputerBoard
+    prototype: MRComputerStationScore

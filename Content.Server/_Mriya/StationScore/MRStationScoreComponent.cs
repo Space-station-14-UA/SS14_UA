@@ -1,0 +1,38 @@
+using Content.Shared._Mriya.StationScore;
+using Robust.Shared.Prototypes;
+
+namespace Content.Server._Mriya.StationScore;
+
+/// <summary>
+/// MR. Put on a station entity to calculate its construction score.
+/// </summary>
+[RegisterComponent, Access(typeof(MRStationScoreSystem))]
+public sealed partial class MRStationScoreComponent : Component
+{
+    [DataField(required: true)]
+    public ProtoId<MRStationScoreConfigPrototype> Config;
+
+    /// <summary>
+    /// MR. Score from the last calculation.
+    /// </summary>
+    [ViewVariables]
+    public float Score;
+
+    /// <summary>
+    /// MR. Full breakdown of the last calculation, sent to terminals.
+    /// </summary>
+    [ViewVariables]
+    public MRStationScoreBoundUserInterfaceState? LastResult;
+
+    [ViewVariables]
+    public TimeSpan NextUpdate;
+
+    [ViewVariables]
+    public TimeSpan NextManualRefresh;
+}
+
+/// <summary>
+/// MR. Terminal that shows the score of the station it stands on.
+/// </summary>
+[RegisterComponent]
+public sealed partial class MRStationScoreConsoleComponent : Component;
