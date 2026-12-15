@@ -1,0 +1,6 @@
+# MR. "Great Construction" mode: build up a small starter station, no auto round end.
+- type: entity
+  id: MRGreatConstructionRule
+  parent: BaseGameRule
+  components:
+  - type: MRGreatConstructionRule

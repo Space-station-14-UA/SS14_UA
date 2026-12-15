@@ -1,0 +1,12 @@
+# MR. "Great Construction" preset. No station events, own starter map only.
+- type: gamePreset
+  id: MRGreatConstruction
+  alias:
+  - greatconstruction
+  - construction
+  name: mr-great-construction-title
+  description: mr-great-construction-description
+  showInVote: false # MR. Hidden from votes until the mode is play-tested.
+  rules:
+  - MRGreatConstructionRule
+  supportedMaps: MRGreatConstructionMapPool
