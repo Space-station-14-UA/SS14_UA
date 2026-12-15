@@ -4,3 +4,4 @@
   parent: BaseGameRule
   components:
   - type: MRGreatConstructionRule
+    map: MRGreatConstructionOutpost # MR. Always load the starter station.

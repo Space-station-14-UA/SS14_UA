@@ -1,3 +1,6 @@
+using Content.Shared.Maps;
+using Robust.Shared.Prototypes;
+
 namespace Content.Server._Mriya.GreatConstruction;
 
 /// <summary>
@@ -13,4 +16,11 @@ public sealed partial class MRGreatConstructionRuleComponent : Component
     /// </summary>
     [ViewVariables]
     public int? PreviousAutoCallTime;
+
+    /// <summary>
+    /// MR. Station map that is always loaded for this mode, replacing whatever map was selected
+    /// (vote, rotation, game.map CVar).
+    /// </summary>
+    [DataField(required: true)]
+    public ProtoId<GameMapPrototype> Map;
 }
