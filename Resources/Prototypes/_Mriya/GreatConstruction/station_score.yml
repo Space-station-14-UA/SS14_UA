@@ -23,7 +23,6 @@
   - MRRoomBar
   - MRRoomWorkshop
   - MRRoomHydroponics
-  milestones: [ 1000, 5000, 10000 ]
   updateInterval: 20
   manualRefreshCooldown: 5
 

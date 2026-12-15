@@ -26,3 +26,15 @@ mr-room-equipment-autolathe = автолат
 mr-room-equipment-table = стіл
 mr-room-equipment-hydro-tray = гідропонний лоток
 mr-room-equipment-seed-extractor = екстрактор насіння
+
+mr-station-score-milestones = Сходинок досягнуто: {$reached} з {$total}
+mr-station-score-direction = Напрямок станції: [bold]{$direction}[/bold]
+mr-station-score-no-direction = Напрямок станції ще не обрано.
+mr-station-score-choose-header = [bold][color=gold]Оберіть напрямок станції[/color][/bold] (потрібен доступ командування):
+
+mr-direction-entertainment = Розважальна станція
+mr-direction-entertainment-desc = Бари, кухня, сцена й відпочинок для екіпажу та гостей.
+mr-direction-engineering = Інженерна станція
+mr-direction-engineering-desc = Майстерні, енергетика, ремонт і будівництво.
+mr-direction-agrarian = Аграрна станція
+mr-direction-agrarian-desc = Гідропоніка, вирощування й переробка врожаю.

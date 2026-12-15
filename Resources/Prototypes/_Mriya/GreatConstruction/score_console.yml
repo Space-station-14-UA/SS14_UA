@@ -18,6 +18,8 @@
         type: WiresBoundUserInterface
   - type: Computer
     board: MRStationScoreComputerCircuitboard
+  - type: AccessReader # MR. Only command can choose the station direction. Viewing is open to all.
+    access: [["Command"]]
   - type: PointLight
     radius: 1.5
     energy: 1.6

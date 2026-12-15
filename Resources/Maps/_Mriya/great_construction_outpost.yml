@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/15/2026 10:58:43
-  entityCount: 181
+  entityCount: 182
 maps:
 - 1
 grids:
@@ -580,6 +580,13 @@ entities:
     - type: Transform
       parent: 2
       pos: 16.5,9.5
+- proto: MRConstructionRewardSpawnPoint
+  entities:
+  - uid: 182
+    components:
+    - type: Transform
+      parent: 2
+      pos: 13.5,9.5
 - proto: MRComputerStationScore
   entities:
   - uid: 181

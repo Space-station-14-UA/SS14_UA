@@ -4,7 +4,6 @@ using Content.Server.Power.Components;
 using Content.Server.Station.Systems;
 using Content.Shared._Mriya.StationScore;
 using Content.Shared.Atmos;
-using Content.Shared.Atmos.Components;
 using Content.Shared.Doors.Components;
 using Content.Shared.Maps;
 using Content.Shared.Station.Components;
@@ -32,6 +31,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
     [Dependency] private ServerStationSystem _station = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private MRConstructionProgressSystem _progress = default!;
 
     private static readonly AtmosDirection[] Cardinals =
         [AtmosDirection.North, AtmosDirection.South, AtmosDirection.East, AtmosDirection.West];
@@ -48,6 +48,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             {
                 subs.Event<BoundUIOpenedEvent>(OnConsoleOpened);
                 subs.Event<MRStationScoreRefreshMessage>(OnConsoleRefresh);
+                subs.Event<MRConstructionChooseDirectionMessage>(OnChooseDirection);
             });
     }
 
@@ -75,7 +76,26 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         return TryComp<MRStationScoreComponent>(station, out var comp) ? comp.Score : 0f;
     }
 
+    /// <summary>
+    /// MR. Admin testing: replace the calculated score (null returns to the real one) and recalculate.
+    /// </summary>
+    public void SetAdminOverride(Entity<MRStationScoreComponent> ent, float? score)
+    {
+        ent.Comp.AdminOverride = score;
+        Recalculate(ent);
+        RefreshConsoles(ent);
+    }
+
     #region Console
+
+    private void OnChooseDirection(Entity<MRStationScoreConsoleComponent> ent, ref MRConstructionChooseDirectionMessage args)
+    {
+        if (_station.GetOwningStation(ent) is not { } station)
+            return;
+
+        if (_progress.TryChooseDirection(station, args.Actor, ent, args.Direction))
+            RefreshConsoles(station);
+    }
 
     private void OnConsoleOpened(Entity<MRStationScoreConsoleComponent> ent, ref BoundUIOpenedEvent args)
     {
@@ -95,6 +115,14 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         }
 
         UpdateConsole(ent);
+    }
+
+    /// <summary>
+    /// MR. Sends the current state to all open terminals of the station.
+    /// </summary>
+    public void RefreshConsoles(EntityUid station)
+    {
+        UpdateConsoles(station);
     }
 
     private void UpdateConsoles(EntityUid station)
@@ -120,6 +148,8 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                 Recalculate((station, comp));
 
             state = comp.LastResult!;
+            var ev = new MRStationScoreUiStateEvent(state);
+            RaiseLocalEvent(station, ref ev);
         }
         else
         {
@@ -219,12 +249,17 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             }
         }
 
+        if (ent.Comp.AdminOverride is { } adminScore)
+            total = adminScore;
+
         result.Score = total;
-        result.NextMilestone = config.Milestones.Where(m => m > total).Order().Cast<float?>().FirstOrDefault();
         result.Rooms.Sort((a, b) => b.Score.CompareTo(a.Score));
 
         ent.Comp.Score = total;
         ent.Comp.LastResult = result;
+
+        var ev = new MRStationScoreCalculatedEvent(total);
+        RaiseLocalEvent(ent, ref ev);
     }
 
     private GridData CollectGrid(Entity<MapGridComponent> grid)
@@ -247,12 +282,26 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         return data;
     }
 
+    /// <summary>
+    /// MR. Directions in which a tile blocks air (walls, windows, closed doors).
+    /// Uses up-to-date airtight data, not the atmos cache: the cache may be empty
+    /// before atmos has processed the grid. Cached per calculation.
+    /// </summary>
     private bool IsBlocked(GridData grid, Vector2i pos, AtmosDirection dir)
     {
-        if (HasComp<GridAtmosphereComponent>(grid.Grid))
-            return _atmos.IsTileAirBlockedCached(grid.Grid.Owner, pos, dir);
+        if (!grid.Blocked.TryGetValue(pos, out var blocked))
+        {
+            blocked = AtmosDirection.Invalid;
+            foreach (var cardinal in Cardinals)
+            {
+                if (_atmos.IsTileAirBlocked(grid.Grid, pos, cardinal, grid.Grid.Comp))
+                    blocked |= cardinal;
+            }
 
-        return _atmos.IsTileAirBlocked(grid.Grid, pos, dir, grid.Grid.Comp);
+            grid.Blocked[pos] = blocked;
+        }
+
+        return blocked.IsFlagSet(dir);
     }
 
     /// <summary>
@@ -421,6 +470,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         public readonly Entity<MapGridComponent> Grid = grid;
         public readonly Dictionary<Vector2i, string> Tiles = new();
         public readonly HashSet<Vector2i> Doors = new();
+        public readonly Dictionary<Vector2i, AtmosDirection> Blocked = new();
     }
 
     private sealed class Region

@@ -24,6 +24,12 @@ public sealed partial class MRStationScoreComponent : Component
     [ViewVariables]
     public MRStationScoreBoundUserInterfaceState? LastResult;
 
+    /// <summary>
+    /// MR. Score set by an admin for testing (mrsetscore). Replaces the calculated score while set.
+    /// </summary>
+    [ViewVariables]
+    public float? AdminOverride;
+
     [ViewVariables]
     public TimeSpan NextUpdate;
 
@@ -36,3 +42,15 @@ public sealed partial class MRStationScoreComponent : Component
 /// </summary>
 [RegisterComponent]
 public sealed partial class MRStationScoreConsoleComponent : Component;
+
+/// <summary>
+/// MR. Raised on the station after its score was recalculated.
+/// </summary>
+[ByRefEvent]
+public readonly record struct MRStationScoreCalculatedEvent(float Score);
+
+/// <summary>
+/// MR. Raised on the station before the terminal state is sent, so other systems can add their data.
+/// </summary>
+[ByRefEvent]
+public readonly record struct MRStationScoreUiStateEvent(MRStationScoreBoundUserInterfaceState State);

@@ -24,3 +24,5 @@
     - type: Transform
     - type: MRStationScore # MR. Construction score of the station.
       config: MRGreatConstructionScore
+    - type: MRConstructionProgress # MR. Milestones, rewards and direction choice.
+      progression: MRGreatConstructionProgression

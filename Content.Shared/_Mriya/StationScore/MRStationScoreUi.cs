@@ -14,6 +14,12 @@ public enum MRStationScoreUiKey : byte
 public sealed class MRStationScoreRefreshMessage : BoundUserInterfaceMessage;
 
 [Serializable, NetSerializable]
+public sealed class MRConstructionChooseDirectionMessage(string direction) : BoundUserInterfaceMessage
+{
+    public readonly string Direction = direction;
+}
+
+[Serializable, NetSerializable]
 public sealed class MRStationScoreBoundUserInterfaceState : BoundUserInterfaceState
 {
     public bool HasStation;
@@ -24,6 +30,28 @@ public sealed class MRStationScoreBoundUserInterfaceState : BoundUserInterfaceSt
     public float EnclosedMultiplier;
     public TimeSpan CalculatedAt;
     public List<MRRoomScoreData> Rooms = new();
+
+    // MR. Progression (milestones and direction).
+    public int ReachedMilestones;
+    public int TotalMilestones;
+
+    /// <summary>
+    /// MR. Localization id of the chosen direction name, null if not chosen.
+    /// </summary>
+    public string? ChosenDirection;
+
+    /// <summary>
+    /// MR. Not empty while the crew has to choose a direction.
+    /// </summary>
+    public List<MRDirectionChoiceData> DirectionChoices = new();
+}
+
+[Serializable, NetSerializable]
+public sealed class MRDirectionChoiceData
+{
+    public string Id = string.Empty;
+    public string Name = string.Empty;
+    public string Description = string.Empty;
 }
 
 [Serializable, NetSerializable]

@@ -13,9 +13,11 @@ namespace Content.Client._Mriya.StationScore;
 public sealed class MRStationScoreWindow : FancyWindow
 {
     public event Action? RefreshPressed;
+    public event Action<string>? DirectionChosen;
 
     private readonly RichTextLabel _summary;
     private readonly RichTextLabel _rooms;
+    private readonly BoxContainer _directions;
 
     public MRStationScoreWindow()
     {
@@ -31,6 +33,12 @@ public sealed class MRStationScoreWindow : FancyWindow
 
         _summary = new RichTextLabel();
         _rooms = new RichTextLabel();
+        _directions = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 4,
+            Visible = false,
+        };
 
         var content = new BoxContainer
         {
@@ -39,6 +47,7 @@ public sealed class MRStationScoreWindow : FancyWindow
             SeparationOverride = 8,
         };
         content.AddChild(_summary);
+        content.AddChild(_directions);
         content.AddChild(_rooms);
 
         var scroll = new ScrollContainer
@@ -64,6 +73,7 @@ public sealed class MRStationScoreWindow : FancyWindow
         {
             _summary.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("mr-station-score-no-station")));
             _rooms.SetMessage(string.Empty);
+            _directions.Visible = false;
             return;
         }
 
@@ -81,6 +91,14 @@ public sealed class MRStationScoreWindow : FancyWindow
             summary.AppendLine(Loc.GetString("mr-station-score-all-milestones"));
         }
 
+        summary.AppendLine(Loc.GetString("mr-station-score-milestones",
+            ("reached", state.ReachedMilestones),
+            ("total", state.TotalMilestones)));
+
+        summary.AppendLine(state.ChosenDirection != null
+            ? Loc.GetString("mr-station-score-direction", ("direction", Loc.GetString(state.ChosenDirection)))
+            : Loc.GetString("mr-station-score-no-direction"));
+
         summary.AppendLine(Loc.GetString("mr-station-score-tiles",
             ("total", state.TileCount),
             ("enclosed", state.EnclosedTileCount)));
@@ -94,6 +112,7 @@ public sealed class MRStationScoreWindow : FancyWindow
         }
 
         _summary.SetMessage(FormattedMessage.FromMarkupOrThrow(summary.ToString().TrimEnd()));
+        UpdateDirections(state);
 
         var rooms = new StringBuilder();
         rooms.AppendLine(Loc.GetString("mr-station-score-rooms-header", ("count", state.Rooms.Count)));
@@ -127,5 +146,37 @@ public sealed class MRStationScoreWindow : FancyWindow
         }
 
         _rooms.SetMessage(FormattedMessage.FromMarkupOrThrow(rooms.ToString().TrimEnd()));
+    }
+
+    private void UpdateDirections(MRStationScoreBoundUserInterfaceState state)
+    {
+        _directions.RemoveAllChildren();
+        _directions.Visible = state.DirectionChoices.Count > 0;
+        if (!_directions.Visible)
+            return;
+
+        var header = new RichTextLabel();
+        header.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("mr-station-score-choose-header")));
+        _directions.AddChild(header);
+
+        foreach (var choice in state.DirectionChoices)
+        {
+            var button = new Button
+            {
+                Text = Loc.GetString(choice.Name),
+                ToolTip = Loc.GetString(choice.Description),
+            };
+            var id = choice.Id;
+            button.OnPressed += _ => DirectionChosen?.Invoke(id);
+            _directions.AddChild(button);
+
+            var description = new Label
+            {
+                Text = Loc.GetString(choice.Description),
+                FontColorOverride = Color.Gray,
+                Margin = new Thickness(8, 0, 0, 4),
+            };
+            _directions.AddChild(description);
+        }
     }
 }

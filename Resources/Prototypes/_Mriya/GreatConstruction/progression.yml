@@ -1,0 +1,55 @@
+# MR. Milestones of the "Great Construction" mode. Rewards are placeholders for the play-test:
+# the author will set them later. Each reward is given once and never taken back.
+- type: mrConstructionProgression
+  id: MRGreatConstructionProgression
+  directions:
+  - MRDirectionEntertainment
+  - MRDirectionEngineering
+  - MRDirectionAgrarian
+  milestones:
+  - threshold: 1000
+    money: 5000
+    chooseDirection: true
+    spawns:
+    - CrateMaterialSteel
+    - CrateMaterialGlass
+  - threshold: 5000
+    money: 10000
+    spawns:
+    - CrateMaterialSteel
+    - CrateMaterialSteel
+    - CrateEngineeringCableBulk
+  - threshold: 10000
+    money: 20000
+    spawns:
+    - CrateMaterialPlasteel
+    - CrateMaterialSteel
+    - CrateMaterialSteel
+
+# MR. Directions of the first version. The other 6 main directions are added later as data only.
+- type: mrConstructionDirection
+  id: MRDirectionEntertainment
+  name: mr-direction-entertainment
+  description: mr-direction-entertainment-desc
+
+- type: mrConstructionDirection
+  id: MRDirectionEngineering
+  name: mr-direction-engineering
+  description: mr-direction-engineering-desc
+
+- type: mrConstructionDirection
+  id: MRDirectionAgrarian
+  name: mr-direction-agrarian
+  description: mr-direction-agrarian-desc
+
+# MR. Where milestone rewards appear.
+- type: entity
+  id: MRConstructionRewardSpawnPoint
+  parent: MarkerBase
+  name: точка нагород будівництва
+  suffix: Велике будівництво
+  components:
+  - type: Sprite
+    sprite: Markers/jobs.rsi
+    state: green
+  - type: MRConstructionRewardSpawn

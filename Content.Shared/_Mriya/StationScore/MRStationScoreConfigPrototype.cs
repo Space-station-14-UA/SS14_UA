@@ -49,12 +49,6 @@ public sealed partial class MRStationScoreConfigPrototype : IPrototype
     public List<ProtoId<MRRoomTypePrototype>> RoomTypes = new();
 
     /// <summary>
-    /// MR. Score thresholds, shown on the terminal as the next goal. Rewards come in a later stage.
-    /// </summary>
-    [DataField]
-    public List<float> Milestones = new();
-
-    /// <summary>
     /// MR. How often the score is recalculated automatically.
     /// </summary>
     [DataField]
