@@ -1,7 +1,9 @@
+using System.Linq;
 using System.Globalization;
 using Content.Server.Administration;
 using Content.Shared.Administration;
 using Robust.Shared.Console;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mriya.StationScore;
 
@@ -88,9 +90,124 @@ public sealed partial class MRConstructionLogCommand : LocalizedCommands
             {
                 shell.WriteLine($"[{entry.Time:hh\\:mm\\:ss}] {entry.Text}");
             }
+
+            // MR. Score over time.
+            shell.WriteLine(Loc.GetString("cmd-mrconstructionlog-snapshots"));
+            foreach (var snapshot in progress.GetSnapshots(uid))
+            {
+                shell.WriteLine($"[{snapshot.Time:hh\\:mm\\:ss}] {MathF.Round(snapshot.Score)}");
+            }
         }
 
         if (!found)
             shell.WriteError(Loc.GetString("cmd-mrconstruction-no-station"));
+    }
+}
+
+/// <summary>
+/// MR. Testing: sets the score to the threshold of base milestone N (1 = first), so its reward,
+/// the direction choice and the branch milestones up to it happen as in a real round.
+/// </summary>
+[AdminCommand(AdminFlags.Round)]
+public sealed partial class MRSetMilestoneCommand : LocalizedCommands
+{
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+
+    public override string Command => "mrsetmilestone";
+
+    public override void Execute(IConsoleShell shell, string argStr, string[] args)
+    {
+        if (args.Length != 1 || !int.TryParse(args[0], out var number))
+        {
+            shell.WriteError(Loc.GetString("cmd-mrsetmilestone-help"));
+            return;
+        }
+
+        var system = _entMan.System<MRStationScoreSystem>();
+        var found = false;
+        var query = _entMan.EntityQueryEnumerator<MRStationScoreComponent, MRConstructionProgressComponent>();
+        while (query.MoveNext(out var uid, out var score, out var progress))
+        {
+            found = true;
+            var milestones = _proto.Index(progress.Progression).Milestones;
+            if (number < 1 || number > milestones.Count)
+            {
+                shell.WriteError(Loc.GetString("cmd-mrsetmilestone-range", ("max", milestones.Count)));
+                return;
+            }
+
+            system.SetAdminOverride((uid, score), milestones[number - 1].Threshold);
+            shell.WriteLine(Loc.GetString("cmd-mrsetscore-done",
+                ("station", _entMan.ToPrettyString(uid)),
+                ("score", MathF.Round(score.Score))));
+        }
+
+        if (!found)
+            shell.WriteError(Loc.GetString("cmd-mrconstruction-no-station"));
+    }
+
+    public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)
+    {
+        return args.Length == 1
+            ? CompletionResult.FromHint(Loc.GetString("cmd-mrsetmilestone-hint"))
+            : CompletionResult.Empty;
+    }
+}
+
+/// <summary>
+/// MR. Testing: chooses one of the directions offered right now, as if command chose it on the terminal.
+/// </summary>
+[AdminCommand(AdminFlags.Round)]
+public sealed partial class MRChooseDirectionCommand : LocalizedCommands
+{
+    [Dependency] private IEntityManager _entMan = default!;
+
+    public override string Command => "mrchoosedirection";
+
+    public override void Execute(IConsoleShell shell, string argStr, string[] args)
+    {
+        if (args.Length != 1)
+        {
+            shell.WriteError(Loc.GetString("cmd-mrchoosedirection-help"));
+            return;
+        }
+
+        var progress = _entMan.System<MRConstructionProgressSystem>();
+        var scores = _entMan.System<MRStationScoreSystem>();
+        var found = false;
+        var query = _entMan.EntityQueryEnumerator<MRConstructionProgressComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            found = true;
+            var offered = string.Join(", ", comp.PendingChoices.Select(c => c.Id));
+            if (!progress.ChooseDirection((uid, comp), args[0], shell.Player?.Name ?? "admin"))
+            {
+                shell.WriteError(Loc.GetString("cmd-mrchoosedirection-not-offered",
+                    ("offered", offered.Length > 0 ? offered : "-")));
+                continue;
+            }
+
+            scores.RefreshConsoles(uid);
+            shell.WriteLine(Loc.GetString("cmd-mrchoosedirection-done", ("direction", args[0])));
+        }
+
+        if (!found)
+            shell.WriteError(Loc.GetString("cmd-mrconstruction-no-station"));
+    }
+
+    public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)
+    {
+        if (args.Length != 1)
+            return CompletionResult.Empty;
+
+        var options = new List<string>();
+        var query = _entMan.EntityQueryEnumerator<MRConstructionProgressComponent>();
+        while (query.MoveNext(out _, out var comp))
+        {
+            options.AddRange(comp.PendingChoices.Select(c => c.Id));
+        }
+
+        return CompletionResult.FromHintOptions(options, Loc.GetString("cmd-mrchoosedirection-hint"));
     }
 }

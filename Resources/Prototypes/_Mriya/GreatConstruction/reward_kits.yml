@@ -1,0 +1,328 @@
+# MR. Reward kits of the "Great Construction" mode: a crate of flatpacks for the rooms of a milestone.
+# Flatpacks are unpacked with a multitool. They hold things players cannot build on the starter station:
+# map-only items (vending machines, sinks, lockers) and machines whose boards need a lathe.
+# Contents are data: change them freely after the play-test.
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineBooze
+  name: пакунок автомата з алкоголем
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineBooze
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineCigs
+  name: пакунок автомата з цигарками
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineCigs
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackBoozeDispenserEmpty
+  name: пакунок роздавача алкоголю
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: BoozeDispenserEmpty
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackSodaDispenserEmpty
+  name: пакунок роздавача газованки
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: SodaDispenserEmpty
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackKitchenMicrowave
+  name: пакунок мікрохвильовки
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: KitchenMicrowave
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackKitchenReagentGrinder
+  name: пакунок подрібнювача
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: KitchenReagentGrinder
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackKitchenElectricGrill
+  name: пакунок електрогриля
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: KitchenElectricGrill
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackSinkEmpty
+  name: пакунок раковини
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: SinkEmpty
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineDinnerware
+  name: пакунок автомата з посудом
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineDinnerware
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineChefvend
+  name: пакунок кухарського автомата
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineChefvend
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackAutolathe
+  name: пакунок автолата
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: Autolathe
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackSeedExtractor
+  name: пакунок екстрактора насіння
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: SeedExtractor
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineSeedsUnlocked
+  name: пакунок автомата з насінням
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineSeedsUnlocked
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineNutri
+  name: пакунок автомата з добривами
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineNutri
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackWaterTankHighCapacity
+  name: пакунок великого бака з водою
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: WaterTankHighCapacity
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackSMESBasic
+  name: пакунок СМЕС
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: SMESBasic
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackSubstationBasic
+  name: пакунок підстанції
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: SubstationBasic
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackTelecomServerFilled
+  name: пакунок телекомунікаційного сервера
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: TelecomServerFilled
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackBiogenerator
+  name: пакунок біогенератора
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: Biogenerator
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackSpaceVillainArcade
+  name: пакунок ігрового автомата «Космічний лиходій»
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: SpaceVillainArcade
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackBlockGameArcade
+  name: пакунок ігрового автомата з блоками
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: BlockGameArcade
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineGames
+  name: пакунок автомата з іграми
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineGames
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackChurchBell
+  name: пакунок церковного дзвона
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: ChurchBell
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitBar
+  name: набір для бару
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку — пакунки обладнання для нових кімнат.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackVendingMachineBooze
+    - id: MRFlatpackVendingMachineCigs
+    - id: MRFlatpackBoozeDispenserEmpty
+    - id: MRFlatpackSodaDispenserEmpty
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitKitchen
+  name: набір для кухні
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку — пакунки обладнання для нових кімнат.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackKitchenMicrowave
+    - id: MRFlatpackKitchenReagentGrinder
+    - id: MRFlatpackKitchenElectricGrill
+    - id: MRFlatpackSinkEmpty
+    - id: MRFlatpackVendingMachineDinnerware
+    - id: MRFlatpackVendingMachineChefvend
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitWorkshop
+  name: набір для майстерні
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку — пакунки обладнання для нових кімнат.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackAutolathe
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitHydroponics
+  name: набір для гідропоніки
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку — пакунки обладнання для нових кімнат.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackSeedExtractor
+    - id: MRFlatpackVendingMachineSeedsUnlocked
+    - id: MRFlatpackVendingMachineNutri
+    - id: MRFlatpackWaterTankHighCapacity
+    - id: MRFlatpackSinkEmpty
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitPower
+  name: набір для енергоцентру
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку — пакунки обладнання для нових кімнат.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackSMESBasic
+      amount: 2
+    - id: MRFlatpackSubstationBasic
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitTelecom
+  name: набір для вузла зв'язку
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку — пакунки обладнання для нових кімнат.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackTelecomServerFilled
+      amount: 2
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitArcade
+  name: набір для ігрової зали
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку — пакунки обладнання для нових кімнат.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackSpaceVillainArcade
+    - id: MRFlatpackBlockGameArcade
+    - id: MRFlatpackVendingMachineGames
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitBioprocessing
+  name: набір для біопереробки
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку — пакунки обладнання для нових кімнат.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackBiogenerator
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitCulture
+  name: набір для культурного центру
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку — пакунки обладнання для нових кімнат.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackChurchBell
+    - id: MRFlatpackVendingMachineGames

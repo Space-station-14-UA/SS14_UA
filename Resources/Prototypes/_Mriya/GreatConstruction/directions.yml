@@ -1,72 +1,99 @@
-# MR. Direction tree of the "Great Construction" mode (first version: 3 main directions).
-# Branch milestone thresholds are counted from the score at which the direction was chosen.
-# Room offers: factor > 1 = high priority for this direction, factor < 1 = low priority.
-# The other main directions (science, military, mining, trade, medical, housing colony)
-# can be added here as data only.
+# MR. Direction tree of the "Great Construction" mode, first version (DESIGN.md 5.2, "Гілки першої версії").
+# Thresholds are absolute and the same as the shared ladder (progression.yml), which gives the money.
+# A direction milestone gives the kit of items (reward_kits.yml) and the room tasks of that milestone:
+# the rooms to build on the way to the next milestone.
+# Room factor: core 1.5, neutral 1.0, low priority 0.6.
+# Rooms that are not made yet (library, chapel, theater, farm, cold storage, salvage workshop,
+# complexes, medbay and other universal rooms) come in stage C; here they only have kits or materials.
 
 # --- Entertainment -------------------------------------------------------------
 - type: mrConstructionDirection
   id: MRDirectionEntertainment
   name: mr-direction-entertainment
   description: mr-direction-entertainment-desc
-  advanceMoney: 5000
-  advanceSpawns:
-  - CrateServiceBoozeDispenser
-  - CrateServiceSodaDispenser
+  advanceSpawns: # MR. Chosen at 1000.
   - CrateMaterialWood
-  rooms: # MR. The bar is needed early for an entertainment station.
-  - roomType: MRRoomBar
-    factor: 2
-  - roomType: MRRoomKitchen
-    factor: 1.5
   milestones:
-  - threshold: 2000
-    money: 5000
+  - threshold: 2500 # MR. Bar (core) and kitchen next to it.
     spawns:
-    - CrateFunBoardGames
+    - MRKitBar
+    - MRKitKitchen
     rooms:
-    - roomType: MRRoomArcade
+    - roomType: MRRoomBar
       factor: 1.5
-  - threshold: 4000
-    money: 10000
+    - roomType: MRRoomKitchen
+      factor: 1.0
+  - threshold: 5000 # MR. Power center (universal), then fork: culture or games.
+    spawns:
+    - MRKitPower
+    rooms:
+    - roomType: MRRoomPower
+      factor: 1.0
+    choices:
+    - MRDirectionEntertainmentCulture
+    - MRDirectionEntertainmentGames
+
+- type: mrConstructionDirection
+  id: MRDirectionEntertainmentCulture
+  name: mr-direction-entertainment-culture
+  description: mr-direction-entertainment-culture-desc
+  advanceSpawns: # MR. Library and chapel (room types in stage C).
+  - MRKitCulture
+  - CrateServiceBooks
+  - CrateMaterialWood
+  milestones:
+  - threshold: 8000 # MR. Theater / concert hall (stage C).
     spawns:
     - CrateServiceTheatre
-    - CrateMaterialSteel
-  - threshold: 9000
-    money: 20000
-    spawns:
     - CrateFunInstrumentsVariety
+  - threshold: 12000 # MR. Entertainment complex (stage C).
+    spawns:
+    - CrateMaterialSteel
+
+- type: mrConstructionDirection
+  id: MRDirectionEntertainmentGames
+  name: mr-direction-entertainment-games
+  description: mr-direction-entertainment-games-desc
+  advanceSpawns:
+  - MRKitArcade
+  - CrateFunBoardGames
+  rooms:
+  - roomType: MRRoomArcade
+    factor: 1.5
+  milestones:
+  - threshold: 8000 # MR. Theater / concert hall (stage C).
+    spawns:
+    - CrateServiceTheatre
+    - CrateFunInstrumentsVariety
+  - threshold: 12000 # MR. Entertainment complex (stage C).
+    spawns:
+    - CrateMaterialSteel
 
 # --- Engineering ---------------------------------------------------------------
 - type: mrConstructionDirection
   id: MRDirectionEngineering
   name: mr-direction-engineering
   description: mr-direction-engineering-desc
-  advanceMoney: 5000
-  advanceSpawns:
+  advanceSpawns: # MR. Chosen at 1000.
   - CrateMaterialSteel
-  - CrateEngineeringCableBulk
-  rooms:
-  - roomType: MRRoomWorkshop
-    factor: 2
-  - roomType: MRRoomPower
-    factor: 1.3
   milestones:
-  - threshold: 2000
-    money: 5000
+  - threshold: 2500 # MR. Workshop (core). The autolathe needs a lathe-made board, so it comes in the kit.
     spawns:
-    - CrateEngineeringToolbox
-    rooms: # MR. Universal rooms come later and with low priority here.
+    - MRKitWorkshop
+    - CrateEngineeringCableBulk
+    rooms:
+    - roomType: MRRoomWorkshop
+      factor: 1.5
+  - threshold: 5000 # MR. Power center (core here), kitchen; then fork: energy or comms.
+    spawns:
+    - MRKitPower
+    - MRKitKitchen
+    rooms:
+    - roomType: MRRoomPower
+      factor: 1.5
     - roomType: MRRoomKitchen
-      factor: 1.1
-    - roomType: MRRoomBar
-      factor: 0.8
-  - threshold: 4000
-    money: 10000
-    spawns:
-    - CrateMaterialSteel
-    - CrateMaterialPlasteel
-    choices: # MR. Fork into sub-directions.
+      factor: 1.0
+    choices:
     - MRDirectionEngineeringEnergy
     - MRDirectionEngineeringComms
 
@@ -74,76 +101,109 @@
   id: MRDirectionEngineeringEnergy
   name: mr-direction-engineering-energy
   description: mr-direction-engineering-energy-desc
-  advanceMoney: 5000
   advanceSpawns:
+  - MRKitPower
   - CrateEngineeringSolar
   - CrateEngineeringCableHV
-  rooms:
-  - roomType: MRRoomPower
-    factor: 2
   milestones:
-  - threshold: 3000
-    money: 10000
+  - threshold: 8000 # MR. Salvage workshop (stage C) and the bar (universal, late here).
     spawns:
-    - CrateEngineeringSolar
-  - threshold: 6000
-    money: 20000
+    - MRKitBar
+    - CrateMaterialSteel
+    rooms:
+    - roomType: MRRoomBar
+      factor: 1.0
+  - threshold: 12000 # MR. Engineering complex (stage C).
     spawns:
-    - CrateMaterialPlasteel
+    - CrateMaterialSteel
 
 - type: mrConstructionDirection
   id: MRDirectionEngineeringComms
   name: mr-direction-engineering-comms
   description: mr-direction-engineering-comms-desc
-  advanceMoney: 5000
   advanceSpawns:
-  - CrateMaterialSteel
-  - CrateEngineeringElectricalSupplies
+  - MRKitTelecom
+  - CrateEngineeringCableBulk
   rooms:
   - roomType: MRRoomTelecom
-    factor: 2
+    factor: 1.5
   milestones:
-  - threshold: 3000
-    money: 10000
+  - threshold: 8000 # MR. Salvage workshop (stage C) and the bar (universal, late here).
     spawns:
-    - CrateEngineeringStationBeaconBundle
-  - threshold: 6000
-    money: 20000
+    - MRKitBar
+    - CrateMaterialSteel
+    rooms:
+    - roomType: MRRoomBar
+      factor: 1.0
+  - threshold: 12000 # MR. Engineering complex (stage C).
     spawns:
-    - CrateMaterialPlasteel
+    - CrateMaterialSteel
 
 # --- Agrarian ------------------------------------------------------------------
 - type: mrConstructionDirection
   id: MRDirectionAgrarian
   name: mr-direction-agrarian
   description: mr-direction-agrarian-desc
-  advanceMoney: 5000
-  advanceSpawns:
-  - CrateHydroponicsTray
+  advanceSpawns: # MR. Chosen at 1000.
   - CrateHydroponicsSeeds
-  - CrateHydroponicsTools
+  milestones:
+  - threshold: 2500 # MR. Hydroponics (core, 3+ trays) and kitchen.
+    spawns:
+    - MRKitHydroponics
+    - CrateHydroponicsTray
+    - MRKitKitchen
+    rooms:
+    - roomType: MRRoomHydroponics
+      factor: 1.5
+    - roomType: MRRoomKitchen
+      factor: 1.0
+  - threshold: 5000 # MR. Power center (universal), then fork: processing or farm.
+    spawns:
+    - MRKitPower
+    rooms:
+    - roomType: MRRoomPower
+      factor: 1.0
+    choices:
+    - MRDirectionAgrarianProcessing
+    - MRDirectionAgrarianFarm
+
+- type: mrConstructionDirection
+  id: MRDirectionAgrarianProcessing
+  name: mr-direction-agrarian-processing
+  description: mr-direction-agrarian-processing-desc
+  advanceSpawns:
+  - MRKitBioprocessing
+  - CrateHydroponicsSeedsExotic
   rooms:
-  - roomType: MRRoomHydroponics
-    factor: 2
-  - roomType: MRRoomKitchen
+  - roomType: MRRoomBioprocessing
     factor: 1.5
   milestones:
-  - threshold: 2000
-    money: 5000
+  - threshold: 8000 # MR. Cold storage (stage C) and the bar (universal).
     spawns:
-    - CrateHydroponicsSeedsExotic
-    rooms:
-    - roomType: MRRoomBioprocessing
-      factor: 1.5
-  - threshold: 4000
-    money: 10000
-    spawns:
-    - CrateHydroponicsTray
+    - MRKitBar
     - CrateMaterialSteel
     rooms:
     - roomType: MRRoomBar
-      factor: 1.1
-  - threshold: 9000
-    money: 20000
+      factor: 1.0
+  - threshold: 12000 # MR. Agro complex: hydroponics + kitchen + bar next to each other (stage C).
     spawns:
-    - CrateHydroponicsSeedsMedicinal
+    - CrateMaterialSteel
+
+- type: mrConstructionDirection
+  id: MRDirectionAgrarianFarm
+  name: mr-direction-agrarian-farm
+  description: mr-direction-agrarian-farm-desc
+  advanceSpawns: # MR. Farm pen (room type in stage C).
+  - CrateMaterialWood
+  - CrateHydroponicsSeedsExotic
+  milestones:
+  - threshold: 8000 # MR. Cold storage (stage C) and the bar (universal).
+    spawns:
+    - MRKitBar
+    - CrateMaterialSteel
+    rooms:
+    - roomType: MRRoomBar
+      factor: 1.0
+  - threshold: 12000 # MR. Agro complex (stage C).
+    spawns:
+    - CrateMaterialSteel

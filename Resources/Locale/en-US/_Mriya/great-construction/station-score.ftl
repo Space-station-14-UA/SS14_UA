@@ -42,6 +42,14 @@ mr-station-score-tasks-header = [bold]Завдання (кімнати з бон
 mr-station-score-task =   ☐ {$room}: множник ×{$multiplier}
 mr-station-score-task-built =   [color=green]☑ {$room}: множник ×{$multiplier}[/color]
 
+mr-direction-entertainment-culture = Культура
+mr-direction-entertainment-culture-desc = Бібліотека й каплиця: тиха частина розважальної станції.
+mr-direction-entertainment-games = Ігри
+mr-direction-entertainment-games-desc = Аркадний зал з ігровими автоматами.
+mr-direction-agrarian-processing = Переробка
+mr-direction-agrarian-processing-desc = Біогенератор і кухня: врожай стає їжею й ресурсами.
+mr-direction-agrarian-farm = Ферма
+mr-direction-agrarian-farm-desc = Загін для тварин і корми для них.
 mr-direction-engineering-energy = Енергетична станція
 mr-direction-engineering-energy-desc = Накопичувачі, підстанції та сонячні батареї. Живлення для сусідів.
 mr-direction-engineering-comms = Ретрансляційна станція зв'язку

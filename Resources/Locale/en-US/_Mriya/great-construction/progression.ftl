@@ -4,17 +4,22 @@ mr-construction-announce-milestone-money = Станція набрала {$thres
 mr-construction-announce-choose-direction = Командування, оберіть напрямок розвитку станції на терміналі будівництва.
 mr-construction-announce-fork = Гілка розвитку розходиться! Командування, оберіть на терміналі будівництва, як рухатися далі.
 mr-construction-announce-branch-finished = Напрямок «{$direction}» завершено! Командування, оберіть наступний напрямок на терміналі будівництва.
-mr-construction-announce-all-done = Усі напрямки розвитку завершено. Чудова робота!
+mr-construction-announce-all-done = Усі сходинки будівництва пройдено. Чудова робота! Командування може завершити раунд, викликавши евакуаційний шатл з консолі зв'язку.
 mr-construction-announce-direction = Обрано напрямок: {$direction}. {$money ->
-    [0] Нові завдання з'явилися на терміналі будівництва.
+    [0] Ресурси доставлено до точки нагород. Нові завдання з'являться на терміналі будівництва.
    *[other] Аванс {$money} кредитів зараховано, ресурси доставлено. Нові завдання з'явилися на терміналі будівництва.
 }
+mr-construction-announce-branch-milestone = Набори обладнання для нових кімнат доставлено до точки нагород. Нові завдання — на терміналі будівництва.
 mr-construction-choose-denied = Потрібен доступ командування.
 
 mr-construction-log-milestone = Сходинка {$threshold}: нагорода видана ({$money} кредитів).
-mr-construction-log-direction = Обрано напрямок «{$direction}» ({$user}), аванс {$money} кредитів.
+mr-construction-log-direction = Обрано напрямок «{$direction}» ({$user}){$money ->
+    [0] .
+   *[other] , аванс {$money} кредитів.
+}
+mr-construction-log-branch-milestone = Сходинка {$threshold} напрямку: видано ящиків {$count}, нових завдань-кімнат {$rooms}.
 mr-construction-log-branch-finished = Напрямок «{$direction}» завершено.
-mr-construction-log-all-done = Усі напрямки завершено.
+mr-construction-log-all-done = Усі сходинки пройдено.
 
 cmd-mrsetscore-desc = Встановлює бал станції для тестування режиму «Велике будівництво».
 cmd-mrsetscore-help = Використання: mrsetscore <бал | clear>
@@ -25,3 +30,22 @@ cmd-mrconstructionlog-desc = Показує журнал подій режиму
 cmd-mrconstructionlog-help = Використання: mrconstructionlog
 cmd-mrconstructionlog-header = {$station}, бал {$score}:
 cmd-mrconstruction-no-station = Немає станції з підрахунком балів.
+cmd-mrconstructionlog-snapshots = Бал у часі:
+cmd-mrsetmilestone-desc = Встановлює бал станції рівно на поріг сходинки N (1 — перша), щоб перевірити нагороди й розвилки.
+cmd-mrsetmilestone-help = Використання: mrsetmilestone <номер сходинки>
+cmd-mrsetmilestone-hint = <номер сходинки, 1 — перша>
+cmd-mrsetmilestone-range = Номер сходинки має бути від 1 до {$max}.
+cmd-mrchoosedirection-desc = Обирає напрямок, який зараз пропонується на терміналі будівництва (без перевірки доступу).
+cmd-mrchoosedirection-help = Використання: mrchoosedirection <id напрямку>
+cmd-mrchoosedirection-hint = <id напрямку>
+cmd-mrchoosedirection-not-offered = Цей напрямок зараз не пропонується. Пропонуються: {$offered}
+cmd-mrchoosedirection-done = Обрано напрямок {$direction}.
+
+mr-construction-summary-header = [bold][color=gold]Велике будівництво: {$station}[/color][/bold]
+    Фінальний бал: [bold]{$score}[/bold]. Сходинок: {$reached} з {$total}. Шлях: {$path}.
+mr-construction-summary-no-direction = напрямок не обрано
+mr-construction-summary-chart = Бал у часі:
+mr-construction-summary-row =   {$time} {$bar} {$score}
+mr-construction-summary-row-up =   {$time} {$bar} {$score} [color=green](+{$change})[/color]
+mr-construction-summary-row-down =   {$time} {$bar} {$score} [color=red](−{$change})[/color]
+mr-construction-summary-events = Події:

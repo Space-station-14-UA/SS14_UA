@@ -33,12 +33,6 @@ public sealed partial class MRConstructionProgressComponent : Component
     public ProtoId<MRConstructionDirectionPrototype>? Active;
 
     /// <summary>
-    /// MR. Score from which the thresholds of the active branch are counted.
-    /// </summary>
-    [ViewVariables]
-    public float ActiveBase;
-
-    /// <summary>
     /// MR. Indices of milestones of the active branch whose reward was already given.
     /// </summary>
     [ViewVariables]
@@ -49,9 +43,6 @@ public sealed partial class MRConstructionProgressComponent : Component
     /// </summary>
     [ViewVariables]
     public List<ProtoId<MRConstructionDirectionPrototype>> PendingChoices = new();
-
-    [ViewVariables]
-    public float PendingBase;
 
     /// <summary>
     /// MR. Room tasks offered so far: room type -> direction factor.
@@ -64,7 +55,21 @@ public sealed partial class MRConstructionProgressComponent : Component
     /// </summary>
     [ViewVariables]
     public List<MRConstructionLogEntry> Log = new();
+
+    /// <summary>
+    /// MR. Score saved every snapshot interval, for the round summary.
+    /// </summary>
+    [ViewVariables]
+    public List<MRScoreSnapshot> Snapshots = new();
+
+    [ViewVariables]
+    public TimeSpan NextSnapshot;
 }
+
+/// <summary>
+/// MR. Station score at a moment of the round (Time is the round duration).
+/// </summary>
+public readonly record struct MRScoreSnapshot(TimeSpan Time, float Score);
 
 /// <summary>
 /// MR. Log entry; Time is the round duration at that moment.

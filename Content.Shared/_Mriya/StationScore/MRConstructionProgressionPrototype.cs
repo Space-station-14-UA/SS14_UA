@@ -24,14 +24,27 @@ public sealed partial class MRConstructionProgressionPrototype : IPrototype
     /// </summary>
     [DataField]
     public List<ProtoId<MRConstructionDirectionPrototype>> Directions = new();
+
+    /// <summary>
+    /// MR. If true, when a branch is finished the main directions not chosen yet are offered again.
+    /// Thresholds are absolute, so a later branch gets at once the milestones already passed.
+    /// Off in the first version: the ladder ends with the first branch.
+    /// </summary>
+    [DataField]
+    public bool OfferRemainingDirections;
+
+    /// <summary>
+    /// MR. How often the score is saved for the statistics of the round summary.
+    /// </summary>
+    [DataField]
+    public TimeSpan SnapshotInterval = TimeSpan.FromMinutes(5);
 }
 
 [DataDefinition]
 public sealed partial class MRConstructionMilestone
 {
     /// <summary>
-    /// MR. Score needed. Absolute for base milestones; for direction milestones it is counted
-    /// from the score at which the direction was chosen (so branches work in any order).
+    /// MR. Score needed (absolute, the same ladder for base and direction milestones).
     /// </summary>
     [DataField(required: true)]
     public float Threshold;
@@ -114,7 +127,7 @@ public sealed partial class MRConstructionDirectionPrototype : IPrototype
     public List<MRRoomOffer> Rooms = new();
 
     /// <summary>
-    /// MR. Milestones of this branch, thresholds counted from the moment it was chosen.
+    /// MR. Milestones of this branch (absolute thresholds, reached in order): kits, room tasks, forks.
     /// When all are reached and the last one has no fork, the branch is finished.
     /// </summary>
     [DataField]

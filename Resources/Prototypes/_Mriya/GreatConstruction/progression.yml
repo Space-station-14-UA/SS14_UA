@@ -1,19 +1,28 @@
-# MR. Base milestones of the "Great Construction" mode. Rewards are placeholders for the play-test:
-# the author will set them later. Each reward is given once and never taken back.
-# Further milestones come from the chosen direction (directions.yml).
+# MR. Shared milestone ladder of the "Great Construction" mode (DESIGN.md 5.2): 1000 -> 2500 -> 5000 -> 8000 -> 12000.
+# Each milestone gives money to the cargo account once; the reward is never taken back.
+# Kits of items and room tasks come from the chosen direction (directions.yml), at the same thresholds.
+# Calibration (2026-12-17 audit): the starter station scores ~529; 1 enclosed steel floor tile = 3 points,
+# in a profile room ~7.5; a steel crate (90 sheets) costs 1500 in cargo.
 - type: mrConstructionProgression
   id: MRGreatConstructionProgression
+  snapshotInterval: 300 # MR. Score saved every 5 minutes for the round summary.
+  offerRemainingDirections: false # MR. First version: one branch per round, the ladder ends at 12000.
   directions:
   - MRDirectionEntertainment
   - MRDirectionEngineering
   - MRDirectionAgrarian
   milestones:
   - threshold: 1000
-    money: 5000
+    money: 3000
     chooseDirection: true
-    spawns:
-    - CrateMaterialSteel
-    - CrateMaterialGlass
+  - threshold: 2500
+    money: 5000
+  - threshold: 5000
+    money: 8000
+  - threshold: 8000
+    money: 12000
+  - threshold: 12000
+    money: 20000
 
 # MR. Where milestone rewards appear.
 - type: entity

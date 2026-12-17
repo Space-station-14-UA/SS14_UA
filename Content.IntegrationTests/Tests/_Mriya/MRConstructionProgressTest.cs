@@ -4,12 +4,13 @@ using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server._Mriya.StationScore;
 using Content.Shared.Cargo.Components;
+using Content.Shared.GameTicking;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 
 namespace Content.IntegrationTests.Tests._Mriya;
 
-// MR. Milestones and the direction tree: one-time rewards, advance, fork, next branch.
+// MR. Milestones and the direction tree: one-time rewards, advance, fork, end of the ladder, snapshots.
 public sealed class MRConstructionProgressTest : GameTest
 {
     public override PoolSettings PoolSettings => new()
@@ -38,7 +39,7 @@ public sealed class MRConstructionProgressTest : GameTest
   - roomType: MRTestProgressRoom
     factor: 2
   milestones:
-  - threshold: 5
+  - threshold: 15
     money: 7
     choices: [ MRTestSubA ]
 
@@ -47,7 +48,7 @@ public sealed class MRConstructionProgressTest : GameTest
   name: mr-direction-engineering-energy
   description: mr-direction-engineering-energy-desc
   milestones:
-  - threshold: 5
+  - threshold: 20
     money: 3
 
 - type: mrConstructionDirection
@@ -80,7 +81,7 @@ public sealed class MRConstructionProgressTest : GameTest
     [SidedDependency(Side.Server)] private IEntityManager _sEntMan = default!;
 
     [Test]
-    [Description("Rewards are given once and kept; choosing a direction gives an advance and room tasks; forks and finished branches offer the next choice.")]
+    [Description("Rewards are given once and kept; choosing a direction gives an advance and room tasks; branch thresholds are absolute; a fork offers sub-directions; the ladder ends with the branch.")]
     public async Task DirectionTree()
     {
         await Server.WaitAssertion(() =>
@@ -110,30 +111,41 @@ public sealed class MRConstructionProgressTest : GameTest
             Assert.That(_sProgress.TryChooseDirection(station, user, console, "NotADirection"), Is.False);
             Assert.That(_sProgress.GetRoomFactor(station, "MRTestProgressRoom"), Is.EqualTo(1f));
 
-            // MR. Choose A at base 10: advance 50, room task; score 15 >= 10 + 5 reaches the fork (+7).
+            // MR. Choose A: advance 50, room task; score 15 already reaches A's fork at 15 (+7).
             Assert.That(_sProgress.TryChooseDirection(station, user, console, "MRTestDirectionA"));
             Assert.That(_sProgress.GetRoomFactor(station, "MRTestProgressRoom"), Is.EqualTo(2f));
             Assert.That(Money(), Is.EqualTo(157));
             Assert.That(progress.Active, Is.Null);
             Assert.That(progress.PendingChoices.Select(p => p.Id), Is.EquivalentTo(new[] { "MRTestSubA" }));
 
-            // MR. Sub-direction starts at 15; its milestone is at 20.
+            // MR. The sub-direction's milestone is at 20 (absolute).
             Assert.That(_sProgress.TryChooseDirection(station, user, console, "MRTestSubA"));
             Assert.That(progress.Active?.Id, Is.EqualTo("MRTestSubA"));
             Assert.That(Money(), Is.EqualTo(157));
 
-            // MR. 25: base milestone 20 (+1000) and the sub-branch milestone (+3) finish the branch.
+            // MR. 19: below the next milestones, nothing happens.
+            _sScore.SetAdminOverride((station, score), 19);
+            Assert.That(Money(), Is.EqualTo(157));
+
+            // MR. 25: base milestone 20 (+1000) and the sub-branch milestone 20 (+3) finish the branch.
             _sScore.SetAdminOverride((station, score), 25);
             Assert.That(Money(), Is.EqualTo(1160));
             Assert.That(progress.Active, Is.Null);
-            Assert.That(progress.PendingChoices.Select(p => p.Id), Is.EquivalentTo(new[] { "MRTestDirectionB" }));
 
-            // MR. B has no milestones: finished at once, nothing left to offer.
-            Assert.That(_sProgress.TryChooseDirection(station, user, console, "MRTestDirectionB"));
+            // MR. offerRemainingDirections is off: the ladder ends, B is not offered.
             Assert.That(progress.PendingChoices, Is.Empty);
-            Assert.That(progress.Chosen, Has.Count.EqualTo(3));
+            Assert.That(progress.Chosen, Has.Count.EqualTo(2));
             Assert.That(_sProgress.GetDirection(station)?.Id, Is.EqualTo("MRTestDirectionA"));
             Assert.That(_sProgress.TryChooseDirection(station, user, console, "MRTestDirectionB"), Is.False);
+
+            // MR. The first calculation saved a score snapshot for the round summary.
+            Assert.That(_sProgress.GetSnapshots(station), Is.Not.Empty);
+
+            // MR. The round summary lists the final score and the chosen path.
+            var summary = new RoundEndTextAppendEvent();
+            _sEntMan.EventBus.RaiseEvent(EventSource.Local, ref summary);
+            Assert.That(summary.Text, Does.Contain("25"));
+            Assert.That(summary.Text, Does.Contain("→"));
         });
     }
 }

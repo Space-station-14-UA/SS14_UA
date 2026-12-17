@@ -32,12 +32,17 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
 
     private static readonly Color AnnouncementColor = Color.Gold;
 
+    // MR. Size of the score chart in the round summary.
+    private const int ChartRows = 12;
+    private const int ChartWidth = 20;
+
     public override void Initialize()
     {
         base.Initialize();
 
         SubscribeLocalEvent<MRConstructionProgressComponent, MRStationScoreCalculatedEvent>(OnScoreCalculated);
         SubscribeLocalEvent<MRConstructionProgressComponent, MRStationScoreUiStateEvent>(OnUiState);
+        SubscribeLocalEvent<RoundEndTextAppendEvent>(OnRoundEndText);
     }
 
     #region Public API
@@ -75,8 +80,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     public bool TryChooseDirection(EntityUid station, EntityUid user, EntityUid console, string direction)
     {
         if (!TryComp<MRConstructionProgressComponent>(station, out var comp)
-            || !comp.PendingChoices.Any(d => d.Id == direction)
-            || !_proto.TryIndex<MRConstructionDirectionPrototype>(direction, out var proto))
+            || !comp.PendingChoices.Any(d => d.Id == direction))
             return false;
 
         if (!_access.IsAllowed(user, console))
@@ -85,10 +89,22 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             return false;
         }
 
-        var ent = new Entity<MRConstructionProgressComponent>(station, comp);
+        return ChooseDirection((station, comp), direction, Name(user));
+    }
+
+    /// <summary>
+    /// MR. Chooses one of the offered directions without an access check (terminal or admin command).
+    /// </summary>
+    public bool ChooseDirection(Entity<MRConstructionProgressComponent> ent, string direction, string who)
+    {
+        var comp = ent.Comp;
+        var station = ent.Owner;
+        if (!comp.PendingChoices.Any(d => d.Id == direction)
+            || !_proto.TryIndex<MRConstructionDirectionPrototype>(direction, out var proto))
+            return false;
+
         comp.Chosen.Add(proto.ID);
         comp.Active = proto.ID;
-        comp.ActiveBase = comp.PendingBase;
         comp.ActiveReached.Clear();
         comp.PendingChoices.Clear();
 
@@ -98,7 +114,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
 
         var name = Loc.GetString(proto.Name);
         AddLog(ent, Loc.GetString("mr-construction-log-direction",
-            ("direction", name), ("user", user), ("money", proto.AdvanceMoney)));
+            ("direction", name), ("user", who), ("money", proto.AdvanceMoney)));
         Announce(station, Loc.GetString("mr-construction-announce-direction",
             ("direction", name), ("money", proto.AdvanceMoney)));
 
@@ -111,10 +127,104 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
 
     #endregion
 
+    /// <summary>
+    /// MR. Saved score snapshots, oldest first.
+    /// </summary>
+    public IReadOnlyList<MRScoreSnapshot> GetSnapshots(EntityUid station)
+    {
+        return TryComp<MRConstructionProgressComponent>(station, out var comp) ? comp.Snapshots : [];
+    }
+
     private void OnScoreCalculated(Entity<MRConstructionProgressComponent> ent, ref MRStationScoreCalculatedEvent args)
     {
+        TakeSnapshot(ent, args.Score);
         CheckBase(ent, args.Score);
         CheckBranch(ent, args.Score);
+    }
+
+    /// <summary>
+    /// MR. Round summary: final score, milestones, chosen path, score over time and the event log.
+    /// The round itself is ended by calling the evacuation shuttle from the command console (auto call is off).
+    /// </summary>
+    private void OnRoundEndText(ref RoundEndTextAppendEvent ev)
+    {
+        var query = EntityQueryEnumerator<MRConstructionProgressComponent, MRStationScoreComponent>();
+        while (query.MoveNext(out var uid, out var comp, out var score))
+        {
+            var progression = _proto.Index(comp.Progression);
+            var path = comp.Chosen.Count > 0
+                ? string.Join(" → ", comp.Chosen.Select(d => Loc.GetString(_proto.Index(d).Name)))
+                : Loc.GetString("mr-construction-summary-no-direction");
+
+            ev.AddLine(Loc.GetString("mr-construction-summary-header",
+                ("station", Name(uid)),
+                ("score", MathF.Round(score.Score)),
+                ("reached", comp.Reached.Count),
+                ("total", progression.Milestones.Count),
+                ("path", path)));
+
+            // MR. The final score is always the last point of the chart.
+            var snapshots = comp.Snapshots.ToList();
+            snapshots.Add(new MRScoreSnapshot(_ticker.RoundDuration(), score.Score));
+            AppendChart(ref ev, snapshots);
+
+            if (comp.Log.Count > 0)
+            {
+                ev.AddLine(Loc.GetString("mr-construction-summary-events"));
+                foreach (var entry in comp.Log)
+                {
+                    ev.AddLine($"  [{entry.Time:hh\\:mm}] {entry.Text}");
+                }
+            }
+
+            ev.AddLine(string.Empty);
+        }
+    }
+
+    /// <summary>
+    /// MR. Score over time as a text bar chart: up to <see cref="ChartRows"/> rows, with the change since the previous row.
+    /// </summary>
+    private void AppendChart(ref RoundEndTextAppendEvent ev, List<MRScoreSnapshot> snapshots)
+    {
+        ev.AddLine(Loc.GetString("mr-construction-summary-chart"));
+
+        var rows = new List<MRScoreSnapshot>();
+        var step = Math.Max(1, (int) MathF.Ceiling(snapshots.Count / (float) ChartRows));
+        for (var i = 0; i < snapshots.Count; i += step)
+        {
+            rows.Add(snapshots[i]);
+        }
+
+        if (rows[^1] != snapshots[^1])
+            rows.Add(snapshots[^1]);
+
+        var max = MathF.Max(1f, rows.Max(r => r.Score));
+        float? previous = null;
+        foreach (var row in rows)
+        {
+            var bar = new string('█', Math.Max(1, (int) MathF.Round(row.Score / max * ChartWidth)));
+            var change = previous is { } prev ? MathF.Round(row.Score - prev) : 0f;
+            var key = previous == null || change == 0
+                ? "mr-construction-summary-row"
+                : change > 0 ? "mr-construction-summary-row-up" : "mr-construction-summary-row-down";
+
+            ev.AddLine(Loc.GetString(key,
+                ("time", $"{row.Time:hh\\:mm}"),
+                ("bar", bar),
+                ("score", MathF.Round(row.Score)),
+                ("change", MathF.Abs(change))));
+            previous = row.Score;
+        }
+    }
+
+    private void TakeSnapshot(Entity<MRConstructionProgressComponent> ent, float score)
+    {
+        var now = _ticker.RoundDuration();
+        if (now < ent.Comp.NextSnapshot)
+            return;
+
+        ent.Comp.NextSnapshot = now + _proto.Index(ent.Comp.Progression).SnapshotInterval;
+        ent.Comp.Snapshots.Add(new MRScoreSnapshot(now, score));
     }
 
     private void CheckBase(Entity<MRConstructionProgressComponent> ent, float score)
@@ -135,7 +245,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
                 && ent.Comp.Chosen.Count == 0
                 && ent.Comp.PendingChoices.Count == 0)
             {
-                OfferMainDirections(ent, milestone.Threshold);
+                OfferMainDirections(ent);
             }
         }
     }
@@ -148,7 +258,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         var direction = _proto.Index(active);
         if (direction.Milestones.Count == 0)
         {
-            FinishBranch(ent, direction, ent.Comp.ActiveBase);
+            FinishBranch(ent, direction);
             return;
         }
 
@@ -158,42 +268,49 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
                 continue;
 
             var milestone = direction.Milestones[i];
-            var absolute = ent.Comp.ActiveBase + milestone.Threshold;
-            if (score < absolute)
+            if (score < milestone.Threshold)
                 return; // MR. Branch milestones are reached in order.
 
             ent.Comp.ActiveReached.Add(i);
-            ReachMilestone(ent, milestone, absolute);
+            ReachMilestone(ent, milestone, milestone.Threshold, branch: true);
 
             var choices = milestone.Choices.Where(c => !ent.Comp.Chosen.Contains(c)).ToList();
             if (choices.Count > 0)
             {
                 // MR. Fork: wait for the crew to choose how to continue.
                 ent.Comp.Active = null;
-                OfferChoices(ent, choices, absolute, "mr-construction-announce-fork");
+                OfferChoices(ent, choices, "mr-construction-announce-fork");
                 return;
             }
 
             if (i == direction.Milestones.Count - 1)
             {
-                FinishBranch(ent, direction, absolute);
+                FinishBranch(ent, direction);
                 return;
             }
         }
     }
 
-    private void FinishBranch(Entity<MRConstructionProgressComponent> ent, MRConstructionDirectionPrototype direction, float score)
+    private void FinishBranch(Entity<MRConstructionProgressComponent> ent, MRConstructionDirectionPrototype direction)
     {
         ent.Comp.Active = null;
 
         var name = Loc.GetString(direction.Name);
         AddLog(ent, Loc.GetString("mr-construction-log-branch-finished", ("direction", name)));
-        Announce(ent, Loc.GetString("mr-construction-announce-branch-finished", ("direction", name)));
 
-        OfferMainDirections(ent, score);
+        if (_proto.Index(ent.Comp.Progression).OfferRemainingDirections)
+        {
+            Announce(ent, Loc.GetString("mr-construction-announce-branch-finished", ("direction", name)));
+            OfferMainDirections(ent);
+            return;
+        }
+
+        // MR. First version: one branch per round, the ladder ends here.
+        AddLog(ent, Loc.GetString("mr-construction-log-all-done"));
+        Announce(ent, Loc.GetString("mr-construction-announce-all-done"));
     }
 
-    private void OfferMainDirections(Entity<MRConstructionProgressComponent> ent, float score)
+    private void OfferMainDirections(Entity<MRConstructionProgressComponent> ent)
     {
         var progression = _proto.Index(ent.Comp.Progression);
         var remaining = progression.Directions.Where(d => !ent.Comp.Chosen.Contains(d)).ToList();
@@ -205,25 +322,38 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             return;
         }
 
-        OfferChoices(ent, remaining, score, "mr-construction-announce-choose-direction");
+        OfferChoices(ent, remaining, "mr-construction-announce-choose-direction");
     }
 
     private void OfferChoices(Entity<MRConstructionProgressComponent> ent,
         List<ProtoId<MRConstructionDirectionPrototype>> choices,
-        float score,
         string announcement)
     {
         ent.Comp.PendingChoices = choices;
-        ent.Comp.PendingBase = score;
         Announce(ent, Loc.GetString(announcement));
     }
 
-    private void ReachMilestone(Entity<MRConstructionProgressComponent> ent, MRConstructionMilestone milestone, float threshold)
+    private void ReachMilestone(Entity<MRConstructionProgressComponent> ent,
+        MRConstructionMilestone milestone,
+        float threshold,
+        bool branch = false)
     {
         GiveReward(ent, milestone.Money, milestone.Spawns);
         OfferRooms(ent.Comp, milestone.Rooms);
 
         var rounded = MathF.Round(threshold);
+
+        // MR. The base ladder already announced this threshold; the branch only adds its kit and tasks.
+        if (branch && milestone.Money == 0)
+        {
+            AddLog(ent, Loc.GetString("mr-construction-log-branch-milestone",
+                ("threshold", rounded), ("count", milestone.Spawns.Count), ("rooms", milestone.Rooms.Count)));
+
+            if (milestone.Spawns.Count > 0 || milestone.Rooms.Count > 0)
+                Announce(ent, Loc.GetString("mr-construction-announce-branch-milestone"));
+            return;
+        }
+
         AddLog(ent, Loc.GetString("mr-construction-log-milestone", ("threshold", rounded), ("money", milestone.Money)));
         Announce(ent, milestone.Money != 0
             ? Loc.GetString("mr-construction-announce-milestone-money", ("threshold", rounded), ("money", milestone.Money))
@@ -282,9 +412,9 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
                 if (ent.Comp.ActiveReached.Contains(i))
                     continue;
 
-                var absolute = ent.Comp.ActiveBase + direction.Milestones[i].Threshold;
-                if (state.NextMilestone == null || absolute < state.NextMilestone)
-                    state.NextMilestone = absolute;
+                var threshold = direction.Milestones[i].Threshold;
+                if (state.NextMilestone == null || threshold < state.NextMilestone)
+                    state.NextMilestone = threshold;
                 break;
             }
         }
