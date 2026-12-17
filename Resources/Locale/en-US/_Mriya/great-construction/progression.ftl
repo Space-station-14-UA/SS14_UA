@@ -1,15 +1,16 @@
 mr-construction-announcer = Будівельне управління
-mr-construction-announce-milestone = Станція набрала {$threshold} балів будівництва! Нагороду доставлено до точки нагород.
-mr-construction-announce-milestone-money = Станція набрала {$threshold} балів будівництва! На рахунок карго зараховано {$money} кредитів, нагороду доставлено до точки нагород.
+mr-construction-announce-milestone = Станція набрала {$threshold} балів будівництва! Нагорода чекає на терміналі будівництва: командування може її отримати.
 mr-construction-announce-choose-direction = Командування, оберіть напрямок розвитку станції на терміналі будівництва.
 mr-construction-announce-fork = Гілка розвитку розходиться! Командування, оберіть на терміналі будівництва, як рухатися далі.
 mr-construction-announce-branch-finished = Напрямок «{$direction}» завершено! Командування, оберіть наступний напрямок на терміналі будівництва.
-mr-construction-announce-all-done = Усі сходинки будівництва пройдено. Чудова робота! Командування може завершити раунд, викликавши евакуаційний шатл з консолі зв'язку.
+mr-construction-announce-all-done = Усі сходинки будівництва пройдено. Чудова робота! Командування може завершити будівництво на терміналі будівництва.
 mr-construction-announce-direction = Обрано напрямок: {$direction}. {$money ->
     [0] Ресурси доставлено до точки нагород. Нові завдання з'являться на терміналі будівництва.
    *[other] Аванс {$money} кредитів зараховано, ресурси доставлено. Нові завдання з'явилися на терміналі будівництва.
 }
-mr-construction-announce-branch-milestone = Набори обладнання для нових кімнат доставлено до точки нагород. Нові завдання — на терміналі будівництва.
+mr-construction-reward-claimed = Нагороду доставлено до точки нагород.
+mr-construction-announce-end-started = Командування завершує будівництво. Раунд закінчиться через {$minutes} хв. Скасувати можна на терміналі будівництва.
+mr-construction-announce-end-cancelled = Командування скасувало завершення будівництва. Роботи тривають!
 mr-construction-choose-denied = Потрібен доступ командування.
 
 mr-construction-log-milestone = Сходинка {$threshold}: нагорода видана ({$money} кредитів).
@@ -18,6 +19,10 @@ mr-construction-log-direction = Обрано напрямок «{$direction}» (
    *[other] , аванс {$money} кредитів.
 }
 mr-construction-log-branch-milestone = Сходинка {$threshold} напрямку: видано ящиків {$count}, нових завдань-кімнат {$rooms}.
+mr-construction-log-reward-claimed = Нагороду сходинки {$threshold} отримав {$user}: {$money} кредитів, ящиків {$count}.
+mr-construction-log-end-started = {$user} почав завершення будівництва.
+mr-construction-log-end-cancelled = {$user} скасував завершення будівництва.
+mr-construction-log-end = Будівництво завершено, раунд закінчено.
 mr-construction-log-branch-finished = Напрямок «{$direction}» завершено.
 mr-construction-log-all-done = Усі сходинки пройдено.
 

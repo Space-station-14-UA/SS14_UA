@@ -1,4 +1,5 @@
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Shared._Mriya.StationScore;
 
@@ -38,6 +39,12 @@ public sealed partial class MRConstructionProgressionPrototype : IPrototype
     /// </summary>
     [DataField]
     public TimeSpan SnapshotInterval = TimeSpan.FromMinutes(5);
+
+    /// <summary>
+    /// MR. Countdown after command presses "finish construction" on the terminal; the round ends after it.
+    /// </summary>
+    [DataField]
+    public TimeSpan EndRoundDelay = TimeSpan.FromMinutes(2);
 }
 
 [DataDefinition]
@@ -110,6 +117,18 @@ public sealed partial class MRConstructionDirectionPrototype : IPrototype
 
     [DataField(required: true)]
     public LocId Description;
+
+    /// <summary>
+    /// MR. Colour of the underline of the direction button on the terminal.
+    /// </summary>
+    [DataField]
+    public Color Color = Color.Gold;
+
+    /// <summary>
+    /// MR. Picture on the direction button.
+    /// </summary>
+    [DataField]
+    public SpriteSpecifier? Icon;
 
     /// <summary>
     /// MR. Advance given right when the direction is chosen.

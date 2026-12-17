@@ -64,6 +64,29 @@ public sealed partial class MRConstructionProgressComponent : Component
 
     [ViewVariables]
     public TimeSpan NextSnapshot;
+
+    /// <summary>
+    /// MR. Rewards of reached milestones that command has not taken on the terminal yet.
+    /// The milestone itself is already marked as reached, so nothing is lost if the score drops.
+    /// </summary>
+    [ViewVariables]
+    public List<MRPendingReward> PendingRewards = new();
+
+    /// <summary>
+    /// MR. Round time when the round ends ("finish construction" pressed), null if not started.
+    /// </summary>
+    [ViewVariables]
+    public TimeSpan? EndRoundAt;
+}
+
+/// <summary>
+/// MR. Reward waiting to be taken on the terminal.
+/// </summary>
+public sealed class MRPendingReward(float threshold, int money, List<EntProtoId> spawns)
+{
+    public readonly float Threshold = threshold;
+    public readonly int Money = money;
+    public readonly List<EntProtoId> Spawns = spawns;
 }
 
 /// <summary>

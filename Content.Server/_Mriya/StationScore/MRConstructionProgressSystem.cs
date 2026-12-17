@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server.Chat.Systems;
+using Content.Server.RoundEnd;
 using Content.Server.Station.Systems;
 using Content.Shared._Mriya.StationScore;
 using Content.Shared.Access.Systems;
@@ -29,6 +30,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     [Dependency] private ServerStationSystem _station = default!;
     [Dependency] private AccessReaderSystem _access = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private RoundEndSystem _roundEnd = default!;
 
     private static readonly Color AnnouncementColor = Color.Gold;
 
@@ -93,6 +95,75 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     }
 
     /// <summary>
+    /// MR. Terminal button: gives all rewards of reached milestones that were not taken yet.
+    /// Only people with the terminal's access (command) may take them.
+    /// </summary>
+    public bool TryClaimRewards(EntityUid station, EntityUid user, EntityUid console)
+    {
+        if (!TryComp<MRConstructionProgressComponent>(station, out var comp) || comp.PendingRewards.Count == 0)
+            return false;
+
+        if (!_access.IsAllowed(user, console))
+        {
+            _popup.PopupEntity(Loc.GetString("mr-construction-choose-denied"), console, user);
+            return false;
+        }
+
+        ClaimRewards((station, comp), Name(user));
+        _popup.PopupEntity(Loc.GetString("mr-construction-reward-claimed"), console, user);
+        return true;
+    }
+
+    /// <summary>
+    /// MR. Gives all waiting rewards without an access check (terminal or tests).
+    /// </summary>
+    public void ClaimRewards(Entity<MRConstructionProgressComponent> ent, string who)
+    {
+        foreach (var reward in ent.Comp.PendingRewards)
+        {
+            GiveReward(ent, reward.Money, reward.Spawns);
+            AddLog(ent, Loc.GetString("mr-construction-log-reward-claimed",
+                ("threshold", MathF.Round(reward.Threshold)),
+                ("money", reward.Money),
+                ("count", reward.Spawns.Count),
+                ("user", who)));
+        }
+
+        ent.Comp.PendingRewards.Clear();
+    }
+
+    /// <summary>
+    /// MR. Terminal button: command starts the end of the round (with a countdown), or cancels it.
+    /// </summary>
+    public bool TryToggleEndRound(EntityUid station, EntityUid user, EntityUid console)
+    {
+        if (!TryComp<MRConstructionProgressComponent>(station, out var comp))
+            return false;
+
+        if (!_access.IsAllowed(user, console))
+        {
+            _popup.PopupEntity(Loc.GetString("mr-construction-choose-denied"), console, user);
+            return false;
+        }
+
+        var ent = new Entity<MRConstructionProgressComponent>(station, comp);
+        if (comp.EndRoundAt != null)
+        {
+            comp.EndRoundAt = null;
+            AddLog(ent, Loc.GetString("mr-construction-log-end-cancelled", ("user", Name(user))));
+            Announce(station, Loc.GetString("mr-construction-announce-end-cancelled"));
+            return true;
+        }
+
+        var delay = _proto.Index(comp.Progression).EndRoundDelay;
+        comp.EndRoundAt = _ticker.RoundDuration() + delay;
+        AddLog(ent, Loc.GetString("mr-construction-log-end-started", ("user", Name(user))));
+        Announce(station, Loc.GetString("mr-construction-announce-end-started",
+            ("minutes", Math.Max(1, (int) Math.Round(delay.TotalMinutes)))));
+        return true;
+    }
+
+    /// <summary>
     /// MR. Chooses one of the offered directions without an access check (terminal or admin command).
     /// </summary>
     public bool ChooseDirection(Entity<MRConstructionProgressComponent> ent, string direction, string who)
@@ -133,6 +204,24 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     public IReadOnlyList<MRScoreSnapshot> GetSnapshots(EntityUid station)
     {
         return TryComp<MRConstructionProgressComponent>(station, out var comp) ? comp.Snapshots : [];
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        var now = _ticker.RoundDuration();
+        var query = EntityQueryEnumerator<MRConstructionProgressComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (comp.EndRoundAt is not { } endAt || now < endAt)
+                continue;
+
+            comp.EndRoundAt = null;
+            AddLog((uid, comp), Loc.GetString("mr-construction-log-end"));
+            _roundEnd.EndRound();
+            return;
+        }
     }
 
     private void OnScoreCalculated(Entity<MRConstructionProgressComponent> ent, ref MRStationScoreCalculatedEvent args)
@@ -338,26 +427,24 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         float threshold,
         bool branch = false)
     {
-        GiveReward(ent, milestone.Money, milestone.Spawns);
+        // MR. The reward waits on the terminal until command takes it; room tasks start at once.
+        if (milestone.Money != 0 || milestone.Spawns.Count > 0)
+            ent.Comp.PendingRewards.Add(new MRPendingReward(threshold, milestone.Money, milestone.Spawns.ToList()));
+
         OfferRooms(ent.Comp, milestone.Rooms);
 
         var rounded = MathF.Round(threshold);
 
         // MR. The base ladder already announced this threshold; the branch only adds its kit and tasks.
-        if (branch && milestone.Money == 0)
+        if (branch)
         {
             AddLog(ent, Loc.GetString("mr-construction-log-branch-milestone",
                 ("threshold", rounded), ("count", milestone.Spawns.Count), ("rooms", milestone.Rooms.Count)));
-
-            if (milestone.Spawns.Count > 0 || milestone.Rooms.Count > 0)
-                Announce(ent, Loc.GetString("mr-construction-announce-branch-milestone"));
             return;
         }
 
         AddLog(ent, Loc.GetString("mr-construction-log-milestone", ("threshold", rounded), ("money", milestone.Money)));
-        Announce(ent, milestone.Money != 0
-            ? Loc.GetString("mr-construction-announce-milestone-money", ("threshold", rounded), ("money", milestone.Money))
-            : Loc.GetString("mr-construction-announce-milestone", ("threshold", rounded)));
+        Announce(ent, Loc.GetString("mr-construction-announce-milestone", ("threshold", rounded)));
     }
 
     private void GiveReward(EntityUid station, int money, List<EntProtoId> spawns)
@@ -392,6 +479,14 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
 
         state.TotalMilestones = progression.Milestones.Count;
         state.ReachedMilestones = ent.Comp.Reached.Count;
+        state.PreviousMilestone = ent.Comp.Reached.Count > 0
+            ? ent.Comp.Reached.Max(i => progression.Milestones[i].Threshold)
+            : 0f;
+
+        state.RewardCount = ent.Comp.PendingRewards.Count;
+        state.RewardMoney = ent.Comp.PendingRewards.Sum(r => r.Money);
+        state.RewardCrates = ent.Comp.PendingRewards.Sum(r => r.Spawns.Count);
+        state.EndRoundIn = ent.Comp.EndRoundAt is { } endAt ? endAt - _ticker.RoundDuration() : null;
 
         // MR. Next goal: the closest of the next base milestone and the next branch milestone.
         state.NextMilestone = null;
@@ -444,6 +539,8 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
                 Id = proto.ID,
                 Name = proto.Name,
                 Description = proto.Description,
+                Color = proto.Color,
+                Icon = proto.Icon,
             });
         }
     }

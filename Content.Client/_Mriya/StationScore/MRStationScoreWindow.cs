@@ -1,49 +1,109 @@
 using System.Linq;
 using System.Numerics;
-using System.Text;
+using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Controls;
 using Content.Shared._Mriya.StationScore;
+using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
+using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Client._Mriya.StationScore;
 
 /// <summary>
-/// MR. Window of the station score terminal: current score, next milestone and hints.
+/// MR. Window of the construction terminal: score and progress to the next milestone, waiting reward,
+/// direction choice, room tasks, rooms that give a bonus, and the "finish construction" button.
 /// </summary>
 public sealed class MRStationScoreWindow : FancyWindow
 {
-    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IEntityManager _entMan = default!;
 
     public event Action? RefreshPressed;
     public event Action<string>? DirectionChosen;
+    public event Action? RewardClaimed;
+    public event Action? EndRoundPressed;
 
-    private readonly RichTextLabel _summary;
-    private readonly RichTextLabel _rooms;
-    private readonly BoxContainer _directions;
+    // MR. Colours of the window.
+    private static readonly Color SectionColor = Color.FromHex("#1E1E26");
+    private static readonly Color RewardColor = Color.FromHex("#2E2A16");
+    private static readonly Color Gold = Color.FromHex("#E8C547");
+    private static readonly Color BarBack = Color.FromHex("#0F0F14");
+    private static readonly Color BarFill = Color.FromHex("#4CAF50");
+
+    private readonly RichTextLabel _score = new();
+    private readonly ProgressBar _progress;
+    private readonly RichTextLabel _progressText = new();
+    private readonly RichTextLabel _path = new();
+
+    private readonly PanelContainer _rewardSection;
+    private readonly RichTextLabel _rewardText = new();
+
+    private readonly PanelContainer _choiceSection;
+    private readonly BoxContainer _choices;
+
+    private readonly PanelContainer _taskSection;
+    private readonly BoxContainer _tasks;
+
+    private readonly BoxContainer _rooms;
+
+    private readonly Button _endRound;
 
     public MRStationScoreWindow()
     {
         IoCManager.InjectDependencies(this);
+
         Title = Loc.GetString("mr-station-score-window-title");
-        MinSize = new Vector2(460, 420);
+        MinSize = new Vector2(520, 600);
+        SetSize = new Vector2(540, 680);
 
-        var refresh = new Button
+        // MR. Score and progress.
+        _progress = new ProgressBar
         {
-            Text = Loc.GetString("mr-station-score-refresh"),
+            MinHeight = 14,
+            Margin = new Thickness(0, 4),
+            BackgroundStyleBoxOverride = new StyleBoxFlat { BackgroundColor = BarBack },
+            ForegroundStyleBoxOverride = new StyleBoxFlat { BackgroundColor = BarFill },
+        };
+        var header = Section(SectionColor, out var headerBox);
+        headerBox.AddChild(_score);
+        headerBox.AddChild(_progress);
+        headerBox.AddChild(_progressText);
+        headerBox.AddChild(_path);
+
+        // MR. Waiting reward.
+        var claim = new Button
+        {
+            Text = Loc.GetString("mr-station-score-claim"),
             HorizontalAlignment = HAlignment.Right,
+            StyleClasses = { StyleClass.Positive },
         };
-        refresh.OnPressed += _ => RefreshPressed?.Invoke();
+        claim.OnPressed += _ => RewardClaimed?.Invoke();
+        _rewardSection = Section(RewardColor, out var rewardBox, Gold);
+        var rewardRow = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
+        _rewardText.HorizontalExpand = true;
+        _rewardText.VerticalAlignment = VAlignment.Center;
+        rewardRow.AddChild(_rewardText);
+        rewardRow.AddChild(claim);
+        rewardBox.AddChild(rewardRow);
 
-        _summary = new RichTextLabel();
-        _rooms = new RichTextLabel();
-        _directions = new BoxContainer
-        {
-            Orientation = BoxContainer.LayoutOrientation.Vertical,
-            SeparationOverride = 4,
-            Visible = false,
-        };
+        // MR. Direction choice.
+        _choiceSection = Section(SectionColor, out var choiceBox, Gold);
+        choiceBox.AddChild(SectionTitle("mr-station-score-choose-header"));
+        _choices = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 6 };
+        choiceBox.AddChild(_choices);
+
+        // MR. Room tasks of the chosen directions.
+        _taskSection = Section(SectionColor, out var taskBox);
+        taskBox.AddChild(SectionTitle("mr-station-score-tasks-header"));
+        _tasks = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
+        taskBox.AddChild(_tasks);
+
+        // MR. Rooms that give a bonus.
+        var roomSection = Section(SectionColor, out var roomBox);
+        roomBox.AddChild(SectionTitle("mr-station-score-rooms-header"));
+        _rooms = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
+        roomBox.AddChild(_rooms);
 
         var content = new BoxContainer
         {
@@ -51,24 +111,37 @@ public sealed class MRStationScoreWindow : FancyWindow
             Margin = new Thickness(8),
             SeparationOverride = 8,
         };
-        content.AddChild(_summary);
-        content.AddChild(_directions);
-        content.AddChild(_rooms);
+        content.AddChild(header);
+        content.AddChild(_rewardSection);
+        content.AddChild(_choiceSection);
+        content.AddChild(_taskSection);
+        content.AddChild(roomSection);
 
-        var scroll = new ScrollContainer
-        {
-            VerticalExpand = true,
-            HScrollEnabled = false,
-        };
+        var scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
         scroll.AddChild(content);
 
-        var root = new BoxContainer
+        // MR. Buttons at the bottom.
+        var refresh = new Button { Text = Loc.GetString("mr-station-score-refresh") };
+        refresh.OnPressed += _ => RefreshPressed?.Invoke();
+        _endRound = new Button
         {
-            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            HorizontalAlignment = HAlignment.Right,
+            StyleClasses = { StyleClass.Negative },
         };
-        root.AddChild(scroll);
-        root.AddChild(refresh);
+        _endRound.OnPressed += _ => EndRoundPressed?.Invoke();
 
+        var footer = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            Margin = new Thickness(8, 0, 8, 8),
+        };
+        footer.AddChild(refresh);
+        footer.AddChild(_endRound);
+
+        var root = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
+        root.AddChild(scroll);
+        root.AddChild(footer);
         ContentsContainer.AddChild(root);
     }
 
@@ -76,238 +149,206 @@ public sealed class MRStationScoreWindow : FancyWindow
     {
         if (!state.HasStation)
         {
-            _summary.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("mr-station-score-no-station")));
-            _rooms.SetMessage(string.Empty);
-            _directions.Visible = false;
+            _score.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("mr-station-score-no-station")));
+            _progress.Visible = false;
+            _rewardSection.Visible = _choiceSection.Visible = _taskSection.Visible = false;
             return;
         }
 
-        var summary = new StringBuilder();
-        summary.AppendLine(Loc.GetString("mr-station-score-current", ("score", MathF.Round(state.Score))));
+        UpdateHeader(state);
+        UpdateReward(state);
+        UpdateChoices(state);
+        UpdateTasks(state);
+        UpdateRooms(state);
 
+        _endRound.Text = state.EndRoundIn is { } left
+            ? Loc.GetString("mr-station-score-end-cancel", ("minutes", Math.Max(1, (int) Math.Ceiling(left.TotalMinutes))))
+            : Loc.GetString("mr-station-score-end");
+    }
+
+    private void UpdateHeader(MRStationScoreBoundUserInterfaceState state)
+    {
+        _score.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("mr-station-score-current",
+            ("score", MathF.Round(state.Score)))));
+
+        _progress.Visible = true;
         if (state.NextMilestone is { } next)
         {
-            summary.AppendLine(Loc.GetString("mr-station-score-next-milestone",
+            _progress.MinValue = state.PreviousMilestone;
+            _progress.MaxValue = next;
+            _progress.Value = Math.Clamp(state.Score, state.PreviousMilestone, next);
+            _progressText.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("mr-station-score-next-milestone",
                 ("milestone", MathF.Round(next)),
-                ("remaining", MathF.Ceiling(next - state.Score))));
+                ("remaining", MathF.Max(0, MathF.Ceiling(next - state.Score))),
+                ("reached", state.ReachedMilestones),
+                ("total", state.TotalMilestones))));
         }
         else
         {
-            summary.AppendLine(Loc.GetString("mr-station-score-all-milestones"));
+            _progress.MinValue = 0;
+            _progress.MaxValue = 1;
+            _progress.Value = 1;
+            _progressText.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("mr-station-score-all-milestones")));
         }
 
-        summary.AppendLine(Loc.GetString("mr-station-score-milestones",
-            ("reached", state.ReachedMilestones),
-            ("total", state.TotalMilestones)));
-
-        summary.AppendLine(state.DirectionPath.Count > 0
+        _path.SetMessage(FormattedMessage.FromMarkupOrThrow(state.DirectionPath.Count > 0
             ? Loc.GetString("mr-station-score-direction",
                 ("direction", string.Join(" → ", state.DirectionPath.Select(d => Loc.GetString(d)))))
-            : Loc.GetString("mr-station-score-no-direction"));
-
-        if (state.Tasks.Count > 0)
-        {
-            summary.AppendLine(Loc.GetString("mr-station-score-tasks-header"));
-            foreach (var task in state.Tasks)
-            {
-                summary.AppendLine(Loc.GetString(task.Built ? "mr-station-score-task-built" : "mr-station-score-task",
-                    ("room", Loc.GetString(task.RoomType)),
-                    ("multiplier", MathF.Round(task.Multiplier, 2))));
-            }
-        }
-
-        summary.AppendLine(Loc.GetString("mr-station-score-tiles",
-            ("total", state.TileCount),
-            ("enclosed", state.EnclosedTileCount)));
-
-        var open = state.TileCount - state.EnclosedTileCount;
-        if (open > 0)
-        {
-            summary.AppendLine(Loc.GetString("mr-station-score-hint-enclose",
-                ("count", open),
-                ("multiplier", state.EnclosedMultiplier)));
-        }
-
-        _summary.SetMessage(FormattedMessage.FromMarkupOrThrow(summary.ToString().TrimEnd()));
-        UpdateDirections(state);
-
-        var rooms = new StringBuilder();
-        rooms.AppendLine(Loc.GetString("mr-station-score-rooms-header", ("count", state.Rooms.Count)));
-
-        foreach (var room in state.Rooms)
-        {
-            // MR. The strict room type is shown when it gives at least as much as the category.
-            var typeWins = room.RoomType != null && room.TypeMultiplier >= room.CategoryMultiplier;
-            var name = typeWins
-                ? Loc.GetString(room.RoomType!)
-                : room.CategoryRecognized && room.Category != null
-                    ? Loc.GetString(room.Category)
-                    : Loc.GetString("mr-station-score-room-plain");
-
-            rooms.AppendLine(Loc.GetString("mr-station-score-room",
-                ("name", name),
-                ("tiles", room.Tiles),
-                ("score", MathF.Round(room.Score)),
-                ("multiplier", MathF.Round(room.Multiplier, 2))));
-
-            AppendCategory(rooms, state, room, typeWins);
-
-            if (room.ClosestRoomType == null)
-                continue;
-
-            rooms.AppendLine(Loc.GetString("mr-station-score-room-almost",
-                ("type", Loc.GetString(room.ClosestRoomType))));
-
-            foreach (var missing in room.Missing)
-            {
-                rooms.AppendLine(Loc.GetString("mr-station-score-room-missing",
-                    ("name", Loc.GetString(missing.Name)),
-                    ("needed", missing.Needed),
-                    ("found", missing.Found - missing.Unpowered),
-                    ("unpowered", missing.Unpowered)));
-            }
-        }
-
-        _rooms.SetMessage(FormattedMessage.FromMarkupOrThrow(rooms.ToString().TrimEnd()));
+            : Loc.GetString("mr-station-score-no-direction")));
     }
 
-    /// <summary>
-    /// MR. Why the room is (or is not) recognized as a category, and its neighbour bonus.
-    /// </summary>
-    private void AppendCategory(StringBuilder rooms, MRStationScoreBoundUserInterfaceState state, MRRoomScoreData room, bool typeWins)
+    private void UpdateReward(MRStationScoreBoundUserInterfaceState state)
     {
-        if (room.Category == null)
+        _rewardSection.Visible = state.RewardCount > 0;
+        if (!_rewardSection.Visible)
             return;
 
-        var category = Loc.GetString(room.Category);
-        if (room.CategoryRecognized)
-        {
-            rooms.AppendLine(Loc.GetString("mr-station-score-category-recognized",
-                ("category", category),
-                ("completeness", Percent(room.Completeness)),
-                ("minCompleteness", Percent(state.MinCompleteness)),
-                ("purity", Percent(room.Purity)),
-                ("minPurity", Percent(state.MinPurity)),
-                ("base", MathF.Round(room.CategoryBase, 2)),
-                ("c", MathF.Round(room.Completeness, 2)),
-                ("p", MathF.Round(room.Purity, 2)),
-                ("multiplier", MathF.Round(room.CategoryMultiplier, 2))));
+        var parts = new List<string>();
+        if (state.RewardMoney != 0)
+            parts.Add(Loc.GetString("mr-station-score-reward-money", ("money", state.RewardMoney)));
+        if (state.RewardCrates != 0)
+            parts.Add(Loc.GetString("mr-station-score-reward-crates", ("crates", state.RewardCrates)));
 
-            if (typeWins)
-            {
-                rooms.AppendLine(Loc.GetString("mr-station-score-category-type-wins",
-                    ("type", Loc.GetString(room.RoomType!)),
-                    ("multiplier", MathF.Round(room.TypeMultiplier, 2))));
-            }
-        }
-        else
-        {
-            var reasons = new List<string>();
-            if (room.Tiles < state.CategoryMinTiles)
-                reasons.Add(Loc.GetString("mr-station-score-category-too-small", ("tiles", room.Tiles), ("min", state.CategoryMinTiles)));
-            if (room.Completeness < state.MinCompleteness)
-                reasons.Add(Loc.GetString("mr-station-score-category-low-completeness",
-                    ("value", Percent(room.Completeness)), ("min", Percent(state.MinCompleteness))));
-            if (room.Purity < state.MinPurity)
-                reasons.Add(Loc.GetString("mr-station-score-category-low-purity",
-                    ("value", Percent(room.Purity)), ("min", Percent(state.MinPurity))));
-
-            rooms.AppendLine(Loc.GetString("mr-station-score-category-rejected",
-                ("category", category),
-                ("reasons", string.Join("; ", reasons))));
-        }
-
-        var present = room.CategoryItems
-            .Where(i => i.Found > 0)
-            .Select(i => Loc.GetString("mr-station-score-category-item",
-                ("name", ItemName(i.Prototype)), ("found", Math.Min(i.Found, i.Cap)), ("cap", i.Cap)))
-            .ToList();
-        if (present.Count > 0)
-            rooms.AppendLine(Loc.GetString("mr-station-score-category-present", ("items", string.Join(", ", present))));
-
-        // MR. The heaviest missing items first: they add the most completeness.
-        var missing = room.CategoryItems
-            .Where(i => i.Found < i.Cap)
-            .OrderByDescending(i => i.Weight * (i.Cap - i.Found) / i.Cap)
-            .Take(4)
-            .Select(i => Loc.GetString(i.Unpowered > 0 ? "mr-station-score-category-item-unpowered" : "mr-station-score-category-item",
-                ("name", ItemName(i.Prototype)), ("found", i.Found), ("cap", i.Cap), ("unpowered", i.Unpowered)))
-            .ToList();
-        if (missing.Count > 0)
-            rooms.AppendLine(Loc.GetString("mr-station-score-category-missing", ("items", string.Join(", ", missing))));
-
-        if (room.OtherCategories.Count > 0)
-        {
-            var others = room.OtherCategories
-                .Take(3)
-                .Select(o => Loc.GetString("mr-station-score-category-share",
-                    ("category", Loc.GetString(o.Category)), ("share", Percent(o.Share))));
-            rooms.AppendLine(Loc.GetString("mr-station-score-category-others", ("items", string.Join(", ", others))));
-        }
-
-        foreach (var neighbour in room.Neighbours)
-        {
-            var key = neighbour.Status switch
-            {
-                MRNeighbourStatus.LowCompleteness => "mr-station-score-neighbour-low-completeness",
-                MRNeighbourStatus.NoPower => "mr-station-score-neighbour-no-power",
-                _ => "mr-station-score-neighbour-bonus",
-            };
-            rooms.AppendLine(Loc.GetString(key,
-                ("category", Loc.GetString(neighbour.Category)),
-                ("bonus", Percent(neighbour.Bonus)),
-                ("min", Percent(state.AdjacencyMinCompleteness))));
-        }
-
-        if (room.AdjacencyBonus > 0)
-        {
-            var raw = room.Neighbours.Where(n => n.Status == MRNeighbourStatus.Bonus).Sum(n => n.Bonus);
-            rooms.AppendLine(Loc.GetString(raw > room.AdjacencyBonus + 0.001f
-                    ? "mr-station-score-neighbour-total-capped"
-                    : "mr-station-score-neighbour-total",
-                ("bonus", Percent(room.AdjacencyBonus))));
-        }
+        _rewardText.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("mr-station-score-reward",
+            ("details", string.Join(" + ", parts)))));
     }
 
-    private static int Percent(float value)
+    private void UpdateChoices(MRStationScoreBoundUserInterfaceState state)
     {
-        return (int) MathF.Round(value * 100f);
-    }
-
-    private string ItemName(string prototype)
-    {
-        return _proto.TryIndex<EntityPrototype>(prototype, out var proto) ? proto.Name : prototype;
-    }
-
-    private void UpdateDirections(MRStationScoreBoundUserInterfaceState state)
-    {
-        _directions.RemoveAllChildren();
-        _directions.Visible = state.DirectionChoices.Count > 0;
-        if (!_directions.Visible)
-            return;
-
-        var header = new RichTextLabel();
-        header.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("mr-station-score-choose-header")));
-        _directions.AddChild(header);
+        _choices.RemoveAllChildren();
+        _choiceSection.Visible = state.DirectionChoices.Count > 0;
 
         foreach (var choice in state.DirectionChoices)
         {
-            var button = new Button
-            {
-                Text = Loc.GetString(choice.Name),
-                ToolTip = Loc.GetString(choice.Description),
-            };
-            var id = choice.Id;
-            button.OnPressed += _ => DirectionChosen?.Invoke(id);
-            _directions.AddChild(button);
-
-            var description = new Label
-            {
-                Text = Loc.GetString(choice.Description),
-                FontColorOverride = Color.Gray,
-                Margin = new Thickness(8, 0, 0, 4),
-            };
-            _directions.AddChild(description);
+            _choices.AddChild(DirectionButton(choice));
         }
+    }
+
+    /// <summary>
+    /// MR. Big button with a picture, name and description, underlined with the direction colour.
+    /// </summary>
+    private Control DirectionButton(MRDirectionChoiceData choice)
+    {
+        var row = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            SeparationOverride = 10,
+            Margin = new Thickness(6),
+        };
+
+        if (choice.Icon is { } icon)
+        {
+            row.AddChild(new TextureRect
+            {
+                Texture = _entMan.System<SpriteSystem>().Frame0(icon),
+                TextureScale = new Vector2(2, 2),
+                VerticalAlignment = VAlignment.Center,
+                Stretch = TextureRect.StretchMode.KeepCentered,
+                MinSize = new Vector2(64, 64),
+            });
+        }
+
+        var text = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            VerticalAlignment = VAlignment.Center,
+        };
+        var name = new RichTextLabel();
+        name.SetMessage(FormattedMessage.FromMarkupOrThrow($"[font size=14][bold]{FormattedMessage.EscapeText(Loc.GetString(choice.Name))}[/bold][/font]"));
+        var description = new Label
+        {
+            Text = Loc.GetString(choice.Description),
+            FontColorOverride = Color.LightGray,
+            ClipText = false,
+        };
+        text.AddChild(name);
+        text.AddChild(description);
+        row.AddChild(text);
+
+        var button = new Button { HorizontalExpand = true, MinHeight = 76 };
+        button.AddChild(row);
+        var id = choice.Id;
+        button.OnPressed += _ => DirectionChosen?.Invoke(id);
+
+        // MR. Colour underline below the button.
+        var underline = new PanelContainer
+        {
+            PanelOverride = new StyleBoxFlat
+            {
+                BackgroundColor = Color.Transparent,
+                BorderColor = choice.Color,
+                BorderThickness = new Thickness(0, 0, 0, 4),
+            },
+        };
+        underline.AddChild(button);
+        return underline;
+    }
+
+    private void UpdateTasks(MRStationScoreBoundUserInterfaceState state)
+    {
+        _tasks.RemoveAllChildren();
+        _taskSection.Visible = state.Tasks.Count > 0;
+
+        foreach (var task in state.Tasks)
+        {
+            _tasks.AddChild(Line(Loc.GetString(task.Built ? "mr-station-score-task-built" : "mr-station-score-task",
+                ("room", Loc.GetString(task.RoomType)),
+                ("multiplier", MathF.Round(task.Multiplier, 2)))));
+        }
+    }
+
+    private void UpdateRooms(MRStationScoreBoundUserInterfaceState state)
+    {
+        _rooms.RemoveAllChildren();
+
+        var shown = 0;
+        foreach (var room in state.Rooms)
+        {
+            // MR. Only rooms that are something: a built room type or a room recognized by content.
+            var typeWins = room.RoomType != null && room.TypeMultiplier >= room.CategoryMultiplier;
+            string? name = typeWins
+                ? Loc.GetString(room.RoomType!)
+                : room.CategoryRecognized && room.Category != null ? Loc.GetString(room.Category) : null;
+            if (name == null)
+                continue;
+
+            shown++;
+            _rooms.AddChild(Line(Loc.GetString("mr-station-score-room",
+                ("name", name),
+                ("score", MathF.Round(room.Score)),
+                ("multiplier", MathF.Round(room.Multiplier, 2)))));
+        }
+
+        if (shown == 0)
+            _rooms.AddChild(Line(Loc.GetString("mr-station-score-rooms-none")));
+    }
+
+    private static PanelContainer Section(Color background, out BoxContainer content, Color? border = null)
+    {
+        var box = new StyleBoxFlat
+        {
+            BackgroundColor = background,
+            BorderColor = border ?? background,
+            BorderThickness = new Thickness(border != null ? 1 : 0),
+        };
+        box.SetContentMarginOverride(StyleBox.Margin.All, 8);
+
+        content = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
+        var panel = new PanelContainer { PanelOverride = box };
+        panel.AddChild(content);
+        return panel;
+    }
+
+    private static RichTextLabel SectionTitle(string loc)
+    {
+        return Line(Loc.GetString(loc));
+    }
+
+    private static RichTextLabel Line(string markup)
+    {
+        var label = new RichTextLabel();
+        label.SetMessage(FormattedMessage.FromMarkupOrThrow(markup));
+        return label;
     }
 }

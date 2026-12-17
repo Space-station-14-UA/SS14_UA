@@ -22,6 +22,8 @@ public sealed class MRStationScoreBoundUserInterface : BoundUserInterface
         _window = this.CreateWindow<MRStationScoreWindow>();
         _window.RefreshPressed += () => SendMessage(new MRStationScoreRefreshMessage());
         _window.DirectionChosen += id => SendMessage(new MRConstructionChooseDirectionMessage(id));
+        _window.RewardClaimed += () => SendMessage(new MRConstructionClaimRewardMessage());
+        _window.EndRoundPressed += () => SendMessage(new MRConstructionEndRoundMessage());
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)

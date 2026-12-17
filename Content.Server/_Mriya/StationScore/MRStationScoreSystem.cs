@@ -55,6 +55,8 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                 subs.Event<BoundUIOpenedEvent>(OnConsoleOpened);
                 subs.Event<MRStationScoreRefreshMessage>(OnConsoleRefresh);
                 subs.Event<MRConstructionChooseDirectionMessage>(OnChooseDirection);
+                subs.Event<MRConstructionClaimRewardMessage>(OnClaimReward);
+                subs.Event<MRConstructionEndRoundMessage>(OnEndRound);
             });
     }
 
@@ -100,6 +102,20 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             return;
 
         if (_progress.TryChooseDirection(station, args.Actor, ent, args.Direction))
+            RefreshConsoles(station);
+    }
+
+    private void OnClaimReward(Entity<MRStationScoreConsoleComponent> ent, ref MRConstructionClaimRewardMessage args)
+    {
+        if (_station.GetOwningStation(ent) is { } station
+            && _progress.TryClaimRewards(station, args.Actor, ent))
+            RefreshConsoles(station);
+    }
+
+    private void OnEndRound(Entity<MRStationScoreConsoleComponent> ent, ref MRConstructionEndRoundMessage args)
+    {
+        if (_station.GetOwningStation(ent) is { } station
+            && _progress.TryToggleEndRound(station, args.Actor, ent))
             RefreshConsoles(station);
     }
 

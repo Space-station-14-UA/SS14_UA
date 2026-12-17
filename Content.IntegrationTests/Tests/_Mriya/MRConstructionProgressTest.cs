@@ -91,7 +91,13 @@ public sealed class MRConstructionProgressTest : GameTest
             var progress = _sEntMan.GetComponent<MRConstructionProgressComponent>(station);
             var bank = _sEntMan.GetComponent<StationBankAccountComponent>(station);
             var start = bank.Accounts[bank.PrimaryAccount];
-            int Money() => bank.Accounts[bank.PrimaryAccount] - start;
+
+            // MR. Rewards wait on the terminal; take them before checking the account.
+            int Money()
+            {
+                _sProgress.ClaimRewards((station, progress), "test");
+                return bank.Accounts[bank.PrimaryAccount] - start;
+            }
 
             // MR. A console without access restrictions: anyone may choose.
             var console = _sEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
@@ -99,6 +105,8 @@ public sealed class MRConstructionProgressTest : GameTest
 
             _sScore.SetAdminOverride((station, score), 15);
             Assert.That(progress.Reached, Is.EquivalentTo(new[] { 0 }));
+            Assert.That(progress.PendingRewards, Has.Count.EqualTo(1));
+            Assert.That(bank.Accounts[bank.PrimaryAccount], Is.EqualTo(start), "The reward waits for the button.");
             Assert.That(progress.PendingChoices, Has.Count.EqualTo(2));
             Assert.That(Money(), Is.EqualTo(100));
 
@@ -106,6 +114,7 @@ public sealed class MRConstructionProgressTest : GameTest
             _sScore.SetAdminOverride((station, score), 5);
             _sScore.SetAdminOverride((station, score), 15);
             Assert.That(progress.Reached, Is.EquivalentTo(new[] { 0 }));
+            Assert.That(progress.PendingRewards, Is.Empty);
             Assert.That(Money(), Is.EqualTo(100));
 
             Assert.That(_sProgress.TryChooseDirection(station, user, console, "NotADirection"), Is.False);
@@ -140,6 +149,12 @@ public sealed class MRConstructionProgressTest : GameTest
 
             // MR. The first calculation saved a score snapshot for the round summary.
             Assert.That(_sProgress.GetSnapshots(station), Is.Not.Empty);
+
+            // MR. "Finish construction" starts a countdown; pressing again cancels it.
+            Assert.That(_sProgress.TryToggleEndRound(station, user, console));
+            Assert.That(progress.EndRoundAt, Is.Not.Null);
+            Assert.That(_sProgress.TryToggleEndRound(station, user, console));
+            Assert.That(progress.EndRoundAt, Is.Null);
 
             // MR. The round summary lists the final score and the chosen path.
             var summary = new RoundEndTextAppendEvent();

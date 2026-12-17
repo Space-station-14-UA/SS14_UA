@@ -1,4 +1,5 @@
 using Robust.Shared.Serialization;
+using Robust.Shared.Utility;
 
 namespace Content.Shared._Mriya.StationScore;
 
@@ -19,12 +20,41 @@ public sealed class MRConstructionChooseDirectionMessage(string direction) : Bou
     public readonly string Direction = direction;
 }
 
+/// <summary>
+/// MR. Command takes the rewards of reached milestones.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class MRConstructionClaimRewardMessage : BoundUserInterfaceMessage;
+
+/// <summary>
+/// MR. Command starts (or cancels) the end of the round.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class MRConstructionEndRoundMessage : BoundUserInterfaceMessage;
+
 [Serializable, NetSerializable]
 public sealed class MRStationScoreBoundUserInterfaceState : BoundUserInterfaceState
 {
     public bool HasStation;
     public float Score;
     public float? NextMilestone;
+
+    /// <summary>
+    /// MR. Threshold of the last reached milestone (0 if none), the start of the progress bar.
+    /// </summary>
+    public float PreviousMilestone;
+
+    /// <summary>
+    /// MR. Rewards of reached milestones not taken yet: money and number of crates.
+    /// </summary>
+    public int RewardMoney;
+    public int RewardCrates;
+    public int RewardCount;
+
+    /// <summary>
+    /// MR. Round time left until the round ends, null if the end was not started.
+    /// </summary>
+    public TimeSpan? EndRoundIn;
     public int TileCount;
     public int EnclosedTileCount;
     public float EnclosedMultiplier;
@@ -72,6 +102,8 @@ public sealed class MRDirectionChoiceData
     public string Id = string.Empty;
     public string Name = string.Empty;
     public string Description = string.Empty;
+    public Color Color = Color.Gold;
+    public SpriteSpecifier? Icon;
 }
 
 [Serializable, NetSerializable]

@@ -11,6 +11,10 @@
   id: MRDirectionEntertainment
   name: mr-direction-entertainment
   description: mr-direction-entertainment-desc
+  color: "#C04CD8" # MR. Underline of the terminal button.
+  icon:
+    sprite: Objects/Fun/Instruments/guitar.rsi
+    state: icon
   advanceSpawns: # MR. Chosen at 1000.
   - CrateMaterialWood
   milestones:
@@ -37,6 +41,10 @@
   id: MRDirectionEntertainmentCulture
   name: mr-direction-entertainment-culture
   description: mr-direction-entertainment-culture-desc
+  color: "#8E6CE0" # MR. Underline of the terminal button.
+  icon:
+    sprite: Objects/Misc/books.rsi
+    state: book_icon
   advanceSpawns: # MR. Library and chapel (room types in stage C).
   - MRKitCulture
   - CrateServiceBooks
@@ -54,6 +62,10 @@
   id: MRDirectionEntertainmentGames
   name: mr-direction-entertainment-games
   description: mr-direction-entertainment-games-desc
+  color: "#E05C9E" # MR. Underline of the terminal button.
+  icon:
+    sprite: Objects/Fun/dice.rsi
+    state: d6_6
   advanceSpawns:
   - MRKitArcade
   - CrateFunBoardGames
@@ -74,6 +86,10 @@
   id: MRDirectionEngineering
   name: mr-direction-engineering
   description: mr-direction-engineering-desc
+  color: "#EFB341" # MR. Underline of the terminal button.
+  icon:
+    sprite: Objects/Tools/wrench.rsi
+    state: icon
   advanceSpawns: # MR. Chosen at 1000.
   - CrateMaterialSteel
   milestones:
@@ -101,6 +117,10 @@
   id: MRDirectionEngineeringEnergy
   name: mr-direction-engineering-energy
   description: mr-direction-engineering-energy-desc
+  color: "#F2D04B" # MR. Underline of the terminal button.
+  icon:
+    sprite: Objects/Power/power_cells.rsi
+    state: hyper
   advanceSpawns:
   - MRKitPower
   - CrateEngineeringSolar
@@ -121,6 +141,10 @@
   id: MRDirectionEngineeringComms
   name: mr-direction-engineering-comms
   description: mr-direction-engineering-comms-desc
+  color: "#4FB7E0" # MR. Underline of the terminal button.
+  icon:
+    sprite: Objects/Devices/encryption_keys.rsi
+    state: crypt_gold
   advanceSpawns:
   - MRKitTelecom
   - CrateEngineeringCableBulk
@@ -144,6 +168,10 @@
   id: MRDirectionAgrarian
   name: mr-direction-agrarian
   description: mr-direction-agrarian-desc
+  color: "#5DBB4A" # MR. Underline of the terminal button.
+  icon:
+    sprite: Objects/Tools/Hydroponics/hoe.rsi
+    state: icon
   advanceSpawns: # MR. Chosen at 1000.
   - CrateHydroponicsSeeds
   milestones:
@@ -171,6 +199,10 @@
   id: MRDirectionAgrarianProcessing
   name: mr-direction-agrarian-processing
   description: mr-direction-agrarian-processing-desc
+  color: "#B88A44" # MR. Underline of the terminal button.
+  icon:
+    sprite: Objects/Consumable/Food/Baked/bread.rsi
+    state: plain
   advanceSpawns:
   - MRKitBioprocessing
   - CrateHydroponicsSeedsExotic
@@ -193,6 +225,10 @@
   id: MRDirectionAgrarianFarm
   name: mr-direction-agrarian-farm
   description: mr-direction-agrarian-farm-desc
+  color: "#9ACD32" # MR. Underline of the terminal button.
+  icon:
+    sprite: Objects/Specific/Hydroponics/wheat.rsi
+    state: produce
   advanceSpawns: # MR. Farm pen (room type in stage C).
   - CrateMaterialWood
   - CrateHydroponicsSeedsExotic
