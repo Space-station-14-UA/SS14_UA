@@ -39,6 +39,12 @@ public sealed partial class MRStationScoreSystem : EntitySystem
     // MR. Cache of "does this prototype match the equipment entry" for one calculation.
     private readonly Dictionary<(string Proto, EntProtoId Wanted), bool> _parentCache = new();
 
+    // MR. Room categories: item prototype -> (category, item) it is listed as, and the same for
+    // entity prototypes with their parents. Rebuilt for every calculation.
+    private readonly Dictionary<string, List<(int Category, int Item)>> _categoryItemIndex = new();
+    private readonly Dictionary<string, List<(int Category, int Item)>> _categoryMatchCache = new();
+    private readonly Dictionary<(int, int), float> _pairBonus = new();
+
     public override void Initialize()
     {
         base.Initialize();
@@ -177,6 +183,11 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             HasStation = true,
             EnclosedMultiplier = config.EnclosedMultiplier,
             CalculatedAt = _timing.CurTime,
+            MinCompleteness = config.MinCompleteness,
+            MinPurity = config.MinPurity,
+            CategoryMinTiles = config.CategoryMinTiles,
+            AdjacencyMinCompleteness = config.AdjacencyMinCompleteness,
+            MaxAdjacencyBonus = config.MaxAdjacencyBonus,
         };
 
         var grids = new List<GridData>();
@@ -208,25 +219,47 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         }
 
         var roomTypes = config.RoomTypes.Select(id => _proto.Index(id)).ToList();
+        var categories = config.Categories.Select(id => _proto.Index(id)).ToList();
+        BuildCategoryIndex(config, categories);
         var total = 0f;
 
         foreach (var grid in grids)
         {
             result.TileCount += grid.Tiles.Count;
-            var inRoom = new HashSet<Vector2i>();
-
-            foreach (var region in FindRegions(grid))
+            var regions = FindRegions(grid);
+            var tileRegion = new Dictionary<Vector2i, Region>();
+            foreach (var region in regions)
             {
-                inRoom.UnionWith(region.Tiles);
+                foreach (var pos in region.Tiles)
+                    tileRegion[pos] = region;
+            }
+
+            CollectEntities(grid, tileRegion);
+
+            foreach (var region in regions)
+            {
+                if (!region.Enclosed)
+                    continue;
+
+                result.EnclosedTileCount += region.Tiles.Count;
+                EvaluateRoomTypes(ent, region, roomTypes, region.Data);
+                ClassifyRoom(region, categories, config);
+            }
+
+            // MR. Neighbours need all rooms of the grid classified first.
+            ApplyAdjacency(grid, tileRegion, regions, categories, config);
+
+            foreach (var region in regions)
+            {
+                var room = region.Data;
+                room.Tiles = region.Tiles.Count;
 
                 var multiplier = 1f;
-                var room = new MRRoomScoreData { Tiles = region.Tiles.Count };
-
                 if (region.Enclosed)
                 {
                     multiplier = config.EnclosedMultiplier;
-                    result.EnclosedTileCount += region.Tiles.Count;
-                    EvaluateRoomTypes(ent, grid, region, roomTypes, room);
+                    room.Multiplier = MathF.Max(room.TypeMultiplier, room.CategoryMultiplier)
+                                      * (1f + room.AdjacencyBonus);
                 }
 
                 var score = 0f;
@@ -244,7 +277,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             // MR. Walls, windows and doors: plain tile price, no multipliers.
             foreach (var (pos, type) in grid.Tiles)
             {
-                if (!inRoom.Contains(pos))
+                if (!tileRegion.ContainsKey(pos))
                     total += typeValue[type];
             }
         }
@@ -360,20 +393,31 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         return grid.Doors.Contains(pos) || IsBlocked(grid, pos, AtmosDirection.All);
     }
 
-    private void EvaluateRoomTypes(EntityUid station, GridData grid, Region region, List<MRRoomTypePrototype> roomTypes, MRRoomScoreData room)
+    /// <summary>
+    /// MR. Puts every entity standing directly on the grid (anchored or loose) into the region of its tile.
+    /// </summary>
+    private void CollectEntities(GridData grid, Dictionary<Vector2i, Region> tileRegion)
+    {
+        var children = Transform(grid.Grid).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            var xform = Transform(child);
+            var pos = _map.TileIndicesFor(grid.Grid, grid.Grid.Comp, xform.Coordinates);
+            if (!tileRegion.TryGetValue(pos, out var region))
+                continue;
+
+            region.Entities.Add(child);
+            if (xform.Anchored)
+                region.Anchored.Add(child);
+        }
+    }
+
+    private void EvaluateRoomTypes(EntityUid station, Region region, List<MRRoomTypePrototype> roomTypes, MRRoomScoreData room)
     {
         if (roomTypes.Count == 0)
             return;
 
-        var entities = new List<EntityUid>();
-        foreach (var pos in region.Tiles)
-        {
-            var anchored = _map.GetAnchoredEntitiesEnumerator(grid.Grid, grid.Grid.Comp, pos);
-            while (anchored.MoveNext(out var uid))
-            {
-                entities.Add(uid.Value);
-            }
-        }
+        var entities = region.Anchored;
 
         var bestClosest = 0;
         foreach (var type in roomTypes)
@@ -417,9 +461,9 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             {
                 // MR. Room tasks of the chosen directions get their direction factor on top.
                 var multiplier = type.Multiplier * _progress.GetRoomFactor(station, type.ID);
-                if (multiplier > room.Multiplier)
+                if (multiplier > room.TypeMultiplier)
                 {
-                    room.Multiplier = multiplier;
+                    room.TypeMultiplier = multiplier;
                     room.RoomType = type.Name;
                 }
 
@@ -442,6 +486,238 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             room.Missing = new();
         }
     }
+
+    #region Room categories
+
+    private void BuildCategoryIndex(MRStationScoreConfigPrototype config, List<MRRoomCategoryPrototype> categories)
+    {
+        _categoryItemIndex.Clear();
+        _categoryMatchCache.Clear();
+        _pairBonus.Clear();
+
+        for (var c = 0; c < categories.Count; c++)
+        {
+            for (var i = 0; i < categories[c].Items.Count; i++)
+            {
+                var id = categories[c].Items[i].Prototype.Id;
+                if (!_categoryItemIndex.TryGetValue(id, out var list))
+                    _categoryItemIndex[id] = list = new();
+
+                list.Add((c, i));
+            }
+        }
+
+        foreach (var pair in config.AdjacencyPairs)
+        {
+            var a = categories.FindIndex(c => c.ID == pair.A.Id);
+            var b = categories.FindIndex(c => c.ID == pair.B.Id);
+            if (a < 0 || b < 0 || !config.AdjacencyBonus.TryGetValue(pair.Evidence, out var bonus))
+                continue;
+
+            _pairBonus[(a, b)] = bonus;
+            _pairBonus[(b, a)] = bonus;
+        }
+    }
+
+    /// <summary>
+    /// MR. Category items an entity counts as: its prototype or any of its parents is listed, like in <see cref="Matches"/>.
+    /// </summary>
+    private List<(int Category, int Item)>? GetCategoryMatches(EntityUid uid)
+    {
+        if (MetaData(uid).EntityPrototype is not { } proto)
+            return null;
+
+        if (_categoryMatchCache.TryGetValue(proto.ID, out var matches))
+            return matches;
+
+        matches = new();
+        foreach (var (id, _) in _proto.EnumerateAllParents<EntityPrototype>(proto.ID, includeSelf: true))
+        {
+            if (!_categoryItemIndex.TryGetValue(id, out var items))
+                continue;
+
+            foreach (var item in items)
+            {
+                if (!matches.Contains(item))
+                    matches.Add(item);
+            }
+        }
+
+        _categoryMatchCache[proto.ID] = matches;
+        return matches;
+    }
+
+    /// <summary>
+    /// MR. Recognizes a room by its content. For every category: completeness = part of the category
+    /// weight the room has (each item counts up to its cap, machines only when powered);
+    /// purity = part of the dominant category in the weight of all categories in the room.
+    /// </summary>
+    private void ClassifyRoom(Region region, List<MRRoomCategoryPrototype> categories, MRStationScoreConfigPrototype config)
+    {
+        var room = region.Data;
+        if (categories.Count == 0)
+            return;
+
+        var found = new int[categories.Count][];
+        var unpowered = new int[categories.Count][];
+        for (var c = 0; c < categories.Count; c++)
+        {
+            found[c] = new int[categories[c].Items.Count];
+            unpowered[c] = new int[categories[c].Items.Count];
+        }
+
+        foreach (var uid in region.Entities)
+        {
+            var off = false;
+            if (TryComp<ApcPowerReceiverComponent>(uid, out var power))
+            {
+                if (power.Powered)
+                    room.Powered = true;
+                else
+                    off = true;
+            }
+
+            if (GetCategoryMatches(uid) is not { } matches)
+                continue;
+
+            foreach (var (c, i) in matches)
+            {
+                if (off)
+                    unpowered[c][i]++;
+                else
+                    found[c][i]++;
+            }
+        }
+
+        var achieved = new float[categories.Count];
+        var totals = new float[categories.Count];
+        var sum = 0f;
+        var best = -1;
+        for (var c = 0; c < categories.Count; c++)
+        {
+            var items = categories[c].Items;
+            for (var i = 0; i < items.Count; i++)
+            {
+                var cap = Math.Max(1, items[i].Cap);
+                totals[c] += items[i].Weight;
+                achieved[c] += items[i].Weight * Math.Min(found[c][i], cap) / cap;
+            }
+
+            sum += achieved[c];
+            if (achieved[c] > 0 && (best < 0 || achieved[c] > achieved[best]))
+                best = c;
+        }
+
+        if (best < 0 || sum <= 0 || totals[best] <= 0)
+            return;
+
+        var category = categories[best];
+        room.Category = category.Name;
+        room.CategoryBase = category.Multiplier;
+        room.Completeness = achieved[best] / totals[best];
+        room.Purity = achieved[best] / sum;
+
+        for (var i = 0; i < category.Items.Count; i++)
+        {
+            room.CategoryItems.Add(new MRCategoryItemData
+            {
+                Prototype = category.Items[i].Prototype.Id,
+                Found = found[best][i],
+                Cap = Math.Max(1, category.Items[i].Cap),
+                Unpowered = unpowered[best][i],
+                Weight = category.Items[i].Weight,
+            });
+        }
+
+        for (var c = 0; c < categories.Count; c++)
+        {
+            if (c != best && achieved[c] > 0)
+                room.OtherCategories.Add(new MRCategoryShareData { Category = categories[c].Name, Share = achieved[c] / sum });
+        }
+
+        room.OtherCategories.Sort((a, b) => b.Share.CompareTo(a.Share));
+
+        room.CategoryRecognized = region.Tiles.Count >= config.CategoryMinTiles
+                                  && room.Completeness >= config.MinCompleteness
+                                  && room.Purity >= config.MinPurity;
+        if (!room.CategoryRecognized)
+            return;
+
+        region.Category = best;
+        room.CategoryMultiplier = MathF.Max(1f, category.Multiplier * room.Completeness * room.Purity);
+    }
+
+    /// <summary>
+    /// MR. Recognized rooms of a listed category pair connected by a door both get the pair bonus,
+    /// if both are complete enough and powered. Each pair of rooms counts once, the total per room is capped.
+    /// </summary>
+    private void ApplyAdjacency(GridData grid,
+        Dictionary<Vector2i, Region> tileRegion,
+        List<Region> regions,
+        List<MRRoomCategoryPrototype> categories,
+        MRStationScoreConfigPrototype config)
+    {
+        if (_pairBonus.Count == 0)
+            return;
+
+        var seen = new HashSet<(Region, Region)>();
+        var near = new List<Region>(4);
+        foreach (var door in grid.Doors)
+        {
+            near.Clear();
+            foreach (var dir in Cardinals)
+            {
+                if (tileRegion.TryGetValue(door + dir.CardinalToIntVec(), out var region)
+                    && region.Category >= 0
+                    && !near.Contains(region))
+                    near.Add(region);
+            }
+
+            for (var i = 0; i < near.Count; i++)
+            {
+                for (var j = i + 1; j < near.Count; j++)
+                {
+                    var a = near[i];
+                    var b = near[j];
+                    if (seen.Contains((b, a)) || !seen.Add((a, b)))
+                        continue;
+
+                    if (!_pairBonus.TryGetValue((a.Category, b.Category), out var bonus))
+                        continue;
+
+                    var status = MRNeighbourStatus.Bonus;
+                    if (a.Data.Completeness < config.AdjacencyMinCompleteness
+                        || b.Data.Completeness < config.AdjacencyMinCompleteness)
+                        status = MRNeighbourStatus.LowCompleteness;
+                    else if (!a.Data.Powered || !b.Data.Powered)
+                        status = MRNeighbourStatus.NoPower;
+
+                    AddNeighbour(a, categories[b.Category], bonus, status);
+                    AddNeighbour(b, categories[a.Category], bonus, status);
+                }
+            }
+        }
+
+        foreach (var region in regions)
+        {
+            region.Data.AdjacencyBonus = MathF.Min(region.RawBonus, config.MaxAdjacencyBonus);
+        }
+    }
+
+    private static void AddNeighbour(Region region, MRRoomCategoryPrototype other, float bonus, MRNeighbourStatus status)
+    {
+        region.Data.Neighbours.Add(new MRNeighbourData
+        {
+            Category = other.Name,
+            Bonus = bonus,
+            Status = status,
+        });
+
+        if (status == MRNeighbourStatus.Bonus)
+            region.RawBonus += bonus;
+    }
+
+    #endregion
 
     private bool Matches(EntityUid uid, MRRoomEquipmentEntry entry)
     {
@@ -479,6 +755,24 @@ public sealed partial class MRStationScoreSystem : EntitySystem
     {
         public readonly List<Vector2i> Tiles = new();
         public bool Enclosed = true;
+
+        /// <summary>
+        /// MR. Entities on the region's tiles: all of them (for categories) and anchored ones (for strict room types).
+        /// </summary>
+        public readonly List<EntityUid> Entities = new();
+        public readonly List<EntityUid> Anchored = new();
+
+        public readonly MRRoomScoreData Data = new();
+
+        /// <summary>
+        /// MR. Index of the recognized category in the config list, -1 if none.
+        /// </summary>
+        public int Category = -1;
+
+        /// <summary>
+        /// MR. Neighbour bonus before the cap.
+        /// </summary>
+        public float RawBonus;
     }
 
     #endregion

@@ -4,6 +4,7 @@ using System.Text;
 using Content.Client.UserInterface.Controls;
 using Content.Shared._Mriya.StationScore;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Client._Mriya.StationScore;
@@ -13,6 +14,8 @@ namespace Content.Client._Mriya.StationScore;
 /// </summary>
 public sealed class MRStationScoreWindow : FancyWindow
 {
+    [Dependency] private IPrototypeManager _proto = default!;
+
     public event Action? RefreshPressed;
     public event Action<string>? DirectionChosen;
 
@@ -22,6 +25,7 @@ public sealed class MRStationScoreWindow : FancyWindow
 
     public MRStationScoreWindow()
     {
+        IoCManager.InjectDependencies(this);
         Title = Loc.GetString("mr-station-score-window-title");
         MinSize = new Vector2(460, 420);
 
@@ -132,15 +136,21 @@ public sealed class MRStationScoreWindow : FancyWindow
 
         foreach (var room in state.Rooms)
         {
-            var name = room.RoomType != null
-                ? Loc.GetString(room.RoomType)
-                : Loc.GetString("mr-station-score-room-plain");
+            // MR. The strict room type is shown when it gives at least as much as the category.
+            var typeWins = room.RoomType != null && room.TypeMultiplier >= room.CategoryMultiplier;
+            var name = typeWins
+                ? Loc.GetString(room.RoomType!)
+                : room.CategoryRecognized && room.Category != null
+                    ? Loc.GetString(room.Category)
+                    : Loc.GetString("mr-station-score-room-plain");
 
             rooms.AppendLine(Loc.GetString("mr-station-score-room",
                 ("name", name),
                 ("tiles", room.Tiles),
                 ("score", MathF.Round(room.Score)),
-                ("multiplier", room.Multiplier)));
+                ("multiplier", MathF.Round(room.Multiplier, 2))));
+
+            AppendCategory(rooms, state, room, typeWins);
 
             if (room.ClosestRoomType == null)
                 continue;
@@ -159,6 +169,114 @@ public sealed class MRStationScoreWindow : FancyWindow
         }
 
         _rooms.SetMessage(FormattedMessage.FromMarkupOrThrow(rooms.ToString().TrimEnd()));
+    }
+
+    /// <summary>
+    /// MR. Why the room is (or is not) recognized as a category, and its neighbour bonus.
+    /// </summary>
+    private void AppendCategory(StringBuilder rooms, MRStationScoreBoundUserInterfaceState state, MRRoomScoreData room, bool typeWins)
+    {
+        if (room.Category == null)
+            return;
+
+        var category = Loc.GetString(room.Category);
+        if (room.CategoryRecognized)
+        {
+            rooms.AppendLine(Loc.GetString("mr-station-score-category-recognized",
+                ("category", category),
+                ("completeness", Percent(room.Completeness)),
+                ("minCompleteness", Percent(state.MinCompleteness)),
+                ("purity", Percent(room.Purity)),
+                ("minPurity", Percent(state.MinPurity)),
+                ("base", MathF.Round(room.CategoryBase, 2)),
+                ("c", MathF.Round(room.Completeness, 2)),
+                ("p", MathF.Round(room.Purity, 2)),
+                ("multiplier", MathF.Round(room.CategoryMultiplier, 2))));
+
+            if (typeWins)
+            {
+                rooms.AppendLine(Loc.GetString("mr-station-score-category-type-wins",
+                    ("type", Loc.GetString(room.RoomType!)),
+                    ("multiplier", MathF.Round(room.TypeMultiplier, 2))));
+            }
+        }
+        else
+        {
+            var reasons = new List<string>();
+            if (room.Tiles < state.CategoryMinTiles)
+                reasons.Add(Loc.GetString("mr-station-score-category-too-small", ("tiles", room.Tiles), ("min", state.CategoryMinTiles)));
+            if (room.Completeness < state.MinCompleteness)
+                reasons.Add(Loc.GetString("mr-station-score-category-low-completeness",
+                    ("value", Percent(room.Completeness)), ("min", Percent(state.MinCompleteness))));
+            if (room.Purity < state.MinPurity)
+                reasons.Add(Loc.GetString("mr-station-score-category-low-purity",
+                    ("value", Percent(room.Purity)), ("min", Percent(state.MinPurity))));
+
+            rooms.AppendLine(Loc.GetString("mr-station-score-category-rejected",
+                ("category", category),
+                ("reasons", string.Join("; ", reasons))));
+        }
+
+        var present = room.CategoryItems
+            .Where(i => i.Found > 0)
+            .Select(i => Loc.GetString("mr-station-score-category-item",
+                ("name", ItemName(i.Prototype)), ("found", Math.Min(i.Found, i.Cap)), ("cap", i.Cap)))
+            .ToList();
+        if (present.Count > 0)
+            rooms.AppendLine(Loc.GetString("mr-station-score-category-present", ("items", string.Join(", ", present))));
+
+        // MR. The heaviest missing items first: they add the most completeness.
+        var missing = room.CategoryItems
+            .Where(i => i.Found < i.Cap)
+            .OrderByDescending(i => i.Weight * (i.Cap - i.Found) / i.Cap)
+            .Take(4)
+            .Select(i => Loc.GetString(i.Unpowered > 0 ? "mr-station-score-category-item-unpowered" : "mr-station-score-category-item",
+                ("name", ItemName(i.Prototype)), ("found", i.Found), ("cap", i.Cap), ("unpowered", i.Unpowered)))
+            .ToList();
+        if (missing.Count > 0)
+            rooms.AppendLine(Loc.GetString("mr-station-score-category-missing", ("items", string.Join(", ", missing))));
+
+        if (room.OtherCategories.Count > 0)
+        {
+            var others = room.OtherCategories
+                .Take(3)
+                .Select(o => Loc.GetString("mr-station-score-category-share",
+                    ("category", Loc.GetString(o.Category)), ("share", Percent(o.Share))));
+            rooms.AppendLine(Loc.GetString("mr-station-score-category-others", ("items", string.Join(", ", others))));
+        }
+
+        foreach (var neighbour in room.Neighbours)
+        {
+            var key = neighbour.Status switch
+            {
+                MRNeighbourStatus.LowCompleteness => "mr-station-score-neighbour-low-completeness",
+                MRNeighbourStatus.NoPower => "mr-station-score-neighbour-no-power",
+                _ => "mr-station-score-neighbour-bonus",
+            };
+            rooms.AppendLine(Loc.GetString(key,
+                ("category", Loc.GetString(neighbour.Category)),
+                ("bonus", Percent(neighbour.Bonus)),
+                ("min", Percent(state.AdjacencyMinCompleteness))));
+        }
+
+        if (room.AdjacencyBonus > 0)
+        {
+            var raw = room.Neighbours.Where(n => n.Status == MRNeighbourStatus.Bonus).Sum(n => n.Bonus);
+            rooms.AppendLine(Loc.GetString(raw > room.AdjacencyBonus + 0.001f
+                    ? "mr-station-score-neighbour-total-capped"
+                    : "mr-station-score-neighbour-total",
+                ("bonus", Percent(room.AdjacencyBonus))));
+        }
+    }
+
+    private static int Percent(float value)
+    {
+        return (int) MathF.Round(value * 100f);
+    }
+
+    private string ItemName(string prototype)
+    {
+        return _proto.TryIndex<EntityPrototype>(prototype, out var proto) ? proto.Name : prototype;
     }
 
     private void UpdateDirections(MRStationScoreBoundUserInterfaceState state)

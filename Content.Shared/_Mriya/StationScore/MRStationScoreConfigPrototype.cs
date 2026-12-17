@@ -49,6 +49,51 @@ public sealed partial class MRStationScoreConfigPrototype : IPrototype
     public List<ProtoId<MRRoomTypePrototype>> RoomTypes = new();
 
     /// <summary>
+    /// MR. Room categories recognized by content.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<MRRoomCategoryPrototype>> Categories = new();
+
+    /// <summary>
+    /// MR. A room is recognized only if it has at least this part of its category's weight...
+    /// </summary>
+    [DataField]
+    public float MinCompleteness = 0.4f;
+
+    /// <summary>
+    /// MR. ...and at least this part of all category weight in the room is of that category.
+    /// </summary>
+    [DataField]
+    public float MinPurity = 0.6f;
+
+    /// <summary>
+    /// MR. Smaller rooms are not recognized by content.
+    /// </summary>
+    [DataField]
+    public int CategoryMinTiles = 4;
+
+    /// <summary>
+    /// MR. Bonus for a pair of neighbouring rooms connected by a door, by evidence level (high, medium, low).
+    /// </summary>
+    [DataField]
+    public Dictionary<string, float> AdjacencyBonus = new();
+
+    /// <summary>
+    /// MR. Most a room can get from all its neighbours together.
+    /// </summary>
+    [DataField]
+    public float MaxAdjacencyBonus = 0.3f;
+
+    /// <summary>
+    /// MR. Both neighbours need at least this completeness (and power) for the bonus.
+    /// </summary>
+    [DataField]
+    public float AdjacencyMinCompleteness = 0.5f;
+
+    [DataField]
+    public List<MRRoomAdjacencyPair> AdjacencyPairs = new();
+
+    /// <summary>
     /// MR. How often the score is recalculated automatically.
     /// </summary>
     [DataField]

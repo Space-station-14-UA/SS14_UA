@@ -60,3 +60,40 @@ mr-room-equipment-smes = СМЕС
 mr-room-equipment-substation = підстанція
 mr-room-equipment-telecom-server = телекомунікаційний сервер
 mr-room-equipment-biogenerator = біогенератор
+
+mr-station-score-category-recognized =   За вмістом: [bold]{$category}[/bold]. Повнота {$completeness}% (треба ≥{$minCompleteness}%), чистота {$purity}% (треба ≥{$minPurity}%) → ×{$base} × {$c} × {$p} = ×{$multiplier}
+mr-station-score-category-type-wins =   Кімната вже є «{$type}» за повним набором обладнання, це дає більше: ×{$multiplier}
+mr-station-score-category-rejected =   [color=yellow]Не визнано як «{$category}»: {$reasons}[/color]
+mr-station-score-category-too-small = замала ({$tiles} тайлів, треба ≥{$min})
+mr-station-score-category-low-completeness = повнота {$value}% < {$min}%
+mr-station-score-category-low-purity = чистота {$value}% < {$min}% (забагато речей інших кімнат)
+mr-station-score-category-present =   Є: {$items}
+mr-station-score-category-missing =   Додайте: {$items}
+mr-station-score-category-item = {$name} {$found}/{$cap}
+mr-station-score-category-item-unpowered = {$name} {$found}/{$cap} (без живлення: {$unpowered})
+mr-station-score-category-others =   Домішки інших кімнат: {$items}
+mr-station-score-category-share = {$category} {$share}%
+mr-station-score-neighbour-bonus =   [color=green]Сусід через двері «{$category}»: +{$bonus}%[/color]
+mr-station-score-neighbour-low-completeness =   Сусід через двері «{$category}»: бонусу +{$bonus}% немає, обом кімнатам треба повноту ≥{$min}%
+mr-station-score-neighbour-no-power =   Сусід через двері «{$category}»: бонусу +{$bonus}% немає, одна з кімнат без живлення
+mr-station-score-neighbour-total =   Бонус сусідства: +{$bonus}%
+mr-station-score-neighbour-total-capped =   Бонус сусідства: +{$bonus}% (більше не можна)
+
+mr-room-category-bar = Бар
+mr-room-category-kitchen = Кухня
+mr-room-category-botany = Ботаніка
+mr-room-category-medbay = Медпункт
+mr-room-category-chemistry = Хімлабораторія
+mr-room-category-surgery = Операційна
+mr-room-category-engineering = Інженерний відділ
+mr-room-category-rnd = Лабораторія РНД
+mr-room-category-telecoms = Телекомунікації
+mr-room-category-power-bank = Енергоблок
+mr-room-category-cargo = Карго
+mr-room-category-library = Бібліотека
+mr-room-category-chapel = Капличка
+mr-room-category-vault = Сховище
+mr-room-category-salvage = Утилізатори
+mr-room-category-armory = Арсенал
+mr-room-category-atmospherics = Атмосферний відділ
+mr-room-category-morgue = Морг

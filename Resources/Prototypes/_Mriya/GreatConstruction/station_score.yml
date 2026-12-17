@@ -28,6 +28,44 @@
   - MRRoomPower
   - MRRoomTelecom
   - MRRoomBioprocessing
+  # MR. Rooms recognized by content (room_categories.yml): multiplier = category multiplier
+  # x completeness x purity, never below 1. A built strict room type above is used if it gives more.
+  categories:
+  - MRCategoryBar
+  - MRCategoryKitchen
+  - MRCategoryBotany
+  - MRCategoryMedbay
+  - MRCategoryChemistry
+  - MRCategorySurgery
+  - MRCategoryEngineering
+  - MRCategoryRND
+  - MRCategoryTelecoms
+  - MRCategoryPowerBank
+  - MRCategoryCargo
+  - MRCategoryLibrary
+  - MRCategoryChapel
+  - MRCategoryVault
+  - MRCategorySalvage
+  - MRCategoryArmory
+  - MRCategoryAtmospherics
+  - MRCategoryMorgue
+  minCompleteness: 0.4
+  minPurity: 0.6
+  categoryMinTiles: 4
+  # MR. Neighbouring recognized rooms connected by a door (from the map analysis).
+  adjacencyBonus:
+    high: 0.15
+    medium: 0.10
+    low: 0.05
+  maxAdjacencyBonus: 0.3
+  adjacencyMinCompleteness: 0.5
+  adjacencyPairs:
+  - { a: MRCategoryBar, b: MRCategoryKitchen, evidence: high } # MR. 23 doors on maps.
+  - { a: MRCategoryChemistry, b: MRCategoryMedbay, evidence: high } # MR. 20 doors on maps.
+  - { a: MRCategoryBotany, b: MRCategoryKitchen, evidence: high } # MR. 20 doors on maps.
+  - { a: MRCategoryCargo, b: MRCategorySalvage, evidence: medium } # MR. 11 doors on maps.
+  - { a: MRCategoryEngineering, b: MRCategoryPowerBank, evidence: medium } # MR. 9 doors on maps.
+  - { a: MRCategoryMedbay, b: MRCategorySurgery, evidence: low } # MR. 5 doors on maps.
   updateInterval: 20
   manualRefreshCooldown: 5
 
