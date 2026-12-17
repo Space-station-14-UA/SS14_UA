@@ -39,12 +39,6 @@ public sealed partial class MRConstructionProgressionPrototype : IPrototype
     /// </summary>
     [DataField]
     public TimeSpan SnapshotInterval = TimeSpan.FromMinutes(5);
-
-    /// <summary>
-    /// MR. Countdown after command presses "finish construction" on the terminal; the round ends after it.
-    /// </summary>
-    [DataField]
-    public TimeSpan EndRoundDelay = TimeSpan.FromMinutes(2);
 }
 
 [DataDefinition]
@@ -85,6 +79,55 @@ public sealed partial class MRConstructionMilestone
     /// </summary>
     [DataField]
     public List<ProtoId<MRConstructionDirectionPrototype>> Choices = new();
+
+    /// <summary>
+    /// MR. Direction milestones only: reward variants, command picks one of them on the terminal.
+    /// </summary>
+    [DataField]
+    public List<MRMilestoneOption> Options = new();
+}
+
+/// <summary>
+/// MR. One reward variant of a direction milestone, shown on the terminal as a big button.
+/// </summary>
+[DataDefinition]
+public sealed partial class MRMilestoneOption
+{
+    /// <summary>
+    /// MR. Unique within its milestone.
+    /// </summary>
+    [DataField(required: true)]
+    public string Id = string.Empty;
+
+    [DataField(required: true)]
+    public LocId Name;
+
+    [DataField(required: true)]
+    public LocId Description;
+
+    [DataField]
+    public Color Color = Color.Gold;
+
+    [DataField]
+    public SpriteSpecifier? Icon;
+
+    /// <summary>
+    /// MR. Money added to the station cargo account when picked.
+    /// </summary>
+    [DataField]
+    public int Money;
+
+    /// <summary>
+    /// MR. Entities spawned at the reward point when picked.
+    /// </summary>
+    [DataField]
+    public List<EntProtoId> Spawns = new();
+
+    /// <summary>
+    /// MR. Extra room tasks of this variant.
+    /// </summary>
+    [DataField]
+    public List<MRRoomOffer> Rooms = new();
 }
 
 /// <summary>

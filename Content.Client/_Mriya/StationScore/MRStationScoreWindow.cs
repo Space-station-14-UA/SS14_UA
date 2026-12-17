@@ -22,11 +22,11 @@ public sealed class MRStationScoreWindow : FancyWindow
     public event Action? RefreshPressed;
     public event Action<string>? DirectionChosen;
     public event Action? RewardClaimed;
-    public event Action? EndRoundPressed;
+    public event Action<string>? OptionPicked;
 
-    // MR. Colours of the window.
-    private static readonly Color SectionColor = Color.FromHex("#1E1E26");
-    private static readonly Color RewardColor = Color.FromHex("#2E2A16");
+    // MR. Colours of the window. Sections are a bit transparent so the blueprint grid shows through.
+    private static readonly Color SectionColor = Color.FromHex("#141C2ACC");
+    private static readonly Color RewardColor = Color.FromHex("#2E2A16DD");
     private static readonly Color Gold = Color.FromHex("#E8C547");
     private static readonly Color BarBack = Color.FromHex("#0F0F14");
     private static readonly Color BarFill = Color.FromHex("#4CAF50");
@@ -42,12 +42,17 @@ public sealed class MRStationScoreWindow : FancyWindow
     private readonly PanelContainer _choiceSection;
     private readonly BoxContainer _choices;
 
+    private readonly PanelContainer _optionSection;
+    private readonly RichTextLabel _optionTitle = new();
+    private readonly BoxContainer _options;
+
     private readonly PanelContainer _taskSection;
     private readonly BoxContainer _tasks;
 
     private readonly BoxContainer _rooms;
 
-    private readonly Button _endRound;
+    private MRConstructionHistoryWindow? _history;
+    private List<MRHistoryEntryData> _historyEntries = new();
 
     public MRStationScoreWindow()
     {
@@ -93,6 +98,12 @@ public sealed class MRStationScoreWindow : FancyWindow
         _choices = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 6 };
         choiceBox.AddChild(_choices);
 
+        // MR. Reward variants of a direction milestone.
+        _optionSection = Section(SectionColor, out var optionBox, Gold);
+        optionBox.AddChild(_optionTitle);
+        _options = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 6 };
+        optionBox.AddChild(_options);
+
         // MR. Room tasks of the chosen directions.
         _taskSection = Section(SectionColor, out var taskBox);
         taskBox.AddChild(SectionTitle("mr-station-score-tasks-header"));
@@ -114,6 +125,7 @@ public sealed class MRStationScoreWindow : FancyWindow
         content.AddChild(header);
         content.AddChild(_rewardSection);
         content.AddChild(_choiceSection);
+        content.AddChild(_optionSection);
         content.AddChild(_taskSection);
         content.AddChild(roomSection);
 
@@ -123,13 +135,13 @@ public sealed class MRStationScoreWindow : FancyWindow
         // MR. Buttons at the bottom.
         var refresh = new Button { Text = Loc.GetString("mr-station-score-refresh") };
         refresh.OnPressed += _ => RefreshPressed?.Invoke();
-        _endRound = new Button
+        var history = new Button
         {
+            Text = Loc.GetString("mr-station-score-history"),
             HorizontalExpand = true,
             HorizontalAlignment = HAlignment.Right,
-            StyleClasses = { StyleClass.Negative },
         };
-        _endRound.OnPressed += _ => EndRoundPressed?.Invoke();
+        history.OnPressed += _ => OpenHistory();
 
         var footer = new BoxContainer
         {
@@ -137,12 +149,35 @@ public sealed class MRStationScoreWindow : FancyWindow
             Margin = new Thickness(8, 0, 8, 8),
         };
         footer.AddChild(refresh);
-        footer.AddChild(_endRound);
+        footer.AddChild(history);
 
         var root = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
         root.AddChild(scroll);
         root.AddChild(footer);
-        ContentsContainer.AddChild(root);
+
+        var background = new MRBlueprintBackground();
+        background.AddChild(root);
+        ContentsContainer.AddChild(background);
+    }
+
+    private void OpenHistory()
+    {
+        if (_history is { Disposed: false })
+        {
+            _history.MoveToFront();
+            return;
+        }
+
+        _history = new MRConstructionHistoryWindow();
+        _history.Update(_historyEntries);
+        _history.OpenCentered();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (disposing)
+            _history?.Close();
     }
 
     public void UpdateState(MRStationScoreBoundUserInterfaceState state)
@@ -151,19 +186,20 @@ public sealed class MRStationScoreWindow : FancyWindow
         {
             _score.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("mr-station-score-no-station")));
             _progress.Visible = false;
-            _rewardSection.Visible = _choiceSection.Visible = _taskSection.Visible = false;
+            _rewardSection.Visible = _choiceSection.Visible = _optionSection.Visible = _taskSection.Visible = false;
             return;
         }
 
         UpdateHeader(state);
         UpdateReward(state);
         UpdateChoices(state);
+        UpdateOptions(state);
         UpdateTasks(state);
         UpdateRooms(state);
 
-        _endRound.Text = state.EndRoundIn is { } left
-            ? Loc.GetString("mr-station-score-end-cancel", ("minutes", Math.Max(1, (int) Math.Ceiling(left.TotalMinutes))))
-            : Loc.GetString("mr-station-score-end");
+        _historyEntries = state.History;
+        if (_history is { Disposed: false })
+            _history.Update(_historyEntries);
     }
 
     private void UpdateHeader(MRStationScoreBoundUserInterfaceState state)
@@ -220,14 +256,30 @@ public sealed class MRStationScoreWindow : FancyWindow
 
         foreach (var choice in state.DirectionChoices)
         {
-            _choices.AddChild(DirectionButton(choice));
+            _choices.AddChild(ChoiceButton(choice, id => DirectionChosen?.Invoke(id)));
+        }
+    }
+
+    private void UpdateOptions(MRStationScoreBoundUserInterfaceState state)
+    {
+        _options.RemoveAllChildren();
+        _optionSection.Visible = state.OptionChoices.Count > 0;
+        if (!_optionSection.Visible)
+            return;
+
+        _optionTitle.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("mr-station-score-options-header",
+            ("threshold", MathF.Round(state.OptionThreshold)))));
+
+        foreach (var option in state.OptionChoices)
+        {
+            _options.AddChild(ChoiceButton(option, id => OptionPicked?.Invoke(id)));
         }
     }
 
     /// <summary>
-    /// MR. Big button with a picture, name and description, underlined with the direction colour.
+    /// MR. Big button with a picture, name, description and what it gives, underlined with its colour.
     /// </summary>
-    private Control DirectionButton(MRDirectionChoiceData choice)
+    private Control ChoiceButton(MRDirectionChoiceData choice, Action<string> pressed)
     {
         var row = new BoxContainer
         {
@@ -264,12 +316,26 @@ public sealed class MRStationScoreWindow : FancyWindow
         };
         text.AddChild(name);
         text.AddChild(description);
+
+        var gives = new List<string>();
+        if (choice.Money != 0)
+            gives.Add(Loc.GetString("mr-station-score-reward-money", ("money", choice.Money)));
+        if (choice.Crates != 0)
+            gives.Add(Loc.GetString("mr-station-score-reward-crates", ("crates", choice.Crates)));
+        if (gives.Count > 0)
+        {
+            text.AddChild(new Label
+            {
+                Text = Loc.GetString("mr-station-score-gives", ("details", string.Join(" + ", gives))),
+                FontColorOverride = Gold,
+            });
+        }
         row.AddChild(text);
 
         var button = new Button { HorizontalExpand = true, MinHeight = 76 };
         button.AddChild(row);
         var id = choice.Id;
-        button.OnPressed += _ => DirectionChosen?.Invoke(id);
+        button.OnPressed += _ => pressed(id);
 
         // MR. Colour underline below the button.
         var underline = new PanelContainer

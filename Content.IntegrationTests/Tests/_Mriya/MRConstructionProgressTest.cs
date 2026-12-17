@@ -50,6 +50,15 @@ public sealed class MRConstructionProgressTest : GameTest
   milestones:
   - threshold: 20
     money: 3
+    options:
+    - id: small
+      name: mr-option-grant-1
+      description: mr-option-grant-1-desc
+      money: 5
+    - id: big
+      name: mr-option-grant-4
+      description: mr-option-grant-4-desc
+      money: 9
 
 - type: mrConstructionDirection
   id: MRTestDirectionB
@@ -141,6 +150,22 @@ public sealed class MRConstructionProgressTest : GameTest
             Assert.That(Money(), Is.EqualTo(1160));
             Assert.That(progress.Active, Is.Null);
 
+            // MR. The sub-branch milestone waits for a reward variant; the pick gives it right away, once.
+            Assert.That(progress.PendingOptions, Has.Count.EqualTo(1));
+            Assert.That(_sProgress.TryPickOption(station, user, console, "missing"), Is.False);
+            Assert.That(_sProgress.TryPickOption(station, user, console, "big"));
+            Assert.That(Money(), Is.EqualTo(1169));
+            Assert.That(progress.PendingOptions, Is.Empty);
+            Assert.That(_sProgress.TryPickOption(station, user, console, "small"), Is.False);
+
+            // MR. History: direction, sub-direction, reward variant.
+            Assert.That(progress.History.Select(h => h.Kind), Is.EqualTo(new[]
+            {
+                "mr-station-score-history-direction",
+                "mr-station-score-history-subdirection",
+                "mr-station-score-history-option",
+            }));
+
             // MR. offerRemainingDirections is off: the ladder ends, B is not offered.
             Assert.That(progress.PendingChoices, Is.Empty);
             Assert.That(progress.Chosen, Has.Count.EqualTo(2));
@@ -149,12 +174,6 @@ public sealed class MRConstructionProgressTest : GameTest
 
             // MR. The first calculation saved a score snapshot for the round summary.
             Assert.That(_sProgress.GetSnapshots(station), Is.Not.Empty);
-
-            // MR. "Finish construction" starts a countdown; pressing again cancels it.
-            Assert.That(_sProgress.TryToggleEndRound(station, user, console));
-            Assert.That(progress.EndRoundAt, Is.Not.Null);
-            Assert.That(_sProgress.TryToggleEndRound(station, user, console));
-            Assert.That(progress.EndRoundAt, Is.Null);
 
             // MR. The round summary lists the final score and the chosen path.
             var summary = new RoundEndTextAppendEvent();

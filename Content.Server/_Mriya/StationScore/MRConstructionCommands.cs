@@ -211,3 +211,70 @@ public sealed partial class MRChooseDirectionCommand : LocalizedCommands
         return CompletionResult.FromHintOptions(options, Loc.GetString("cmd-mrchoosedirection-hint"));
     }
 }
+
+/// <summary>
+/// MR. Testing: picks a reward variant of the direction milestone waiting on the terminal.
+/// </summary>
+[AdminCommand(AdminFlags.Round)]
+public sealed partial class MRPickOptionCommand : LocalizedCommands
+{
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+
+    public override string Command => "mrpickoption";
+
+    public override void Execute(IConsoleShell shell, string argStr, string[] args)
+    {
+        if (args.Length != 1)
+        {
+            shell.WriteError(Loc.GetString("cmd-mrpickoption-help"));
+            return;
+        }
+
+        var progress = _entMan.System<MRConstructionProgressSystem>();
+        var scores = _entMan.System<MRStationScoreSystem>();
+        var found = false;
+        var query = _entMan.EntityQueryEnumerator<MRConstructionProgressComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            found = true;
+            var offered = string.Join(", ", Offered(comp));
+            if (!progress.PickOption((uid, comp), args[0], shell.Player?.Name ?? "admin"))
+            {
+                shell.WriteError(Loc.GetString("cmd-mrpickoption-not-offered",
+                    ("offered", offered.Length > 0 ? offered : "-")));
+                continue;
+            }
+
+            scores.RefreshConsoles(uid);
+            shell.WriteLine(Loc.GetString("cmd-mrpickoption-done", ("option", args[0])));
+        }
+
+        if (!found)
+            shell.WriteError(Loc.GetString("cmd-mrconstruction-no-station"));
+    }
+
+    public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)
+    {
+        if (args.Length != 1)
+            return CompletionResult.Empty;
+
+        var options = new List<string>();
+        var query = _entMan.EntityQueryEnumerator<MRConstructionProgressComponent>();
+        while (query.MoveNext(out _, out var comp))
+        {
+            options.AddRange(Offered(comp));
+        }
+
+        return CompletionResult.FromHintOptions(options, Loc.GetString("cmd-mrpickoption-hint"));
+    }
+
+    private IEnumerable<string> Offered(MRConstructionProgressComponent comp)
+    {
+        if (comp.PendingOptions.Count == 0)
+            return [];
+
+        var pending = comp.PendingOptions[0];
+        return _proto.Index(pending.Direction).Milestones[pending.Milestone].Options.Select(o => o.Id);
+    }
+}

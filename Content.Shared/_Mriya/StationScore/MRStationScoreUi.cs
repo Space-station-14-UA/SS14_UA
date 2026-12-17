@@ -27,10 +27,13 @@ public sealed class MRConstructionChooseDirectionMessage(string direction) : Bou
 public sealed class MRConstructionClaimRewardMessage : BoundUserInterfaceMessage;
 
 /// <summary>
-/// MR. Command starts (or cancels) the end of the round.
+/// MR. Command picks a reward variant of the direction milestone.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class MRConstructionEndRoundMessage : BoundUserInterfaceMessage;
+public sealed class MRConstructionPickOptionMessage(string option) : BoundUserInterfaceMessage
+{
+    public readonly string Option = option;
+}
 
 [Serializable, NetSerializable]
 public sealed class MRStationScoreBoundUserInterfaceState : BoundUserInterfaceState
@@ -52,9 +55,15 @@ public sealed class MRStationScoreBoundUserInterfaceState : BoundUserInterfaceSt
     public int RewardCount;
 
     /// <summary>
-    /// MR. Round time left until the round ends, null if the end was not started.
+    /// MR. Reward variants of the direction milestone waiting for a pick, and its threshold.
     /// </summary>
-    public TimeSpan? EndRoundIn;
+    public List<MRDirectionChoiceData> OptionChoices = new();
+    public float OptionThreshold;
+
+    /// <summary>
+    /// MR. Everything command chose this round, oldest first.
+    /// </summary>
+    public List<MRHistoryEntryData> History = new();
     public int TileCount;
     public int EnclosedTileCount;
     public float EnclosedMultiplier;
@@ -104,6 +113,31 @@ public sealed class MRDirectionChoiceData
     public string Description = string.Empty;
     public Color Color = Color.Gold;
     public SpriteSpecifier? Icon;
+
+    /// <summary>
+    /// MR. What the choice gives right away.
+    /// </summary>
+    public int Money;
+    public int Crates;
+}
+
+/// <summary>
+/// MR. One line of the choice history: a direction, a sub-direction or a reward variant.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class MRHistoryEntryData
+{
+    public TimeSpan Time;
+
+    /// <summary>
+    /// MR. Localization id of the kind of choice.
+    /// </summary>
+    public string Kind = string.Empty;
+    public string Name = string.Empty;
+    public Color Color = Color.Gold;
+    public SpriteSpecifier? Icon;
+    public string Who = string.Empty;
+    public float Threshold;
 }
 
 [Serializable, NetSerializable]

@@ -1,5 +1,6 @@
 using Content.Shared._Mriya.StationScore;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Server._Mriya.StationScore;
 
@@ -73,11 +74,37 @@ public sealed partial class MRConstructionProgressComponent : Component
     public List<MRPendingReward> PendingRewards = new();
 
     /// <summary>
-    /// MR. Round time when the round ends ("finish construction" pressed), null if not started.
+    /// MR. Direction milestones whose reward variant was not picked yet, oldest first.
     /// </summary>
     [ViewVariables]
-    public TimeSpan? EndRoundAt;
+    public List<MRPendingOptions> PendingOptions = new();
+
+    /// <summary>
+    /// MR. Everything command chose, for the history window of the terminal.
+    /// </summary>
+    [ViewVariables]
+    public List<MRChoiceRecord> History = new();
 }
+
+/// <summary>
+/// MR. Milestone <see cref="Milestone"/> of <see cref="Direction"/> waits for command to pick its reward variant.
+/// </summary>
+public readonly record struct MRPendingOptions(
+    ProtoId<MRConstructionDirectionPrototype> Direction,
+    int Milestone,
+    float Threshold);
+
+/// <summary>
+/// MR. One choice of command. Kind is a localization id ("direction", "sub-direction", "reward").
+/// </summary>
+public readonly record struct MRChoiceRecord(
+    TimeSpan Time,
+    string Kind,
+    string Name,
+    Color Color,
+    SpriteSpecifier? Icon,
+    string Who,
+    float Threshold);
 
 /// <summary>
 /// MR. Reward waiting to be taken on the terminal.

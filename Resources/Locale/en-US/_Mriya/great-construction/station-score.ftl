@@ -81,5 +81,13 @@ mr-station-score-task-built = [color=green]☑ {$room} ×{$multiplier}[/color]
 mr-station-score-rooms-header = [bold]Кімнати з бонусом[/bold]
 mr-station-score-rooms-none = [color=gray]Поки немає.[/color]
 mr-station-score-room = {$name} [color=gray]×{$multiplier}[/color] — {$score} балів
-mr-station-score-end = Завершити будівництво
-mr-station-score-end-cancel = Скасувати завершення (≈{$minutes} хв)
+mr-station-score-options-header = [bold][color=gold]Сходинка {$threshold}: оберіть нагороду[/color][/bold]
+mr-station-score-gives = Отримаєте: {$details}
+mr-station-score-history = Історія виборів
+mr-station-score-history-title = Історія виборів
+mr-station-score-history-empty = [color=gray]Ще нічого не обрано.[/color]
+mr-station-score-history-row-head = [color=gray]{$time} · {$kind} · бал {$threshold}[/color]
+mr-station-score-history-row-name = [bold][color={$color}]{$name}[/color][/bold] [color=gray]— {$who}[/color]
+mr-station-score-history-direction = напрямок
+mr-station-score-history-subdirection = гілка
+mr-station-score-history-option = нагорода

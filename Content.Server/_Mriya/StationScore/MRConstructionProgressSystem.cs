@@ -1,7 +1,6 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server.Chat.Systems;
-using Content.Server.RoundEnd;
 using Content.Server.Station.Systems;
 using Content.Shared._Mriya.StationScore;
 using Content.Shared.Access.Systems;
@@ -11,6 +10,7 @@ using Content.Shared.GameTicking;
 using Content.Shared.Popups;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Server._Mriya.StationScore;
 
@@ -30,7 +30,6 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     [Dependency] private ServerStationSystem _station = default!;
     [Dependency] private AccessReaderSystem _access = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private RoundEndSystem _roundEnd = default!;
 
     private static readonly Color AnnouncementColor = Color.Gold;
 
@@ -133,11 +132,11 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     }
 
     /// <summary>
-    /// MR. Terminal button: command starts the end of the round (with a countdown), or cancels it.
+    /// MR. Terminal button: command picks a reward variant of the oldest direction milestone waiting for it.
     /// </summary>
-    public bool TryToggleEndRound(EntityUid station, EntityUid user, EntityUid console)
+    public bool TryPickOption(EntityUid station, EntityUid user, EntityUid console, string option)
     {
-        if (!TryComp<MRConstructionProgressComponent>(station, out var comp))
+        if (!TryComp<MRConstructionProgressComponent>(station, out var comp) || comp.PendingOptions.Count == 0)
             return false;
 
         if (!_access.IsAllowed(user, console))
@@ -146,20 +145,32 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             return false;
         }
 
-        var ent = new Entity<MRConstructionProgressComponent>(station, comp);
-        if (comp.EndRoundAt != null)
-        {
-            comp.EndRoundAt = null;
-            AddLog(ent, Loc.GetString("mr-construction-log-end-cancelled", ("user", Name(user))));
-            Announce(station, Loc.GetString("mr-construction-announce-end-cancelled"));
-            return true;
-        }
+        return PickOption((station, comp), option, Name(user));
+    }
 
-        var delay = _proto.Index(comp.Progression).EndRoundDelay;
-        comp.EndRoundAt = _ticker.RoundDuration() + delay;
-        AddLog(ent, Loc.GetString("mr-construction-log-end-started", ("user", Name(user))));
-        Announce(station, Loc.GetString("mr-construction-announce-end-started",
-            ("minutes", Math.Max(1, (int) Math.Round(delay.TotalMinutes)))));
+    /// <summary>
+    /// MR. Picks a reward variant without an access check (terminal or admin command). The reward comes right away.
+    /// </summary>
+    public bool PickOption(Entity<MRConstructionProgressComponent> ent, string option, string who)
+    {
+        if (ent.Comp.PendingOptions.Count == 0)
+            return false;
+
+        var pending = ent.Comp.PendingOptions[0];
+        var milestone = _proto.Index(pending.Direction).Milestones[pending.Milestone];
+        var picked = milestone.Options.FirstOrDefault(o => o.Id == option);
+        if (picked == null)
+            return false;
+
+        ent.Comp.PendingOptions.RemoveAt(0);
+        GiveReward(ent, picked.Money, picked.Spawns);
+        OfferRooms(ent.Comp, picked.Rooms);
+
+        var name = Loc.GetString(picked.Name);
+        AddHistory(ent, "mr-station-score-history-option", picked.Name, picked.Color, picked.Icon, who, pending.Threshold);
+        AddLog(ent, Loc.GetString("mr-construction-log-option",
+            ("threshold", MathF.Round(pending.Threshold)), ("option", name), ("user", who)));
+        Announce(ent, Loc.GetString("mr-construction-announce-option", ("option", name)));
         return true;
     }
 
@@ -173,6 +184,10 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         if (!comp.PendingChoices.Any(d => d.Id == direction)
             || !_proto.TryIndex<MRConstructionDirectionPrototype>(direction, out var proto))
             return false;
+
+        var kind = comp.Chosen.Count == 0 ? "mr-station-score-history-direction" : "mr-station-score-history-subdirection";
+        var threshold = TryComp<MRStationScoreComponent>(station, out var current) ? current.Score : 0f;
+        AddHistory(ent, kind, proto.Name, proto.Color, proto.Icon, who, threshold);
 
         comp.Chosen.Add(proto.ID);
         comp.Active = proto.ID;
@@ -204,24 +219,6 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     public IReadOnlyList<MRScoreSnapshot> GetSnapshots(EntityUid station)
     {
         return TryComp<MRConstructionProgressComponent>(station, out var comp) ? comp.Snapshots : [];
-    }
-
-    public override void Update(float frameTime)
-    {
-        base.Update(frameTime);
-
-        var now = _ticker.RoundDuration();
-        var query = EntityQueryEnumerator<MRConstructionProgressComponent>();
-        while (query.MoveNext(out var uid, out var comp))
-        {
-            if (comp.EndRoundAt is not { } endAt || now < endAt)
-                continue;
-
-            comp.EndRoundAt = null;
-            AddLog((uid, comp), Loc.GetString("mr-construction-log-end"));
-            _roundEnd.EndRound();
-            return;
-        }
     }
 
     private void OnScoreCalculated(Entity<MRConstructionProgressComponent> ent, ref MRStationScoreCalculatedEvent args)
@@ -363,6 +360,13 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             ent.Comp.ActiveReached.Add(i);
             ReachMilestone(ent, milestone, milestone.Threshold, branch: true);
 
+            // MR. Reward variants: command picks one on the terminal.
+            if (milestone.Options.Count > 0)
+            {
+                ent.Comp.PendingOptions.Add(new MRPendingOptions(active, i, milestone.Threshold));
+                Announce(ent, Loc.GetString("mr-construction-announce-options"));
+            }
+
             var choices = milestone.Choices.Where(c => !ent.Comp.Chosen.Contains(c)).ToList();
             if (choices.Count > 0)
             {
@@ -486,7 +490,42 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         state.RewardCount = ent.Comp.PendingRewards.Count;
         state.RewardMoney = ent.Comp.PendingRewards.Sum(r => r.Money);
         state.RewardCrates = ent.Comp.PendingRewards.Sum(r => r.Spawns.Count);
-        state.EndRoundIn = ent.Comp.EndRoundAt is { } endAt ? endAt - _ticker.RoundDuration() : null;
+
+        state.OptionChoices.Clear();
+        state.OptionThreshold = 0f;
+        if (ent.Comp.PendingOptions.Count > 0)
+        {
+            var pending = ent.Comp.PendingOptions[0];
+            state.OptionThreshold = pending.Threshold;
+            foreach (var option in _proto.Index(pending.Direction).Milestones[pending.Milestone].Options)
+            {
+                state.OptionChoices.Add(new MRDirectionChoiceData
+                {
+                    Id = option.Id,
+                    Name = option.Name,
+                    Description = option.Description,
+                    Color = option.Color,
+                    Icon = option.Icon,
+                    Money = option.Money,
+                    Crates = option.Spawns.Count,
+                });
+            }
+        }
+
+        state.History.Clear();
+        foreach (var record in ent.Comp.History)
+        {
+            state.History.Add(new MRHistoryEntryData
+            {
+                Time = record.Time,
+                Kind = record.Kind,
+                Name = record.Name,
+                Color = record.Color,
+                Icon = record.Icon,
+                Who = record.Who,
+                Threshold = record.Threshold,
+            });
+        }
 
         // MR. Next goal: the closest of the next base milestone and the next branch milestone.
         state.NextMilestone = null;
@@ -541,6 +580,8 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
                 Description = proto.Description,
                 Color = proto.Color,
                 Icon = proto.Icon,
+                Money = proto.AdvanceMoney,
+                Crates = proto.AdvanceSpawns.Count,
             });
         }
     }
@@ -574,6 +615,17 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             message,
             Loc.GetString("mr-construction-announcer"),
             colorOverride: AnnouncementColor);
+    }
+
+    private void AddHistory(Entity<MRConstructionProgressComponent> ent,
+        string kind,
+        string name,
+        Color color,
+        SpriteSpecifier? icon,
+        string who,
+        float threshold)
+    {
+        ent.Comp.History.Add(new MRChoiceRecord(_ticker.RoundDuration(), kind, name, color, icon, who, threshold));
     }
 
     private void AddLog(Entity<MRConstructionProgressComponent> ent, string text)
