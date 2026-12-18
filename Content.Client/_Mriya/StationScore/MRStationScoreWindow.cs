@@ -69,7 +69,7 @@ public sealed class MRStationScoreWindow : FancyWindow
             Margin = new Thickness(10),
             SeparationOverride = 8,
         };
-        var blueprint = new MRBlueprintBackground { MinHeight = 280 };
+        var blueprint = new MRBlueprintBackground { MinHeight = 190 };
         blueprint.AddChild(_board);
 
         var claim = new Button
@@ -466,18 +466,18 @@ public sealed class MRStationScoreWindow : FancyWindow
         var content = new BoxContainer
         {
             Orientation = BoxContainer.LayoutOrientation.Vertical,
-            SeparationOverride = 4,
-            Margin = new Thickness(6),
+            SeparationOverride = 2,
+            Margin = new Thickness(4),
         };
 
         if (choice.Icon is { } icon)
         {
-            var picture = Icon(icon, 3f, 96);
+            var picture = Icon(icon, 2f, 64);
             picture.HorizontalAlignment = HAlignment.Center;
             content.AddChild(picture);
         }
 
-        var name = Line($"[font size=13][bold]{FormattedMessage.EscapeText(Loc.GetString(choice.Name))}[/bold][/font]");
+        var name = Line($"[font size=12][bold]{FormattedMessage.EscapeText(Loc.GetString(choice.Name))}[/bold][/font]");
         name.HorizontalAlignment = HAlignment.Center;
         content.AddChild(name);
         content.AddChild(Line($"[color=#C8C8C8]{FormattedMessage.EscapeText(Loc.GetString(choice.Description))}[/color]"));
@@ -492,7 +492,7 @@ public sealed class MRStationScoreWindow : FancyWindow
         Control body;
         if (pressed != null)
         {
-            var button = new Button { HorizontalExpand = true, VerticalExpand = true, MinHeight = 220 };
+            var button = new Button { HorizontalExpand = true, VerticalExpand = true, MinHeight = 150 };
             button.AddChild(content);
             var id = choice.Id;
             button.OnPressed += _ => pressed(id);
@@ -502,7 +502,7 @@ public sealed class MRStationScoreWindow : FancyWindow
         {
             var panel = new PanelContainer
             {
-                MinHeight = 200,
+                MinHeight = 140,
                 PanelOverride = new StyleBoxFlat { BackgroundColor = CardColor },
             };
             panel.AddChild(content);
