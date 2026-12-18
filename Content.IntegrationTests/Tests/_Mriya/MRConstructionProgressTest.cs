@@ -141,6 +141,13 @@ public sealed class MRConstructionProgressTest : GameTest
             Assert.That(progress.Active?.Id, Is.EqualTo("MRTestSubA"));
             Assert.That(Money(), Is.EqualTo(157));
 
+            // MR. The "next stage" tab shows the sub-branch milestone at 20 with its two reward variants.
+            var ui = new Content.Shared._Mriya.StationScore.MRStationScoreBoundUserInterfaceState { NextMilestone = 20 };
+            var uiEvent = new MRStationScoreUiStateEvent(ui);
+            _sEntMan.EventBus.RaiseLocalEvent(station, ref uiEvent);
+            Assert.That(ui.NextOptions.Select(o => o.Id), Is.EquivalentTo(new[] { "small", "big" }));
+            Assert.That(ui.NextMoney, Is.EqualTo(1003));
+
             // MR. 19: below the next milestones, nothing happens.
             _sScore.SetAdminOverride((station, score), 19);
             Assert.That(Money(), Is.EqualTo(157));

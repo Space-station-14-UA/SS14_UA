@@ -61,6 +61,15 @@ public sealed class MRStationScoreBoundUserInterfaceState : BoundUserInterfaceSt
     public float OptionThreshold;
 
     /// <summary>
+    /// MR. Preview of the next milestone (tab "next stage"): base money, room tasks,
+    /// reward variants and directions that will be offered there.
+    /// </summary>
+    public int NextMoney;
+    public List<MRRoomTaskData> NextTasks = new();
+    public List<MRDirectionChoiceData> NextOptions = new();
+    public List<MRDirectionChoiceData> NextDirections = new();
+
+    /// <summary>
     /// MR. Everything command chose this round, oldest first.
     /// </summary>
     public List<MRHistoryEntryData> History = new();

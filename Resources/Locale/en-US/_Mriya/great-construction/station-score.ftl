@@ -75,19 +75,30 @@ mr-station-score-reward-money = {$money} кредитів
 mr-station-score-reward-crates = ящиків: {$crates}
 mr-station-score-claim = Отримати нагороду
 mr-station-score-choose-header = [bold][color=gold]Оберіть напрямок розвитку[/color][/bold]
-mr-station-score-tasks-header = [bold]Завдання[/bold]
+mr-station-score-tasks-header = [bold]Поточні завдання[/bold]
 mr-station-score-task = ☐ {$room} [color=gray]×{$multiplier}[/color]
 mr-station-score-task-built = [color=green]☑ {$room} ×{$multiplier}[/color]
-mr-station-score-rooms-header = [bold]Кімнати з бонусом[/bold]
+mr-station-score-rooms-header = [bold]Кімнати, які бачить термінал[/bold]
 mr-station-score-rooms-none = [color=gray]Поки немає.[/color]
 mr-station-score-room = {$name} [color=gray]×{$multiplier}[/color] — {$score} балів
 mr-station-score-options-header = [bold][color=gold]Сходинка {$threshold}: оберіть нагороду[/color][/bold]
 mr-station-score-gives = Отримаєте: {$details}
-mr-station-score-history = Історія виборів
-mr-station-score-history-title = Історія виборів
 mr-station-score-history-empty = [color=gray]Ще нічого не обрано.[/color]
 mr-station-score-history-row-head = [color=gray]{$time} · {$kind} · бал {$threshold}[/color]
 mr-station-score-history-row-name = [bold][color={$color}]{$name}[/color][/bold] [color=gray]— {$who}[/color]
 mr-station-score-history-direction = напрямок
 mr-station-score-history-subdirection = гілка
 mr-station-score-history-option = нагорода
+mr-station-score-tab-current = Поточне
+mr-station-score-tab-next = Наступний етап
+mr-station-score-tab-history = Історія і кімнати
+mr-station-score-board-goal = [font size=14]Нових виборів немає.[/font]
+    Будуйте: до сходинки [bold]{$milestone}[/bold] бракує {$remaining} балів.
+mr-station-score-tasks-none = [color=gray]Завдань ще немає: вони з'являться з вибором напрямку.[/color]
+mr-station-score-next-header = [font size=14][bold][color=gold]Сходинка {$milestone}[/color][/bold][/font] [color=gray]— бракує {$remaining} балів[/color]
+mr-station-score-next-money = Нагорода: {$money} кредитів на рахунок карго.
+mr-station-score-next-tasks = [bold]Нові завдання[/bold]
+mr-station-score-next-options = [bold][color=gold]Нагорода на вибір[/color][/bold]
+mr-station-score-next-directions = [bold][color=gold]Напрямки на вибір[/color][/bold]
+mr-station-score-next-nothing = [color=gray]Нових завдань і виборів на цій сходинці немає.[/color]
+mr-station-score-history-header = [bold]Історія виборів[/bold]

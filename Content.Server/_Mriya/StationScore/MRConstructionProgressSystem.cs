@@ -499,16 +499,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             state.OptionThreshold = pending.Threshold;
             foreach (var option in _proto.Index(pending.Direction).Milestones[pending.Milestone].Options)
             {
-                state.OptionChoices.Add(new MRDirectionChoiceData
-                {
-                    Id = option.Id,
-                    Name = option.Name,
-                    Description = option.Description,
-                    Color = option.Color,
-                    Icon = option.Icon,
-                    Money = option.Money,
-                    Crates = option.Spawns.Count,
-                });
+                state.OptionChoices.Add(OptionData(option));
             }
         }
 
@@ -572,18 +563,108 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         state.DirectionChoices.Clear();
         foreach (var id in ent.Comp.PendingChoices)
         {
-            var proto = _proto.Index(id);
-            state.DirectionChoices.Add(new MRDirectionChoiceData
-            {
-                Id = proto.ID,
-                Name = proto.Name,
-                Description = proto.Description,
-                Color = proto.Color,
-                Icon = proto.Icon,
-                Money = proto.AdvanceMoney,
-                Crates = proto.AdvanceSpawns.Count,
-            });
+            state.DirectionChoices.Add(DirectionData(_proto.Index(id)));
         }
+
+        FillNextStage(ent, progression, state);
+    }
+
+    /// <summary>
+    /// MR. What the next milestone brings: base money, the direction choice, and on the active branch
+    /// its room tasks, reward variants and fork.
+    /// </summary>
+    private void FillNextStage(Entity<MRConstructionProgressComponent> ent,
+        MRConstructionProgressionPrototype progression,
+        MRStationScoreBoundUserInterfaceState state)
+    {
+        state.NextMoney = 0;
+        state.NextTasks.Clear();
+        state.NextOptions.Clear();
+        state.NextDirections.Clear();
+
+        if (state.NextMilestone is not { } next)
+            return;
+
+        for (var i = 0; i < progression.Milestones.Count; i++)
+        {
+            var milestone = progression.Milestones[i];
+            if (ent.Comp.Reached.Contains(i) || milestone.Threshold > next)
+                continue;
+
+            state.NextMoney += milestone.Money;
+            if (milestone.ChooseDirection && ent.Comp.Chosen.Count == 0)
+            {
+                foreach (var id in progression.Directions)
+                {
+                    state.NextDirections.Add(DirectionData(_proto.Index(id)));
+                }
+            }
+        }
+
+        if (ent.Comp.Active is not { } active)
+            return;
+
+        var direction = _proto.Index(active);
+        for (var i = 0; i < direction.Milestones.Count; i++)
+        {
+            if (ent.Comp.ActiveReached.Contains(i))
+                continue;
+
+            var milestone = direction.Milestones[i];
+            if (milestone.Threshold > next)
+                break;
+
+            state.NextMoney += milestone.Money;
+            foreach (var offer in milestone.Rooms)
+            {
+                var roomType = _proto.Index(offer.RoomType);
+                state.NextTasks.Add(new MRRoomTaskData
+                {
+                    RoomType = roomType.Name,
+                    Multiplier = roomType.Multiplier * offer.Factor,
+                });
+            }
+
+            foreach (var option in milestone.Options)
+            {
+                state.NextOptions.Add(OptionData(option));
+            }
+
+            foreach (var id in milestone.Choices.Where(c => !ent.Comp.Chosen.Contains(c)))
+            {
+                state.NextDirections.Add(DirectionData(_proto.Index(id)));
+            }
+
+            break; // MR. Branch milestones come in order: only the closest one.
+        }
+    }
+
+    private static MRDirectionChoiceData DirectionData(MRConstructionDirectionPrototype proto)
+    {
+        return new MRDirectionChoiceData
+        {
+            Id = proto.ID,
+            Name = proto.Name,
+            Description = proto.Description,
+            Color = proto.Color,
+            Icon = proto.Icon,
+            Money = proto.AdvanceMoney,
+            Crates = proto.AdvanceSpawns.Count,
+        };
+    }
+
+    private static MRDirectionChoiceData OptionData(MRMilestoneOption option)
+    {
+        return new MRDirectionChoiceData
+        {
+            Id = option.Id,
+            Name = option.Name,
+            Description = option.Description,
+            Color = option.Color,
+            Icon = option.Icon,
+            Money = option.Money,
+            Crates = option.Spawns.Count,
+        };
     }
 
     private EntityCoordinates GetRewardCoordinates(EntityUid station)
