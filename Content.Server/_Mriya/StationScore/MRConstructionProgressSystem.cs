@@ -41,6 +41,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     {
         base.Initialize();
 
+        SubscribeLocalEvent<MRConstructionProgressComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<MRConstructionProgressComponent, MRStationScoreCalculatedEvent>(OnScoreCalculated);
         SubscribeLocalEvent<MRConstructionProgressComponent, MRStationScoreUiStateEvent>(OnUiState);
         SubscribeLocalEvent<RoundEndTextAppendEvent>(OnRoundEndText);
@@ -68,6 +69,14 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             return comp.Chosen[0];
 
         return null;
+    }
+
+    /// <summary>
+    /// MR. Room complexes that count for the station now.
+    /// </summary>
+    public IReadOnlyCollection<ProtoId<MRRoomComplexPrototype>> GetComplexes(EntityUid station)
+    {
+        return TryComp<MRConstructionProgressComponent>(station, out var comp) ? comp.Complexes : [];
     }
 
     public IReadOnlyList<MRConstructionLogEntry> GetLog(EntityUid station)
@@ -219,6 +228,11 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     public IReadOnlyList<MRScoreSnapshot> GetSnapshots(EntityUid station)
     {
         return TryComp<MRConstructionProgressComponent>(station, out var comp) ? comp.Snapshots : [];
+    }
+
+    private void OnStartup(Entity<MRConstructionProgressComponent> ent, ref ComponentStartup args)
+    {
+        OfferRooms(ent.Comp, _proto.Index(ent.Comp.Progression).StartRooms);
     }
 
     private void OnScoreCalculated(Entity<MRConstructionProgressComponent> ent, ref MRStationScoreCalculatedEvent args)
@@ -436,6 +450,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             ent.Comp.PendingRewards.Add(new MRPendingReward(threshold, milestone.Money, milestone.Spawns.ToList()));
 
         OfferRooms(ent.Comp, milestone.Rooms);
+        ent.Comp.Complexes.UnionWith(milestone.Complexes);
 
         var rounded = MathF.Round(threshold);
 
@@ -558,6 +573,18 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             });
         }
 
+        // MR. Complexes are tasks too: built when some room is part of one.
+        foreach (var complexId in ent.Comp.Complexes)
+        {
+            var complex = _proto.Index(complexId);
+            state.Tasks.Add(new MRRoomTaskData
+            {
+                RoomType = complex.Name,
+                Multiplier = 1f + complex.Bonus,
+                Built = state.Rooms.Any(r => r.Complex == complex.Name.Id),
+            });
+        }
+
         state.Tasks.Sort((a, b) => b.Multiplier.CompareTo(a.Multiplier));
 
         state.DirectionChoices.Clear();
@@ -592,6 +619,16 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
                 continue;
 
             state.NextMoney += milestone.Money;
+            foreach (var offer in milestone.Rooms)
+            {
+                var roomType = _proto.Index(offer.RoomType);
+                state.NextTasks.Add(new MRRoomTaskData
+                {
+                    RoomType = roomType.Name,
+                    Multiplier = roomType.Multiplier * offer.Factor,
+                });
+            }
+
             if (milestone.ChooseDirection && ent.Comp.Chosen.Count == 0)
             {
                 foreach (var id in progression.Directions)
@@ -615,6 +652,12 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
                 break;
 
             state.NextMoney += milestone.Money;
+            foreach (var complexId in milestone.Complexes)
+            {
+                var complex = _proto.Index(complexId);
+                state.NextTasks.Add(new MRRoomTaskData { RoomType = complex.Name, Multiplier = 1f + complex.Bonus });
+            }
+
             foreach (var offer in milestone.Rooms)
             {
                 var roomType = _proto.Index(offer.RoomType);

@@ -326,3 +326,166 @@
     contents:
     - id: MRFlatpackChurchBell
     - id: MRFlatpackVendingMachineGames
+
+# MR. Stage C: equipment of new rooms that cannot be built or bought on the starter station.
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackRecycler
+  name: пакунок переробника
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: Recycler
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackStasisBed
+  name: пакунок стазисного ліжка
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: StasisBed
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackChemDispenserEmpty
+  name: пакунок хімічного роздавача
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: ChemDispenserEmpty
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackChemMaster
+  name: пакунок ХімМайстра
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: ChemMaster
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackProtolathe
+  name: пакунок протолата
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: Protolathe
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackCircuitImprinter
+  name: пакунок принтера плат
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: CircuitImprinter
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackGunSafe
+  name: пакунок сейфа
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: GunSafe
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackLockerFreezer
+  name: пакунок морозильної шафи
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: LockerFreezer
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackUprightPianoInstrument
+  name: пакунок піаніно
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: UprightPianoInstrument
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitMedbay
+  name: набір для медпункту
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку — пакунки обладнання для нових кімнат.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackStasisBed
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitChemistry
+  name: набір для хімлабораторії
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку — пакунки обладнання для нових кімнат.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackChemDispenserEmpty
+    - id: MRFlatpackChemMaster
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitScience
+  name: набір для наукового блоку
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку — пакунки обладнання для нових кімнат.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackProtolathe
+    - id: MRFlatpackCircuitImprinter
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitVault
+  name: набір для сховища
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку — пакунки обладнання для нових кімнат.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackGunSafe
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitColdStorage
+  name: набір для холодного складу
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку — пакунки обладнання для нових кімнат.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackLockerFreezer
+      amount: 2
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitSalvage
+  name: набір для утилізаційного цеху
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку — пакунки обладнання для нових кімнат.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackRecycler
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitTheater
+  name: набір для театру
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку — пакунки обладнання для нових кімнат.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackUprightPianoInstrument

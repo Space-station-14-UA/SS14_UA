@@ -46,6 +46,47 @@ public sealed class MRStationScoreTest : GameTest
   components:
   - type: MRStationScore
     config: MRTestScore
+
+- type: mrStationScoreConfig
+  id: MRTestComplexScore
+  defaultTilePrice: 1
+  enclosedMultiplier: 2
+  tileSoftCap: 100000
+  roomTypes: [ MRTestRoom, MRTestRoomB ]
+
+- type: mrRoomType
+  id: MRTestRoomB
+  name: mr-room-type-kitchen
+  multiplier: 2
+  minTiles: 4
+  equipment:
+  - name: mr-room-equipment-seat
+    prototypes: [ ChairBase ]
+    count: 2
+    requirePower: false
+
+- type: mrRoomComplex
+  id: MRTestComplex
+  name: mr-room-complex-agro
+  members: [ MRTestRoom, MRTestRoomB ]
+  required: [ MRTestRoom ]
+  minRooms: 2
+  bonus: 0.5
+
+- type: mrConstructionProgression
+  id: MRTestComplexProgression
+  milestones:
+  - threshold: 0
+    complexes: [ MRTestComplex ]
+
+- type: entity
+  id: MRTestComplexStation
+  parent: BaseStation
+  components:
+  - type: MRStationScore
+    config: MRTestComplexScore
+  - type: MRConstructionProgress
+    progression: MRTestComplexProgression
 ";
 
     [SidedDependency(Side.Server)] private ITileDefinitionManager _sTileDef = default!;
@@ -109,6 +150,55 @@ public sealed class MRStationScoreTest : GameTest
 
             // 16 walls + 9 enclosed * 2 * 3 (room type) + 10 open.
             Assert.That(_sScore.GetScore(station), Is.EqualTo(80f).Within(0.01f));
+        });
+    }
+
+    [Test]
+    [Description("Finished rooms joined by a door form an offered complex: both get its bonus.")]
+    public async Task ComplexJoinsRoomsByDoor()
+    {
+        EntityUid station = default;
+
+        // Layout: two 3x3 rooms (x 1..3 and 5..7) with a shared wall at x = 4 and an airlock at (4, 2).
+        await Server.WaitPost(() =>
+        {
+            _sMap.CreateMap(out var mapId);
+            var grid = _sMap.CreateGridEntity(mapId);
+            var steel = new Tile(_sTileDef["FloorSteel"].TileId);
+
+            for (var x = 0; x <= 8; x++)
+            for (var y = 0; y <= 4; y++)
+            {
+                _sMap.SetTile(grid, new Vector2i(x, y), steel);
+                var border = x == 0 || y == 0 || x == 4 || x == 8 || y == 4;
+                if (!border)
+                    continue;
+
+                var proto = x == 4 && y == 2 ? "Airlock" : "WallSolid";
+                _sEntMan.SpawnEntity(proto, new EntityCoordinates(grid, x + 0.5f, y + 0.5f));
+            }
+
+            _sEntMan.SpawnEntity("Table", new EntityCoordinates(grid, 1.5f, 1.5f));
+            _sEntMan.SpawnEntity("Table", new EntityCoordinates(grid, 2.5f, 1.5f));
+            _sEntMan.SpawnEntity("ChairWood", new EntityCoordinates(grid, 5.5f, 1.5f));
+            _sEntMan.SpawnEntity("ChairWood", new EntityCoordinates(grid, 6.5f, 1.5f));
+
+            station = _sEntMan.SpawnEntity("MRTestComplexStation", MapCoordinates.Nullspace);
+            _sStation.AddGridToStation(station, grid);
+        });
+
+        await RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            var comp = _sEntMan.GetComponent<MRStationScoreComponent>(station);
+
+            // MR. The first calculation reaches the milestone at 0, which offers the complex.
+            _sScore.Recalculate((station, comp));
+            _sScore.Recalculate((station, comp));
+
+            // 27 walls and the door + 9 * 2 * 3 * 1.5 + 9 * 2 * 2 * 1.5.
+            Assert.That(_sScore.GetScore(station), Is.EqualTo(162f).Within(0.01f));
         });
     }
 }

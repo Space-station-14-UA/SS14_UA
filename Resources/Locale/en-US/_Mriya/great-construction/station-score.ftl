@@ -102,3 +102,41 @@ mr-station-score-next-options = [bold][color=gold]Нагорода на вибі
 mr-station-score-next-directions = [bold][color=gold]Напрямки на вибір[/color][/bold]
 mr-station-score-next-nothing = [color=gray]Нових завдань і виборів на цій сходинці немає.[/color]
 mr-station-score-history-header = [bold]Історія виборів[/bold]
+
+# MR. Stage C room types.
+mr-room-type-medbay = Медпункт
+mr-room-type-chemistry = Хімлабораторія
+mr-room-type-science = Науковий блок
+mr-room-type-cargo = Склад карго
+mr-room-type-dorm = Гуртожиток
+mr-room-type-vault = Сховище
+mr-room-type-farm = Ферма
+mr-room-type-cold-storage = Холодний склад
+mr-room-type-library = Бібліотека
+mr-room-type-chapel = Каплиця
+mr-room-type-theater = Театр
+mr-room-type-salvage = Утилізаційний цех
+mr-room-equipment-bar-machine = роздавач напоїв або автомат з алкоголем
+mr-room-equipment-bar-stool = барний стілець
+mr-room-equipment-bed = ліжко
+mr-room-equipment-stasis-bed = стазисне ліжко
+mr-room-equipment-chem-dispenser = хімічний роздавач
+mr-room-equipment-chem-master = ХімМайстер
+mr-room-equipment-protolathe = протолат
+mr-room-equipment-circuit-imprinter = принтер плат
+mr-room-equipment-conveyor = конвеєр
+mr-room-equipment-lever = важіль
+mr-room-equipment-dorm-furniture = комод, шафа або стіл
+mr-room-equipment-safe = сейф
+mr-room-equipment-fence = дерев'яна огорожа
+mr-room-equipment-freezer = морозильна шафа
+mr-room-equipment-meat-spike = м'ясний гак
+mr-room-equipment-bookshelf = книжкова шафа
+mr-room-equipment-wooden-chair = дерев'яний стілець
+mr-room-equipment-altar = вівтар або орган
+mr-room-equipment-big-instrument = великий інструмент (піаніно, орган...)
+mr-room-equipment-seat = місце для глядача
+mr-room-equipment-recycler = переробник
+mr-room-complex-entertainment = Розважальний комплекс
+mr-room-complex-engineering = Інженерний комплекс
+mr-room-complex-agro = Агрокомплекс

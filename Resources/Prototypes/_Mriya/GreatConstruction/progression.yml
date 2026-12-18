@@ -1,12 +1,15 @@
 # MR. Shared milestone ladder of the "Great Construction" mode (DESIGN.md 5.2): 1000 -> 2500 -> 5000 -> 8000 -> 12000.
 # Each milestone gives money to the cargo account once; the reward is never taken back.
-# Kits of items and room tasks come from the chosen direction (directions.yml), at the same thresholds.
+# Universal rooms come here with their kits; the rooms and reward variants of the chosen direction are in directions.yml.
 # Calibration (2026-12-17 audit): the starter station scores ~529; 1 enclosed steel floor tile = 3 points,
 # in a profile room ~7.5; a steel crate (90 sheets) costs 1500 in cargo.
 - type: mrConstructionProgression
   id: MRGreatConstructionProgression
   snapshotInterval: 300 # MR. Score saved every 5 minutes for the round summary.
   offerRemainingDirections: false # MR. First version: one branch per round, the ladder ends at 12000.
+  startRooms: # MR. Cargo storage counts from the start.
+  - roomType: MRRoomCargo
+    factor: 1.0
   directions:
   - MRDirectionEntertainment
   - MRDirectionEngineering
@@ -17,10 +20,29 @@
     chooseDirection: true
   - threshold: 2500
     money: 5000
+    rooms: # MR. Universal rooms for every direction (DESIGN.md 5.2).
+    - roomType: MRRoomDorm
+      factor: 1.0
   - threshold: 5000
     money: 8000
+    spawns:
+    - MRKitMedbay
+    - MRKitVault
+    rooms:
+    - roomType: MRRoomMedbay
+      factor: 1.0
+    - roomType: MRRoomVault
+      factor: 1.0
   - threshold: 8000
     money: 12000
+    spawns:
+    - MRKitChemistry
+    - MRKitScience
+    rooms:
+    - roomType: MRRoomChemistry
+      factor: 1.0
+    - roomType: MRRoomScience
+      factor: 1.0
   - threshold: 12000
     money: 20000
 

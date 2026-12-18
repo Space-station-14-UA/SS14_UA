@@ -264,6 +264,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
 
             // MR. Neighbours need all rooms of the grid classified first.
             ApplyAdjacency(grid, tileRegion, regions, categories, config);
+            ApplyComplexes(ent, grid, tileRegion);
 
             foreach (var region in regions)
             {
@@ -275,7 +276,8 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                 {
                     multiplier = config.EnclosedMultiplier;
                     room.Multiplier = MathF.Max(room.TypeMultiplier, room.CategoryMultiplier)
-                                      * (1f + room.AdjacencyBonus);
+                                      * (1f + room.AdjacencyBonus)
+                                      * (1f + room.ComplexBonus);
                 }
 
                 var score = 0f;
@@ -481,6 +483,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                 {
                     room.TypeMultiplier = multiplier;
                     room.RoomType = type.Name;
+                    region.RoomTypeId = type.ID;
                 }
 
                 continue;
@@ -720,6 +723,72 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         }
     }
 
+    /// <summary>
+    /// MR. Finished room types joined by doors directly to each other form groups. A group that has
+    /// the required and enough different member types of an offered complex gives every member room its bonus.
+    /// </summary>
+    private void ApplyComplexes(EntityUid station, GridData grid, Dictionary<Vector2i, Region> tileRegion)
+    {
+        var offered = _progress.GetComplexes(station);
+        if (offered.Count == 0)
+            return;
+
+        // MR. Union of rooms with a finished type that share a door.
+        var parent = new Dictionary<Region, Region>();
+        Region Find(Region r)
+        {
+            while (parent[r] != r)
+                r = parent[r] = parent[parent[r]];
+            return r;
+        }
+
+        foreach (var region in tileRegion.Values)
+        {
+            if (region.RoomTypeId != null)
+                parent.TryAdd(region, region);
+        }
+
+        var near = new List<Region>(4);
+        foreach (var door in grid.Doors)
+        {
+            near.Clear();
+            foreach (var dir in Cardinals)
+            {
+                if (tileRegion.TryGetValue(door + dir.CardinalToIntVec(), out var region)
+                    && region.RoomTypeId != null
+                    && !near.Contains(region))
+                    near.Add(region);
+            }
+
+            for (var i = 1; i < near.Count; i++)
+            {
+                parent[Find(near[i])] = Find(near[0]);
+            }
+        }
+
+        var groups = parent.Keys.GroupBy(Find).Select(g => g.ToList()).ToList();
+        foreach (var complexId in offered)
+        {
+            var complex = _proto.Index(complexId);
+            foreach (var group in groups)
+            {
+                var members = group.Where(r => complex.Members.Contains(r.RoomTypeId!.Value)).ToList();
+                var types = members.Select(r => r.RoomTypeId!.Value).ToHashSet();
+                if (types.Count < complex.MinRooms || !complex.Required.All(types.Contains))
+                    continue;
+
+                foreach (var room in members)
+                {
+                    if (complex.Bonus <= room.Data.ComplexBonus)
+                        continue;
+
+                    room.Data.ComplexBonus = complex.Bonus;
+                    room.Data.Complex = complex.Name;
+                }
+            }
+        }
+    }
+
     private static void AddNeighbour(Region region, MRRoomCategoryPrototype other, float bonus, MRNeighbourStatus status)
     {
         region.Data.Neighbours.Add(new MRNeighbourData
@@ -789,6 +858,11 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         /// MR. Neighbour bonus before the cap.
         /// </summary>
         public float RawBonus;
+
+        /// <summary>
+        /// MR. Finished strict room type with the best multiplier, null if none.
+        /// </summary>
+        public ProtoId<MRRoomTypePrototype>? RoomTypeId;
     }
 
     #endregion

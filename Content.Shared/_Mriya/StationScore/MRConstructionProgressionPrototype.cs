@@ -27,6 +27,12 @@ public sealed partial class MRConstructionProgressionPrototype : IPrototype
     public List<ProtoId<MRConstructionDirectionPrototype>> Directions = new();
 
     /// <summary>
+    /// MR. Room tasks given at the start of the round (cargo storage).
+    /// </summary>
+    [DataField]
+    public List<MRRoomOffer> StartRooms = new();
+
+    /// <summary>
     /// MR. If true, when a branch is finished the main directions not chosen yet are offered again.
     /// Thresholds are absolute, so a later branch gets at once the milestones already passed.
     /// Off in the first version: the ladder ends with the first branch.
@@ -73,6 +79,12 @@ public sealed partial class MRConstructionMilestone
     /// </summary>
     [DataField]
     public List<MRRoomOffer> Rooms = new();
+
+    /// <summary>
+    /// MR. Room complexes that start to count from this milestone.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<MRRoomComplexPrototype>> Complexes = new();
 
     /// <summary>
     /// MR. Fork: the crew chooses one of these directions (usually sub-directions) to continue with.

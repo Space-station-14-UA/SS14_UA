@@ -3,8 +3,8 @@
 # A direction milestone gives the room tasks of that milestone (the rooms to build on the way to the next one)
 # and offers reward variants (options): command picks one of them on the terminal. Kits are in reward_kits.yml.
 # Room factor: core 1.5, neutral 1.0, low priority 0.6.
-# Rooms that are not made yet (library, chapel, theater, farm, cold storage, salvage workshop,
-# complexes, medbay and other universal rooms) come in stage C; here they only have kits or materials.
+# Universal rooms (dorm, medbay, vault, chemistry, science) come with the shared ladder (progression.yml).
+# Complexes (12000): finished rooms joined by doors directly to each other, see station_score.yml.
 
 # --- Entertainment -------------------------------------------------------------
 - type: mrConstructionDirection
@@ -100,12 +100,20 @@
   icon:
     sprite: Objects/Misc/books.rsi
     state: book_icon
-  advanceSpawns: # MR. Library and chapel (room types in stage C).
+  rooms:
+  - roomType: MRRoomLibrary
+    factor: 1.5
+  - roomType: MRRoomChapel
+    factor: 1.5
+  advanceSpawns: # MR. Library and chapel.
   - MRKitCulture
   - CrateServiceBooks
   - CrateMaterialWood
   milestones:
-  - threshold: 8000 # MR. Theater / concert hall (stage C).
+  - threshold: 8000 # MR. Theater / concert hall.
+    rooms:
+    - roomType: MRRoomTheater
+      factor: 1.5
     options: # MR. Command picks one on the terminal.
     - id: theatre
       name: mr-option-theatre
@@ -117,6 +125,7 @@
       spawns:
       - CrateServiceTheatre
       - CrateFunInstrumentsVariety
+      - MRKitTheater
     - id: art
       name: mr-option-art
       description: mr-option-art-desc
@@ -136,7 +145,8 @@
         sprite: Objects/Economy/cash.rsi
         state: cash_5000
       money: 10000
-  - threshold: 12000 # MR. Entertainment complex (stage C).
+  - threshold: 12000 # MR. Entertainment complex: 3+ profile rooms joined by doors.
+    complexes: [ MRComplexEntertainment ]
     options: # MR. Command picks one on the terminal.
     - id: steel-big
       name: mr-option-steel-big
@@ -182,7 +192,10 @@
   - roomType: MRRoomArcade
     factor: 1.5
   milestones:
-  - threshold: 8000 # MR. Theater / concert hall (stage C).
+  - threshold: 8000 # MR. Theater / concert hall.
+    rooms:
+    - roomType: MRRoomTheater
+      factor: 1.5
     options: # MR. Command picks one on the terminal.
     - id: theatre
       name: mr-option-theatre
@@ -194,6 +207,7 @@
       spawns:
       - CrateServiceTheatre
       - CrateFunInstrumentsVariety
+      - MRKitTheater
     - id: games
       name: mr-option-games
       description: mr-option-games-desc
@@ -213,7 +227,8 @@
         sprite: Objects/Economy/cash.rsi
         state: cash_5000
       money: 10000
-  - threshold: 12000 # MR. Entertainment complex (stage C).
+  - threshold: 12000 # MR. Entertainment complex: 3+ profile rooms joined by doors.
+    complexes: [ MRComplexEntertainment ]
 
 # --- Engineering ---------------------------------------------------------------
     options: # MR. Command picks one on the terminal.
@@ -343,21 +358,23 @@
   - CrateEngineeringSolar
   - CrateEngineeringCableHV
   milestones:
-  - threshold: 8000 # MR. Salvage workshop (stage C) and the bar (universal, late here).
+  - threshold: 8000 # MR. Salvage workshop and the bar (universal, late here).
     rooms:
+    - roomType: MRRoomSalvage
+      factor: 1.5
     - roomType: MRRoomBar
       factor: 1.0
     options: # MR. Command picks one on the terminal.
-    - id: bar-steel
-      name: mr-option-bar-steel
-      description: mr-option-bar-steel-desc
+    - id: salvage-bar
+      name: mr-option-salvage-bar
+      description: mr-option-salvage-bar-desc
       color: "#E8C547"
       icon:
-        sprite: Objects/Consumable/Drinks/beer.rsi
-        state: icon
+        sprite: Objects/Materials/Sheets/metal.rsi
+        state: steel_3
       spawns:
+      - MRKitSalvage
       - MRKitBar
-      - CrateMaterialSteel
     - id: solar
       name: mr-option-solar
       description: mr-option-solar-desc
@@ -376,7 +393,8 @@
         sprite: Objects/Economy/cash.rsi
         state: cash_5000
       money: 10000
-  - threshold: 12000 # MR. Engineering complex (stage C).
+  - threshold: 12000 # MR. Engineering complex: 3+ engineering rooms joined by doors.
+    complexes: [ MRComplexEngineering ]
     options: # MR. Command picks one on the terminal.
     - id: steel-big
       name: mr-option-steel-big
@@ -422,21 +440,23 @@
   - roomType: MRRoomTelecom
     factor: 1.5
   milestones:
-  - threshold: 8000 # MR. Salvage workshop (stage C) and the bar (universal, late here).
+  - threshold: 8000 # MR. Salvage workshop and the bar (universal, late here).
     rooms:
+    - roomType: MRRoomSalvage
+      factor: 1.5
     - roomType: MRRoomBar
       factor: 1.0
     options: # MR. Command picks one on the terminal.
-    - id: bar-steel
-      name: mr-option-bar-steel
-      description: mr-option-bar-steel-desc
+    - id: salvage-bar
+      name: mr-option-salvage-bar
+      description: mr-option-salvage-bar-desc
       color: "#E8C547"
       icon:
-        sprite: Objects/Consumable/Drinks/beer.rsi
-        state: icon
+        sprite: Objects/Materials/Sheets/metal.rsi
+        state: steel_3
       spawns:
+      - MRKitSalvage
       - MRKitBar
-      - CrateMaterialSteel
     - id: telecom
       name: mr-option-telecom
       description: mr-option-telecom-desc
@@ -455,7 +475,8 @@
         sprite: Objects/Economy/cash.rsi
         state: cash_5000
       money: 10000
-  - threshold: 12000 # MR. Engineering complex (stage C).
+  - threshold: 12000 # MR. Engineering complex: 3+ engineering rooms joined by doors.
+    complexes: [ MRComplexEngineering ]
 
 # --- Agrarian ------------------------------------------------------------------
     options: # MR. Command picks one on the terminal.
@@ -587,21 +608,23 @@
   - roomType: MRRoomBioprocessing
     factor: 1.5
   milestones:
-  - threshold: 8000 # MR. Cold storage (stage C) and the bar (universal).
+  - threshold: 8000 # MR. Cold storage and the bar (universal).
     rooms:
+    - roomType: MRRoomColdStorage
+      factor: 1.5
     - roomType: MRRoomBar
       factor: 1.0
     options: # MR. Command picks one on the terminal.
-    - id: bar-steel
-      name: mr-option-bar-steel
-      description: mr-option-bar-steel-desc
+    - id: cold-bar
+      name: mr-option-cold-bar
+      description: mr-option-cold-bar-desc
       color: "#E8C547"
       icon:
         sprite: Objects/Consumable/Drinks/beer.rsi
         state: icon
       spawns:
+      - MRKitColdStorage
       - MRKitBar
-      - CrateMaterialSteel
     - id: cooking
       name: mr-option-cooking
       description: mr-option-cooking-desc
@@ -620,7 +643,8 @@
         sprite: Objects/Economy/cash.rsi
         state: cash_5000
       money: 10000
-  - threshold: 12000 # MR. Agro complex: hydroponics + kitchen + bar next to each other (stage C).
+  - threshold: 12000 # MR. Agro complex: hydroponics + kitchen + bar joined by doors.
+    complexes: [ MRComplexAgro ]
     options: # MR. Command picks one on the terminal.
     - id: steel-big
       name: mr-option-steel-big
@@ -659,25 +683,30 @@
   icon:
     sprite: Objects/Specific/Hydroponics/wheat.rsi
     state: produce
-  advanceSpawns: # MR. Farm pen (room type in stage C).
+  rooms:
+  - roomType: MRRoomFarm
+    factor: 1.5
+  advanceSpawns: # MR. Farm pen.
   - CrateMaterialWood
   - CrateHydroponicsSeedsExotic
   milestones:
-  - threshold: 8000 # MR. Cold storage (stage C) and the bar (universal).
+  - threshold: 8000 # MR. Cold storage and the bar (universal).
     rooms:
+    - roomType: MRRoomColdStorage
+      factor: 1.5
     - roomType: MRRoomBar
       factor: 1.0
     options: # MR. Command picks one on the terminal.
-    - id: bar-steel
-      name: mr-option-bar-steel
-      description: mr-option-bar-steel-desc
+    - id: cold-bar
+      name: mr-option-cold-bar
+      description: mr-option-cold-bar-desc
       color: "#E8C547"
       icon:
         sprite: Objects/Consumable/Drinks/beer.rsi
         state: icon
       spawns:
+      - MRKitColdStorage
       - MRKitBar
-      - CrateMaterialSteel
     - id: farm-field
       name: mr-option-farm-field
       description: mr-option-farm-field-desc
@@ -697,7 +726,8 @@
         sprite: Objects/Economy/cash.rsi
         state: cash_5000
       money: 10000
-  - threshold: 12000 # MR. Agro complex (stage C).
+  - threshold: 12000 # MR. Agro complex: hydroponics + kitchen + bar joined by doors.
+    complexes: [ MRComplexAgro ]
     options: # MR. Command picks one on the terminal.
     - id: steel-big
       name: mr-option-steel-big

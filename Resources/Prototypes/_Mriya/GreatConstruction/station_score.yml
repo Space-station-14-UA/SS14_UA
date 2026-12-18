@@ -20,14 +20,26 @@
   tileSoftCap: 300
   overflowFactor: 0.25
   roomTypes:
+  - MRRoomKitchen
   - MRRoomBar
+  - MRRoomPower
+  - MRRoomMedbay
+  - MRRoomChemistry
+  - MRRoomScience
+  - MRRoomCargo
+  - MRRoomDorm
+  - MRRoomVault
   - MRRoomWorkshop
   - MRRoomHydroponics
-  - MRRoomKitchen
-  - MRRoomArcade
-  - MRRoomPower
-  - MRRoomTelecom
   - MRRoomBioprocessing
+  - MRRoomFarm
+  - MRRoomColdStorage
+  - MRRoomLibrary
+  - MRRoomChapel
+  - MRRoomArcade
+  - MRRoomTheater
+  - MRRoomTelecom
+  - MRRoomSalvage
   # MR. Rooms recognized by content (room_categories.yml): multiplier = category multiplier
   # x completeness x purity, never below 1. A built strict room type above is used if it gives more.
   categories:
@@ -69,23 +81,132 @@
   updateInterval: 20
   manualRefreshCooldown: 5
 
-# MR. Entertainment direction.
+# MR. Room types (stage C, DESIGN.md 5.2). Required equipment is only what can be built, printed or bought;
+# map-only items count for the content classifier (room_categories.yml) as a bonus. minTiles: tiles.min from
+# Tools/_Mriya/mode_data/room_items.yml, about halved for the small station. Prototypes in one entry mean OR.
+# The direction factor (directions.yml) is on top: core 1.5, neutral 1.0, low priority 0.6.
+
+# MR. Universal. Data: Kitchen.
+- type: mrRoomType
+  id: MRRoomKitchen
+  name: mr-room-type-kitchen
+  multiplier: 2.5
+  minTiles: 8
+  equipment:
+  - name: mr-room-equipment-microwave
+    prototypes: [ KitchenMicrowave, KitchenElectricGrill ]
+  - name: mr-room-equipment-grinder
+    prototypes: [ KitchenReagentGrinder ]
+  - name: mr-room-equipment-table
+    prototypes: [ TableBase ]
+    requirePower: false
+
+# MR. Universal (core of entertainment). Data: Bar. Any dispenser or the booze machine, and bar stools.
 - type: mrRoomType
   id: MRRoomBar
   name: mr-room-type-bar
   multiplier: 3
-  minTiles: 6
+  minTiles: 9
   equipment:
-  - name: mr-room-equipment-booze-dispenser
-    prototypes: [ BoozeDispenserEmpty ]
-  - name: mr-room-equipment-soda-dispenser
-    prototypes: [ SodaDispenserEmpty ]
-  - name: mr-room-equipment-counter
-    prototypes: [ CounterBase ]
-    count: 2
+  - name: mr-room-equipment-bar-machine
+    prototypes: [ BoozeDispenserEmpty, SodaDispenserEmpty, VendingMachineBooze ]
+  - name: mr-room-equipment-bar-stool
+    prototypes: [ StoolBar ]
+    count: 3
     requirePower: false
 
-# MR. Engineering direction.
+# MR. Universal (core of engineering). Data: PowerBank. SMESAdvanced is not a child of SMESBasic.
+- type: mrRoomType
+  id: MRRoomPower
+  name: mr-room-type-power
+  multiplier: 2.5
+  minTiles: 8
+  equipment:
+  - name: mr-room-equipment-smes
+    prototypes: [ SMESBasic, SMESAdvanced ]
+    count: 2
+  - name: mr-room-equipment-substation
+    prototypes: [ SubstationBasic ]
+
+# MR. Universal, never depends on the direction (heads of medical are always there). Data: Medbay.
+- type: mrRoomType
+  id: MRRoomMedbay
+  name: mr-room-type-medbay
+  multiplier: 2.5
+  minTiles: 8
+  equipment:
+  - name: mr-room-equipment-bed
+    prototypes: [ Bed ]
+    count: 2
+    requirePower: false
+  - name: mr-room-equipment-stasis-bed
+    prototypes: [ StasisBed ]
+
+# MR. Universal. Data: Chemistry.
+- type: mrRoomType
+  id: MRRoomChemistry
+  name: mr-room-type-chemistry
+  multiplier: 2.5
+  minTiles: 8
+  equipment:
+  - name: mr-room-equipment-chem-dispenser
+    prototypes: [ ChemDispenserEmpty ]
+  - name: mr-room-equipment-chem-master
+    prototypes: [ ChemMaster ]
+
+# MR. Universal, never depends on the direction (heads of science are always there). Data: RND.
+- type: mrRoomType
+  id: MRRoomScience
+  name: mr-room-type-science
+  multiplier: 2.5
+  minTiles: 9
+  equipment:
+  - name: mr-room-equipment-protolathe
+    prototypes: [ Protolathe ]
+  - name: mr-room-equipment-circuit-imprinter
+    prototypes: [ CircuitImprinter ]
+
+# MR. Universal, from the start. Data: Cargo.
+- type: mrRoomType
+  id: MRRoomCargo
+  name: mr-room-type-cargo
+  multiplier: 2
+  minTiles: 10
+  equipment:
+  - name: mr-room-equipment-conveyor
+    prototypes: [ ConveyorBelt ]
+    count: 3
+  - name: mr-room-equipment-lever
+    prototypes: [ TwoWayLever ]
+    requirePower: false
+
+# MR. Universal, manual: beds and something to keep clothes in or a table.
+- type: mrRoomType
+  id: MRRoomDorm
+  name: mr-room-type-dorm
+  multiplier: 1.5
+  minTiles: 6
+  equipment:
+  - name: mr-room-equipment-bed
+    prototypes: [ Bed ]
+    count: 2
+    requirePower: false
+  - name: mr-room-equipment-dorm-furniture
+    prototypes: [ Dresser, ClosetBase, TableBase ]
+    requirePower: false
+
+# MR. Universal, manual: a safe (given as a reward at 5000; not buildable).
+- type: mrRoomType
+  id: MRRoomVault
+  name: mr-room-type-vault
+  multiplier: 2
+  minTiles: 4
+  equipment:
+  - name: mr-room-equipment-safe
+    prototypes: [ GunSafe, LockerFreezerBase ]
+    requirePower: false
+
+# MR. Engineering core. The autolathe board is in the reward kit.
 - type: mrRoomType
   id: MRRoomWorkshop
   name: mr-room-type-workshop
@@ -99,12 +220,12 @@
     count: 2
     requirePower: false
 
-# MR. Agrarian direction.
+# MR. Agrarian core. Data: Botany.
 - type: mrRoomType
   id: MRRoomHydroponics
   name: mr-room-type-hydroponics
   multiplier: 3
-  minTiles: 6
+  minTiles: 9
   equipment:
   - name: mr-room-equipment-hydro-tray
     prototypes: [ HydroponicsTray ]
@@ -112,57 +233,7 @@
   - name: mr-room-equipment-seed-extractor
     prototypes: [ SeedExtractor ]
 
-# MR. Universal room.
-- type: mrRoomType
-  id: MRRoomKitchen
-  name: mr-room-type-kitchen
-  multiplier: 2.5
-  minTiles: 6
-  equipment:
-  - name: mr-room-equipment-microwave
-    prototypes: [ KitchenMicrowave ]
-  - name: mr-room-equipment-grinder
-    prototypes: [ KitchenReagentGrinder ]
-  - name: mr-room-equipment-table
-    prototypes: [ TableBase ]
-    requirePower: false
-
-# MR. Entertainment direction.
-- type: mrRoomType
-  id: MRRoomArcade
-  name: mr-room-type-arcade
-  multiplier: 2
-  minTiles: 6
-  equipment:
-  - name: mr-room-equipment-arcade
-    prototypes: [ ArcadeBase ]
-    count: 2
-
-# MR. Engineering direction, energy.
-- type: mrRoomType
-  id: MRRoomPower
-  name: mr-room-type-power
-  multiplier: 2.5
-  minTiles: 6
-  equipment:
-  - name: mr-room-equipment-smes
-    prototypes: [ SMESBasic ]
-    count: 2
-  - name: mr-room-equipment-substation
-    prototypes: [ SubstationBasic ]
-
-# MR. Engineering direction, comms relay.
-- type: mrRoomType
-  id: MRRoomTelecom
-  name: mr-room-type-telecom
-  multiplier: 2.5
-  minTiles: 6
-  equipment:
-  - name: mr-room-equipment-telecom-server
-    prototypes: [ TelecomServer ]
-    count: 2
-
-# MR. Agrarian direction.
+# MR. Agrarian, processing.
 - type: mrRoomType
   id: MRRoomBioprocessing
   name: mr-room-type-bioprocessing
@@ -174,3 +245,136 @@
   - name: mr-room-equipment-table
     prototypes: [ TableBase ]
     requirePower: false
+
+# MR. Agrarian, farm; manual: a pen of wooden fences.
+- type: mrRoomType
+  id: MRRoomFarm
+  name: mr-room-type-farm
+  multiplier: 2
+  minTiles: 10
+  equipment:
+  - name: mr-room-equipment-fence
+    prototypes: [ BaseFenceWood ]
+    count: 6
+    requirePower: false
+
+# MR. Agrarian, manual: freezers (reward at 8000) and a meat spike.
+- type: mrRoomType
+  id: MRRoomColdStorage
+  name: mr-room-type-cold-storage
+  multiplier: 2
+  minTiles: 6
+  equipment:
+  - name: mr-room-equipment-freezer
+    prototypes: [ LockerFreezer ]
+    requirePower: false
+  - name: mr-room-equipment-meat-spike
+    prototypes: [ KitchenSpike ]
+    requirePower: false
+
+# MR. Entertainment, culture. Data: Library.
+- type: mrRoomType
+  id: MRRoomLibrary
+  name: mr-room-type-library
+  multiplier: 2
+  minTiles: 13
+  equipment:
+  - name: mr-room-equipment-bookshelf
+    prototypes: [ Bookshelf ]
+    count: 3
+    requirePower: false
+  - name: mr-room-equipment-wooden-chair
+    prototypes: [ ChairWood ]
+    count: 2
+    requirePower: false
+
+# MR. Entertainment, culture. Data: Chapel.
+- type: mrRoomType
+  id: MRRoomChapel
+  name: mr-room-type-chapel
+  multiplier: 2
+  minTiles: 10
+  equipment:
+  - name: mr-room-equipment-altar
+    prototypes: [ AltarBase, ChurchOrganInstrument ]
+    requirePower: false
+  - name: mr-room-equipment-wooden-chair
+    prototypes: [ ChairWood ]
+    count: 4
+    requirePower: false
+
+# MR. Entertainment, games; manual.
+- type: mrRoomType
+  id: MRRoomArcade
+  name: mr-room-type-arcade
+  multiplier: 2
+  minTiles: 6
+  equipment:
+  - name: mr-room-equipment-arcade
+    prototypes: [ ArcadeBase ]
+    count: 2
+
+# MR. Entertainment, manual: a big instrument and seats for the audience.
+- type: mrRoomType
+  id: MRRoomTheater
+  name: mr-room-type-theater
+  multiplier: 2.5
+  minTiles: 10
+  equipment:
+  - name: mr-room-equipment-big-instrument
+    prototypes: [ BasePlaceableInstrument ]
+    requirePower: false
+  - name: mr-room-equipment-seat
+    prototypes: [ SeatBase ]
+    count: 4
+    requirePower: false
+
+# MR. Engineering, comms. Data: Telecoms.
+- type: mrRoomType
+  id: MRRoomTelecom
+  name: mr-room-type-telecom
+  multiplier: 2.5
+  minTiles: 4
+  equipment:
+  - name: mr-room-equipment-telecom-server
+    prototypes: [ TelecomServer ]
+    count: 2
+
+# MR. Engineering 8000. Data: Salvage (only buildable items).
+- type: mrRoomType
+  id: MRRoomSalvage
+  name: mr-room-type-salvage
+  multiplier: 2.5
+  minTiles: 8
+  equipment:
+  - name: mr-room-equipment-recycler
+    prototypes: [ Recycler ]
+  - name: mr-room-equipment-conveyor
+    prototypes: [ ConveyorBelt ]
+    count: 2
+  - name: mr-room-equipment-lever
+    prototypes: [ TwoWayLever ]
+    requirePower: false
+
+# MR. Complexes of 12000: finished rooms joined by doors directly to each other.
+- type: mrRoomComplex
+  id: MRComplexEntertainment
+  name: mr-room-complex-entertainment
+  members: [ MRRoomBar, MRRoomKitchen, MRRoomArcade, MRRoomLibrary, MRRoomChapel, MRRoomTheater ]
+  minRooms: 3
+  bonus: 0.25
+
+- type: mrRoomComplex
+  id: MRComplexEngineering
+  name: mr-room-complex-engineering
+  members: [ MRRoomWorkshop, MRRoomPower, MRRoomTelecom, MRRoomSalvage, MRRoomCargo ]
+  minRooms: 3
+  bonus: 0.25
+
+- type: mrRoomComplex
+  id: MRComplexAgro
+  name: mr-room-complex-agro
+  members: [ MRRoomHydroponics, MRRoomKitchen, MRRoomBar, MRRoomBioprocessing, MRRoomColdStorage, MRRoomFarm ]
+  required: [ MRRoomHydroponics, MRRoomKitchen, MRRoomBar ]
+  minRooms: 3
+  bonus: 0.25

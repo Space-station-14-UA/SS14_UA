@@ -52,6 +52,12 @@ public sealed partial class MRConstructionProgressComponent : Component
     public Dictionary<ProtoId<MRRoomTypePrototype>, float> RoomFactors = new();
 
     /// <summary>
+    /// MR. Room complexes offered so far.
+    /// </summary>
+    [ViewVariables]
+    public HashSet<ProtoId<MRRoomComplexPrototype>> Complexes = new();
+
+    /// <summary>
     /// MR. Event log: milestones, rewards, chosen directions. Used for testing and the round summary.
     /// </summary>
     [ViewVariables]

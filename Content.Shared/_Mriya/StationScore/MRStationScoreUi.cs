@@ -206,6 +206,12 @@ public sealed class MRRoomScoreData
     /// MR. Total neighbour bonus (already capped), e.g. 0.15 = +15%.
     /// </summary>
     public float AdjacencyBonus;
+
+    /// <summary>
+    /// MR. Localization id of the complex the room is part of, null if none, and its bonus.
+    /// </summary>
+    public string? Complex;
+    public float ComplexBonus;
 }
 
 [Serializable, NetSerializable]
