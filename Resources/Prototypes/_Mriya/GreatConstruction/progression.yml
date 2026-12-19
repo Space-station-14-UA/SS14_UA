@@ -1,50 +1,52 @@
-# MR. Shared milestone ladder of the "Great Construction" mode (DESIGN.md 5.2): 1000 -> 2500 -> 5000 -> 8000 -> 12000.
-# Each milestone gives money to the cargo account once; the reward is never taken back.
-# Universal rooms come here with their kits; the rooms and reward variants of the chosen direction are in directions.yml.
-# Calibration (2026-12-17 audit): the starter station scores ~529; 1 enclosed steel floor tile = 3 points,
-# in a profile room ~7.5; a steel crate (90 sheets) costs 1500 in cargo.
+# MR. Shared milestone ladder of the "Great Construction" mode, version 2 (DESIGN.md 5.2): 100 -> 500 -> 750 -> 1000.
+# Every milestone is reached once per round and never taken back, even if the score drops.
+# money: given at once on the milestone (waits on the terminal for the "take reward" button).
+# offer: rewards (rewards.yml) of which command picks exactly one; their money comes with the pick.
+# At 1000 the crew chooses the direction; its milestones are in directions.yml.
+# Thresholds are compared with the "ladder score" (MRConstructionProgressSystem.GetLadderScore): later the start
+# value of the station will be subtracted there (DESIGN.md 4.1).
 - type: mrConstructionProgression
   id: MRGreatConstructionProgression
   snapshotInterval: 300 # MR. Score saved every 5 minutes for the round summary.
-  offerRemainingDirections: false # MR. First version: one branch per round, the ladder ends at 12000.
-  startRooms: # MR. Cargo storage counts from the start.
+  offerRemainingDirections: false # MR. One branch per round.
+  mixStep: 1000 # MR. After the last milestone of the branch: every 1000 points one more untaken reward of the branch.
+  mixMode: Choice # MR. Choice = pick one of mixChoices random rewards; Direct = one random reward at once.
+  mixChoices: 3
+  startRooms: # MR. Count from the start: cargo, and the medical and science rooms (their heads are always there).
   - roomType: MRRoomCargo
+    factor: 1.0
+  - roomType: MRRoomMedbay
+    factor: 1.0
+  - roomType: MRRoomScience
     factor: 1.0
   directions:
   - MRDirectionEntertainment
   - MRDirectionEngineering
   - MRDirectionAgrarian
   milestones:
-  - threshold: 1000
-    money: 3000
-    chooseDirection: true
-  - threshold: 2500
-    money: 5000
-    rooms: # MR. Universal rooms for every direction (DESIGN.md 5.2).
+  - threshold: 100
+    money: 2500 # MR. Guaranteed, whatever is picked.
+    offer:
+    - MRRewardCleaning
+    - MRRewardDecorWorkshop
+    - MRRewardRareMaterials
+  - threshold: 500
+    offer:
+    - MRRewardMedical
+    - MRRewardScience
+    - MRRewardDefense
+  - threshold: 750
+    rooms: # MR. Assumption: dorm and vault come here (open question in DESIGN.md 9).
     - roomType: MRRoomDorm
-      factor: 1.0
-  - threshold: 5000
-    money: 8000
-    spawns:
-    - MRKitMedbay
-    - MRKitVault
-    rooms:
-    - roomType: MRRoomMedbay
       factor: 1.0
     - roomType: MRRoomVault
       factor: 1.0
-  - threshold: 8000
-    money: 12000
-    spawns:
-    - MRKitChemistry
-    - MRKitScience
-    rooms:
-    - roomType: MRRoomChemistry
-      factor: 1.0
-    - roomType: MRRoomScience
-      factor: 1.0
-  - threshold: 12000
-    money: 20000
+    offer:
+    - MRRewardKnowledge
+    - MRRewardDecor
+  - threshold: 1000
+    money: 15000
+    chooseDirection: true
 
 # MR. Where milestone rewards appear.
 - type: entity

@@ -1,0 +1,938 @@
+# MR. Rewards of the "Great Construction" ladder, version 2 (DESIGN.md 5.2).
+# A reward can be listed at several milestones (progression.yml, directions.yml): command picks exactly one
+# card per milestone, the rest come back where they are listed again. A taken reward never comes again.
+# requires: the second room of a big branch is offered only after the first was taken.
+# Money goes to the cargo account; spawns appear at the reward point. Kits are in reward_kits.yml.
+
+- type: mrConstructionReward
+  id: MRRewardCleaning # MR. 100 (1)
+  name: mr-reward-cleaning
+  description: mr-reward-cleaning-desc
+  color: "#5DBB4A"
+  icon:
+    entity: AdvMopItem
+  spawns:
+  - CrateJanitorialSupplies
+  - JanitorialTrolley
+  - MRKitCleaning
+
+- type: mrConstructionReward
+  id: MRRewardDecorWorkshop # MR. 100 (2)
+  name: mr-reward-decor-workshop
+  description: mr-reward-decor-workshop-desc
+  color: "#4FB7E0"
+  icon:
+    entity: SprayPainter
+  spawns:
+  - MRKitDecorWorkshop
+  - CrateMaterialSteel
+  - CrateMaterialWood
+  - CrateMaterialGlass
+
+- type: mrConstructionReward
+  id: MRRewardRareMaterials # MR. 100 (3)
+  name: mr-reward-rare-materials
+  description: mr-reward-rare-materials-desc
+  color: "#E8C547"
+  icon:
+    entity: IngotGold
+  spawns:
+  - CrateMaterialGold
+  - CrateMaterialSilver
+  - CrateMaterialPlasma
+  - CrateMaterialPlasteel
+  - SheetUranium
+
+- type: mrConstructionReward
+  id: MRRewardMedical # MR. 500 (1)
+  name: mr-reward-medical
+  description: mr-reward-medical-desc
+  color: "#D9534F"
+  icon:
+    entity: MedkitFilled
+  money: 10000
+  spawns:
+  - MRKitMedkits
+  - MRKitMedBeds
+  - MRKitChemistry
+  - LockerChemistryFilled
+  rooms:
+  - roomType: MRRoomMedbay
+    factor: 1.0
+  - roomType: MRRoomChemistry
+    factor: 1.0
+
+- type: mrConstructionReward
+  id: MRRewardScience # MR. 500 (2)
+  name: mr-reward-science
+  description: mr-reward-science-desc
+  color: "#C04CD8"
+  icon:
+    entity: ResearchAndDevelopmentServer
+  money: 3500
+  spawns:
+  - MRKitScienceLab
+  - CrateArtifactContainer
+  rooms:
+  - roomType: MRRoomScience
+    factor: 1.0
+
+- type: mrConstructionReward
+  id: MRRewardDefense # MR. 500 (3)
+  name: mr-reward-defense
+  description: mr-reward-defense-desc
+  color: "#E0884F"
+  icon:
+    entity: WeaponDisabler
+  money: 9500
+  spawns:
+  - GunSafeDisabler
+  - CrateArmoryLaser
+  - CrateArmoryRifle
+
+- type: mrConstructionReward
+  id: MRRewardKnowledge # MR. 750 (1)
+  name: mr-reward-knowledge
+  description: mr-reward-knowledge-desc
+  color: "#4FB7E0"
+  icon:
+    entity: BookSpaceEncyclopedia
+  money: 10000
+  spawns:
+  - CrateServiceGuidebooks
+
+- type: mrConstructionReward
+  id: MRRewardDecor # MR. 750 (2)
+  name: mr-reward-decor
+  description: mr-reward-decor-desc
+  color: "#5DBB4A"
+  icon:
+    entity: PottedPlant1
+  spawns:
+  - CrateMaterialWood
+  - CrateMaterialGlass
+  - CrateMaterialSteel
+  - MRKitVending5
+  - MRKitVendingRestock
+  - PottedPlantRandom
+  - PottedPlantRandom
+  - PottedPlantRandom
+  - CrateAirlockKit
+  rooms:
+  - roomType: MRRoomDorm
+    factor: 1.0
+
+- type: mrConstructionReward
+  id: MRRewardKnowledgeLarge # MR. 2750 (1)
+  name: mr-reward-knowledge-large
+  description: mr-reward-knowledge-large-desc
+  color: "#4FB7E0"
+  icon:
+    entity: BookSpaceEncyclopedia
+  money: 13300
+  spawns:
+  - CrateServiceGuidebooks
+  - CrateServiceBooks
+
+- type: mrConstructionReward
+  id: MRRewardCorridorsLarge # MR. 2750 (2)
+  name: mr-reward-corridors-large
+  description: mr-reward-corridors-large-desc
+  color: "#5DBB4A"
+  icon:
+    entity: VendingMachineCola
+  spawns:
+  - CrateMaterialWood
+  - CrateMaterialGlass
+  - CrateMaterialSteel
+  - MRKitVending7
+  - MRKitVendingRestock
+  - PottedPlantRandom
+  - PottedPlantRandom
+  - PottedPlantRandom
+  - PottedPlantRandom
+  - CrateAirlockKit
+
+- type: mrConstructionReward
+  id: MRRewardMaterials # MR. 4200 (1)
+  name: mr-reward-materials
+  description: mr-reward-materials-desc
+  color: "#E8C547"
+  icon:
+    entity: CrateMaterialWood
+  money: 3000
+  spawns:
+  - CrateMaterialWood
+  - CrateMaterialWood
+  - CrateMaterialGlass
+  - CrateMaterialSteel
+
+- type: mrConstructionReward
+  id: MRRewardCorridors # MR. 4200 (2)
+  name: mr-reward-corridors
+  description: mr-reward-corridors-desc
+  color: "#5DBB4A"
+  icon:
+    entity: VendingMachineSnack
+  money: 3000
+  spawns:
+  - MRKitVending5
+  - MRKitVendingRestock
+  - PottedPlantRandom
+  - PottedPlantRandom
+  - PottedPlantRandom
+
+- type: mrConstructionReward
+  id: MRRewardKitchen # MR. 1800 агр. (2)
+  name: mr-reward-kitchen
+  description: mr-reward-kitchen-desc
+  color: "#E0884F"
+  icon:
+    entity: KitchenMicrowave
+  money: 4000
+  spawns:
+  - MRKitKitchenV2
+  - ClosetChefFilled
+  rooms:
+  - roomType: MRRoomKitchen
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardBiotech # MR. біотехнології, перша
+  name: mr-reward-biotech
+  description: mr-reward-biotech-desc
+  color: "#3FC1A5"
+  icon:
+    entity: BiomassReclaimer
+  money: 5000
+  spawns:
+  - MRFlatpackBiomassReclaimer
+
+- type: mrConstructionReward
+  id: MRRewardBiofab # MR. біотехнології, друга
+  name: mr-reward-biofab
+  description: mr-reward-biofab-desc
+  color: "#3FC1A5"
+  icon:
+    entity: Biofabricator
+  money: 7000
+  spawns:
+  - MRFlatpackBiofabricator
+  - MRFlatpackBiogenerator
+  rooms:
+  - roomType: MRRoomBioprocessing
+    factor: 1.5
+  requires:
+  - MRRewardBiotech
+
+- type: mrConstructionReward
+  id: MRRewardBar
+  name: mr-reward-bar
+  description: mr-reward-bar-desc
+  color: "#C04CD8"
+  icon:
+    entity: VendingMachineBooze
+  money: 1500
+  spawns:
+  - MRKitBarV2
+  rooms:
+  - roomType: MRRoomBar
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardCafe
+  name: mr-reward-cafe
+  description: mr-reward-cafe-desc
+  color: "#E0884F"
+  icon:
+    entity: KitchenMicrowave
+  money: 3000
+  spawns:
+  - MRKitCafe
+  - ClosetChefFilled
+  rooms:
+  - roomType: MRRoomKitchen
+    factor: 1.0
+
+- type: mrConstructionReward
+  id: MRRewardRecycling
+  name: mr-reward-recycling
+  description: mr-reward-recycling-desc
+  color: "#5DBB4A"
+  icon:
+    entity: Recycler
+  money: 500
+  spawns:
+  - CrateJanitorialSupplies
+  - MRFlatpackRecycler
+
+- type: mrConstructionReward
+  id: MRRewardService
+  name: mr-reward-service
+  description: mr-reward-service-desc
+  color: "#4FB7E0"
+  icon:
+    entity: ClothingMaskMime
+  money: 4000
+  spawns:
+  - MRLockerMimeFilled
+  - CrateFunInstrumentsBrass
+
+- type: mrConstructionReward
+  id: MRRewardLibrary
+  name: mr-reward-library
+  description: mr-reward-library-desc
+  color: "#E8C547"
+  icon:
+    entity: VendingMachineGames
+  money: 3000
+  spawns:
+  - CrateFunBoardGames
+  - MRFlatpackVendingMachineGames
+  - CrateServiceBooks
+  rooms:
+  - roomType: MRRoomLibrary
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardChurch
+  name: mr-reward-church
+  description: mr-reward-church-desc
+  color: "#C04CD8"
+  icon:
+    entity: Crematorium
+  money: 3000
+  spawns:
+  - MRFlatpackMorgue
+  - MRFlatpackCrematorium
+  - MRFlatpackVendingMachineChapel
+  rooms:
+  - roomType: MRRoomChapel
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardTheatre
+  name: mr-reward-theatre
+  description: mr-reward-theatre-desc
+  color: "#C04CD8"
+  icon:
+    entity: VendingMachineTheater
+  money: 5000
+  spawns:
+  - MRKitTheaterV2
+  rooms:
+  - roomType: MRRoomTheater
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardCasino
+  name: mr-reward-casino
+  description: mr-reward-casino-desc
+  color: "#E8C547"
+  icon:
+    sprite: Objects/Fun/dice.rsi
+    state: d6_6
+  money: 6000
+  spawns:
+  - CrateMaterialCloth
+  - CrateMaterialGold
+  - CrateMaterialSilver
+
+- type: mrConstructionReward
+  id: MRRewardGym
+  name: mr-reward-gym
+  description: mr-reward-gym-desc
+  color: "#D9534F"
+  icon:
+    entity: CrateFunBoxing
+  money: 4500
+  spawns:
+  - CrateFunBoxing
+
+- type: mrConstructionReward
+  id: MRRewardNightclub
+  name: mr-reward-nightclub
+  description: mr-reward-nightclub-desc
+  color: "#C04CD8"
+  icon:
+    entity: BoxLighttubeColorfulMixed
+  money: 7000
+  spawns:
+  - BoxLighttubeColorfulMixed
+  - BoxLighttubeColorfulMixed
+  - CrateMaterialGlass
+  - CrateMaterialSteel
+  requires:
+  - MRRewardTheatre
+
+- type: mrConstructionReward
+  id: MRRewardArrival
+  name: mr-reward-arrival
+  description: mr-reward-arrival-desc
+  color: "#4FB7E0"
+  icon:
+    entity: CrateAirlockKit
+  money: 6500
+  spawns:
+  - CrateMaterialCloth
+  - CrateMaterialSilver
+  - CrateAirlockKit
+  requires:
+  - MRRewardCasino
+
+- type: mrConstructionReward
+  id: MRRewardSauna
+  name: mr-reward-sauna
+  description: mr-reward-sauna-desc
+  color: "#E0884F"
+  icon:
+    entity: WaterVaporCanister
+  money: 6500
+  spawns:
+  - WaterVaporCanister
+  - SpaceHeaterFlatpack
+  requires:
+  - MRRewardGym
+
+- type: mrConstructionReward
+  id: MRRewardJournalist
+  name: mr-reward-journalist
+  description: mr-reward-journalist-desc
+  color: "#4FB7E0"
+  icon:
+    entity: ComputerMassMedia
+  money: 4000
+  spawns:
+  - MRKitJournalist
+  - CrateServiceBureaucracy
+
+- type: mrConstructionReward
+  id: MRRewardSmallCafe
+  name: mr-reward-small-cafe
+  description: mr-reward-small-cafe-desc
+  color: "#E0884F"
+  icon:
+    entity: VendingMachineCoffee
+  money: 4000
+  spawns:
+  - MRFlatpackSodaDispenserEmpty
+  - MRFlatpackVendingMachineCoffee
+  - CrateServiceDinnerware
+
+- type: mrConstructionReward
+  id: MRRewardSubstations
+  name: mr-reward-substations
+  description: mr-reward-substations-desc
+  color: "#E8C547"
+  icon:
+    entity: SubstationBasic
+  money: 3000
+  spawns:
+  - CrateMaterialSteel
+  - MRFlatpackSubstationBasic
+  - MRFlatpackSubstationBasic
+  rooms:
+  - roomType: MRRoomPower
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardProduction
+  name: mr-reward-production
+  description: mr-reward-production-desc
+  color: "#4FB7E0"
+  icon:
+    entity: Autolathe
+  money: 3000
+  spawns:
+  - MRFlatpackProtolathe
+  - MRFlatpackAutolathe
+  - MRFlatpackCircuitImprinter
+  rooms:
+  - roomType: MRRoomWorkshop
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardRepair
+  name: mr-reward-repair
+  description: mr-reward-repair-desc
+  color: "#5DBB4A"
+  icon:
+    entity: Welder
+  money: 500
+  spawns:
+  - CrateEngineeringToolbox
+  - MRKitRepair
+
+- type: mrConstructionReward
+  id: MRRewardEmergency
+  name: mr-reward-emergency
+  description: mr-reward-emergency-desc
+  color: "#D9534F"
+  icon:
+    entity: FireExtinguisher
+  money: 4000
+  spawns:
+  - MRKitEmergency
+
+- type: mrConstructionReward
+  id: MRRewardAtmos
+  name: mr-reward-atmos
+  description: mr-reward-atmos-desc
+  color: "#3FC1A5"
+  icon:
+    entity: SheetPlasteel
+  money: 7000
+  spawns:
+  - CrateMaterialGlass
+  - CrateMaterialSteel
+  - SheetPlasteel
+  - SheetPlasteel
+
+- type: mrConstructionReward
+  id: MRRewardAme
+  name: mr-reward-ame
+  description: mr-reward-ame-desc
+  color: "#C04CD8"
+  icon:
+    entity: AmeJar
+  money: 10000
+  spawns:
+  - CrateEngineeringAMEJar
+
+- type: mrConstructionReward
+  id: MRRewardSolar
+  name: mr-reward-solar
+  description: mr-reward-solar-desc
+  color: "#E8C547"
+  icon:
+    entity: SolarPanel
+  money: 3000
+  spawns:
+  - CrateEngineeringSolar
+  - CrateEngineeringSolar
+  - CrateEngineeringSolar
+  - CrateEngineeringCableHV
+
+- type: mrConstructionReward
+  id: MRRewardSmes
+  name: mr-reward-smes
+  description: mr-reward-smes-desc
+  color: "#4FB7E0"
+  icon:
+    entity: SMESBasic
+  money: 6000
+  spawns:
+  - MRFlatpackSMESBasic
+  - MRFlatpackSMESBasic
+  - MRFlatpackSMESBasic
+  - CrateEngineeringCableHV
+  rooms:
+  - roomType: MRRoomPower
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardDocks
+  name: mr-reward-docks
+  description: mr-reward-docks-desc
+  color: "#5DBB4A"
+  icon:
+    entity: CrateAirlockKit
+  money: 13000
+  spawns:
+  - CrateMaterialSilver
+  - CrateMaterialSilver
+  - CrateAirlockKit
+  - CrateAirlockKit
+
+- type: mrConstructionReward
+  id: MRRewardWarehouses
+  name: mr-reward-warehouses
+  description: mr-reward-warehouses-desc
+  color: "#E8C547"
+  icon:
+    entity: CrateMaterialSteel
+  money: 3000
+  spawns:
+  - CrateMaterialSteel
+  - CrateMaterialSteel
+  - CrateMaterialSteel
+  - CrateMaterialSteel
+  - CrateMaterialSteel
+
+- type: mrConstructionReward
+  id: MRRewardFortify
+  name: mr-reward-fortify
+  description: mr-reward-fortify-desc
+  color: "#D9534F"
+  icon:
+    entity: SheetPlasteel
+  money: 3000
+  spawns:
+  - SheetPlasteel
+  - CrateMaterialSteel
+
+- type: mrConstructionReward
+  id: MRRewardSalvage
+  name: mr-reward-salvage
+  description: mr-reward-salvage-desc
+  color: "#E0884F"
+  icon:
+    entity: Recycler
+  money: 7000
+  spawns:
+  - MRKitSalvageV2
+  rooms:
+  - roomType: MRRoomSalvage
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardTeg
+  name: mr-reward-teg
+  description: mr-reward-teg-desc
+  color: "#C04CD8"
+  icon:
+    entity: TegCenter
+  money: 6000
+  spawns:
+  - MRFlatpackTegCenter
+  - MRFlatpackTegCirculator
+  - MRFlatpackTegCirculator
+
+- type: mrConstructionReward
+  id: MRRewardBackupGenerators
+  name: mr-reward-backup-generators
+  description: mr-reward-backup-generators-desc
+  color: "#5DBB4A"
+  icon:
+    entity: PortableGeneratorPacman
+  money: 4000
+  spawns:
+  - PortableGeneratorPacman
+  - PortableGeneratorPacman
+  - CrateMaterialPlasma
+
+- type: mrConstructionReward
+  id: MRRewardComms
+  name: mr-reward-comms
+  description: mr-reward-comms-desc
+  color: "#4FB7E0"
+  icon:
+    entity: TelecomServer
+  money: 6000
+  spawns:
+  - MRFlatpackTelecomServerFilled
+  - MRFlatpackTelecomServerFilled
+  rooms:
+  - roomType: MRRoomTelecom
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardAirlocks
+  name: mr-reward-airlocks
+  description: mr-reward-airlocks-desc
+  color: "#D9534F"
+  icon:
+    entity: FirelockGlass
+  money: 6000
+  spawns:
+  - CrateAirlockKit
+  - CrateAirlockKit
+  - CrateAirlockKit
+  - CrateAirlockKit
+  - MRKitFirelocks
+
+- type: mrConstructionReward
+  id: MRRewardAnchor
+  name: mr-reward-anchor
+  description: mr-reward-anchor-desc
+  color: "#E8C547"
+  icon:
+    entity: StationAnchor
+  money: 6000
+  spawns:
+  - MRFlatpackStationAnchor
+
+- type: mrConstructionReward
+  id: MRRewardPenWood
+  name: mr-reward-pen-wood
+  description: mr-reward-pen-wood-desc
+  color: "#5DBB4A"
+  icon:
+    entity: FenceWoodSmallStraight
+  money: 500
+  spawns:
+  - CrateMaterialWood
+
+- type: mrConstructionReward
+  id: MRRewardFarm
+  name: mr-reward-farm
+  description: mr-reward-farm-desc
+  color: "#5DBB4A"
+  icon:
+    entity: CrateNPCGoat
+  money: 3000
+  spawns:
+  - CrateMaterialWood
+  - CrateNPCGoat
+  rooms:
+  - roomType: MRRoomFarm
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardCoop
+  name: mr-reward-coop
+  description: mr-reward-coop-desc
+  color: "#E8C547"
+  icon:
+    entity: CrateNPCChicken
+  money: 3000
+  spawns:
+  - CrateNPCChicken
+  - CrateNPCDuck
+
+- type: mrConstructionReward
+  id: MRRewardKiosk
+  name: mr-reward-kiosk
+  description: mr-reward-kiosk-desc
+  color: "#E0884F"
+  icon:
+    entity: TableCounterWood
+  money: 4000
+  spawns:
+  - TableCounterWood
+  - TableCounterWood
+  - MRFlatpackVendingMachineDiscount
+  - CrateCargoParcelWrap
+
+- type: mrConstructionReward
+  id: MRRewardDairy
+  name: mr-reward-dairy
+  description: mr-reward-dairy-desc
+  color: "#4FB7E0"
+  icon:
+    entity: CrateServiceDinnerware
+  money: 5000
+  spawns:
+  - CrateServiceDinnerware
+  - MRFlatpackKitchenReagentGrinder
+
+- type: mrConstructionReward
+  id: MRRewardCheese
+  name: mr-reward-cheese
+  description: mr-reward-cheese-desc
+  color: "#E8C547"
+  icon:
+    entity: KitchenElectricGrill
+  money: 7000
+  spawns:
+  - MRFlatpackKitchenElectricGrill
+  - MRFlatpackKitchenElectricGrill
+  - CrateMaterialSteel
+  requires:
+  - MRRewardDairy
+
+- type: mrConstructionReward
+  id: MRRewardButcher
+  name: mr-reward-butcher
+  description: mr-reward-butcher-desc
+  color: "#D9534F"
+  icon:
+    entity: KitchenSpike
+  money: 5500
+  spawns:
+  - MRFlatpackKitchenSpike
+  - CrateMaterialSteel
+
+- type: mrConstructionReward
+  id: MRRewardColdStorage
+  name: mr-reward-cold-storage
+  description: mr-reward-cold-storage-desc
+  color: "#4FB7E0"
+  icon:
+    entity: LockerFreezer
+  money: 7500
+  spawns:
+  - MRKitColdStorage
+  rooms:
+  - roomType: MRRoomColdStorage
+    factor: 1.5
+  requires:
+  - MRRewardButcher
+
+- type: mrConstructionReward
+  id: MRRewardEggFarm
+  name: mr-reward-egg-farm
+  description: mr-reward-egg-farm-desc
+  color: "#E8C547"
+  icon:
+    entity: CrateNPCChicken
+  money: 4500
+  spawns:
+  - CrateNPCChicken
+  - CrateMaterialWood
+
+- type: mrConstructionReward
+  id: MRRewardVetChem
+  name: mr-reward-vet-chem
+  description: mr-reward-vet-chem-desc
+  color: "#D9534F"
+  icon:
+    entity: ChemMaster
+  money: 6500
+  spawns:
+  - MRKitChemistry
+  - LockerChemistryFilled
+  rooms:
+  - roomType: MRRoomChemistry
+    factor: 1.5
+  requires:
+  - MRRewardEggFarm
+
+- type: mrConstructionReward
+  id: MRRewardWatering
+  name: mr-reward-watering
+  description: mr-reward-watering-desc
+  color: "#5DBB4A"
+  icon:
+    entity: VendingMachineNutri
+  money: 500
+  spawns:
+  - MRFlatpackVendingMachineNutri
+  - MRFlatpackWaterTankHighCapacity
+
+- type: mrConstructionReward
+  id: MRRewardHydroponics
+  name: mr-reward-hydroponics
+  description: mr-reward-hydroponics-desc
+  color: "#5DBB4A"
+  icon:
+    entity: HydroponicsTray
+  money: 3000
+  spawns:
+  - HydroponicsTrayFlatpack
+  - HydroponicsTrayFlatpack
+  - HydroponicsTrayFlatpack
+  - CrateHydroponicsSeeds
+  rooms:
+  - roomType: MRRoomHydroponics
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardSeedStore
+  name: mr-reward-seed-store
+  description: mr-reward-seed-store-desc
+  color: "#C04CD8"
+  icon:
+    entity: VendingMachineSeedsUnlocked
+  money: 3000
+  spawns:
+  - MRFlatpackVendingMachineSeedsUnlocked
+  - CrateHydroponicsSeedsExotic
+  - CrateHydroponicsSeedsMedicinal
+
+- type: mrConstructionReward
+  id: MRRewardFlowerKiosk
+  name: mr-reward-flower-kiosk
+  description: mr-reward-flower-kiosk-desc
+  color: "#C04CD8"
+  icon:
+    entity: PottedPlant2
+  money: 4000
+  spawns:
+  - CratePlants
+  - PottedPlantRandom
+  - PottedPlantRandom
+  - TableCounterWood
+  - BoxLighttube
+
+- type: mrConstructionReward
+  id: MRRewardVegetables
+  name: mr-reward-vegetables
+  description: mr-reward-vegetables-desc
+  color: "#5DBB4A"
+  icon:
+    entity: HydroponicsTray
+  money: 5000
+  spawns:
+  - HydroponicsTrayFlatpack
+  - HydroponicsTrayFlatpack
+  - HydroponicsTrayFlatpack
+  - HydroponicsTrayFlatpack
+  - MRFlatpackWaterTankHighCapacity
+  rooms:
+  - roomType: MRRoomHydroponics
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardGreenhouse
+  name: mr-reward-greenhouse
+  description: mr-reward-greenhouse-desc
+  color: "#E0884F"
+  icon:
+    entity: SpaceHeater
+  money: 7000
+  spawns:
+  - SpaceHeaterFlatpack
+  - SpaceHeaterFlatpack
+  - BoxLighttube
+  - BoxLighttube
+  - CrateMaterialGlass
+  requires:
+  - MRRewardVegetables
+
+- type: mrConstructionReward
+  id: MRRewardSelection
+  name: mr-reward-selection
+  description: mr-reward-selection-desc
+  color: "#C04CD8"
+  icon:
+    entity: SeedExtractor
+  money: 5500
+  spawns:
+  - MRFlatpackSeedExtractor
+  - CrateHydroponicsSeedsExotic
+
+- type: mrConstructionReward
+  id: MRRewardMutagenLab
+  name: mr-reward-mutagen-lab
+  description: mr-reward-mutagen-lab-desc
+  color: "#D9534F"
+  icon:
+    entity: ChemMaster
+  money: 7500
+  spawns:
+  - MRKitChemistry
+  - LockerChemistryFilled
+  rooms:
+  - roomType: MRRoomChemistry
+    factor: 1.5
+  requires:
+  - MRRewardSelection
+
+- type: mrConstructionReward
+  id: MRRewardHarvest
+  name: mr-reward-harvest
+  description: mr-reward-harvest-desc
+  color: "#E0884F"
+  icon:
+    entity: KitchenReagentGrinder
+  money: 4500
+  spawns:
+  - MRFlatpackKitchenReagentGrinder
+  - MRFlatpackKitchenReagentGrinder
+
+- type: mrConstructionReward
+  id: MRRewardColdStorageCrops
+  name: mr-reward-cold-storage-crops
+  description: mr-reward-cold-storage-crops-desc
+  color: "#4FB7E0"
+  icon:
+    entity: LockerFreezer
+  money: 6500
+  spawns:
+  - MRKitColdStorage
+  rooms:
+  - roomType: MRRoomColdStorage
+    factor: 1.5
+  requires:
+  - MRRewardHarvest

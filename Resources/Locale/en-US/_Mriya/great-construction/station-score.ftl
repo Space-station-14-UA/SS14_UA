@@ -19,18 +19,25 @@ mr-direction-engineering = Інженерна станція
 mr-direction-engineering-desc = Майстерні, енергетика, ремонт і будівництво.
 mr-direction-agrarian = Аграрна станція
 mr-direction-agrarian-desc = Гідропоніка, вирощування й переробка врожаю.
-mr-direction-entertainment-culture = Культура
-mr-direction-entertainment-culture-desc = Бібліотека й каплиця: тиха частина розважальної станції.
-mr-direction-entertainment-games = Ігри
-mr-direction-entertainment-games-desc = Аркадний зал з ігровими автоматами.
-mr-direction-agrarian-processing = Переробка
-mr-direction-agrarian-processing-desc = Біогенератор і кухня: врожай стає їжею й ресурсами.
-mr-direction-agrarian-farm = Ферма
-mr-direction-agrarian-farm-desc = Загін для тварин і корми для них.
-mr-direction-engineering-energy = Енергетична станція
-mr-direction-engineering-energy-desc = Накопичувачі, підстанції та сонячні батареї. Живлення для сусідів.
-mr-direction-engineering-comms = Ретрансляційна станція зв'язку
-mr-direction-engineering-comms-desc = Телекомунікаційні сервери та маяки для зв'язку в секторі.
+mr-direction-agrarian-livestock = Скотарство
+mr-direction-agrarian-livestock-desc = Кури, корова, загони й ферма. Вибір остаточний: рослинництво закриється.
+mr-direction-agrarian-crops = Рослинництво
+mr-direction-agrarian-crops-desc = Лотки, насіння, обігрівач і теплиці. Вибір остаточний: скотарство закриється.
+mr-bonus-wood = Дерево: підлога в кімнатах і дерев'яні речі
+mr-bonus-power = Типи генерації енергії, що працюють
+mr-bonus-cold = Холодильники й холодні склади
+mr-power-type-solar = сонячні панелі
+mr-power-type-portable = портативні генератори
+mr-power-type-ame = двигун антиматерії
+mr-power-type-teg = ТЕГ
+mr-power-type-singularity = колектори радіації
+mr-power-type-tesla = котушки тесли
+mr-station-score-bonus-header = [bold]Бонус напрямку[/bold]
+mr-station-score-bonus-line = {$name}: +{$value}{$cap ->
+    [0] {""}
+   *[other] {" "}з {$cap}
+} ({$count})
+mr-station-score-options-mix = [bold][color=gold]Випадкова нагорода гілки (крок {$threshold}): оберіть одну[/color][/bold]
 
 mr-room-type-kitchen = Кухня
 mr-room-type-arcade = Ігрова зала

@@ -489,3 +489,498 @@
   - type: StorageFill
     contents:
     - id: MRFlatpackUprightPianoInstrument
+
+# MR. Version 2 (DESIGN.md 5.2): flatpacks of things that are only on maps or need a lathe board.
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackCutterMachine
+  name: пакунок плиткоріз
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: CutterMachine
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackResearchAndDevelopmentServer
+  name: пакунок сервер НВ
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: ResearchAndDevelopmentServer
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackComputerResearchAndDevelopment
+  name: пакунок консоль досліджень
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: ComputerResearchAndDevelopment
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackComputerAnalysisConsole
+  name: пакунок консоль аналізу артефактів
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: ComputerAnalysisConsole
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackComputerMassMedia
+  name: пакунок консоль мас-медіа
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: ComputerMassMedia
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineClothing
+  name: пакунок автомат з одягом
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineClothing
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineWinter
+  name: пакунок автомат з теплим одягом
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineWinter
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineTheater
+  name: пакунок автомат ТеатрМат
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineTheater
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineChapel
+  name: пакунок автомат капелана
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineChapel
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineCoffee
+  name: пакунок автомат гарячих напоїв
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineCoffee
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineCola
+  name: пакунок автомат з напоями
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineCola
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineSnack
+  name: пакунок автомат із закусками
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineSnack
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineDiscount
+  name: пакунок автомат «Закуски Дена»
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineDiscount
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineSovietSoda
+  name: пакунок автомат з газованою водою
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineSovietSoda
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineDonut
+  name: пакунок автомат з пончиками
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineDonut
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackMorgue
+  name: пакунок камери моргу
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: Morgue
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackCrematorium
+  name: пакунок крематорію
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: Crematorium
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackBiomassReclaimer
+  name: пакунок утилізатора біомаси
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: BiomassReclaimer
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackBiofabricator
+  name: пакунок біофабрикатора
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: Biofabricator
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackKitchenSpike
+  name: пакунок м'ясного гака
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: KitchenSpike
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackTegCenter
+  name: пакунок термоелектричного генератора
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: TegCenter
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackTegCirculator
+  name: пакунок циркулятора
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: TegCirculator
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackStationAnchor
+  name: пакунок якоря станції
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: StationAnchor
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackGasThermoMachineFreezer
+  name: пакунок морозильної камери
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: GasThermoMachineFreezer
+
+# MR. Version 2 kits: crates with the items of one reward.
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitCleaning
+  name: набір прибиральника
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: AdvMopItem
+    - id: LightReplacer
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitDecorWorkshop
+  name: набір декоратора
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackCutterMachine
+    - id: SprayPainter
+      amount: 2
+    - id: SprayPainterAmmo
+      amount: 2
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitMedkits
+  name: набір аптечок
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MedkitFilled
+    - id: MedkitBruteFilled
+    - id: MedkitBurnFilled
+    - id: MedkitToxinFilled
+    - id: MedkitOxygenFilled
+    - id: MedkitRadiationFilled
+    - id: MedkitAdvancedFilled
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitMedBeds
+  name: матеріали на 2 лікарняні ліжка
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: SheetPlasteel1
+      amount: 4
+    - id: MaterialDurathread1
+      amount: 4
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitScienceLab
+  name: набір наукового блоку
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackResearchAndDevelopmentServer
+    - id: MRFlatpackComputerResearchAndDevelopment
+    - id: MRFlatpackComputerAnalysisConsole
+    - id: MRFlatpackCircuitImprinter
+    - id: MRFlatpackAutolathe
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitVending5
+  name: набір з 5 автоматів
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackVendingMachineCola
+    - id: MRFlatpackVendingMachineSnack
+    - id: MRFlatpackVendingMachineCoffee
+    - id: MRFlatpackVendingMachineCigs
+    - id: MRFlatpackVendingMachineDiscount
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitVending7
+  name: набір з 7 автоматів
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackVendingMachineCola
+    - id: MRFlatpackVendingMachineSnack
+    - id: MRFlatpackVendingMachineCoffee
+    - id: MRFlatpackVendingMachineCigs
+    - id: MRFlatpackVendingMachineDiscount
+    - id: MRFlatpackVendingMachineSovietSoda
+    - id: MRFlatpackVendingMachineDonut
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitVendingRestock
+  name: поповнення для автоматів
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: VendingMachineRestockRobustSoftdrinks
+    - id: VendingMachineRestockGetmoreChocolateCorp
+    - id: VendingMachineRestockHotDrinks
+    - id: VendingMachineRestockSmokes
+    - id: VendingMachineRestockDiscountDans
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitBarV2
+  name: набір для бару
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackBoozeDispenserEmpty
+    - id: MRFlatpackSodaDispenserEmpty
+    - id: MRFlatpackVendingMachineBooze
+    - id: MRFlatpackVendingMachineClothing
+    - id: ClothingUniformJumpsuitBartender
+      amount: 2
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitCafe
+  name: набір для кафе
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MicrowaveMachineCircuitboard
+      amount: 2
+    - id: MRFlatpackKitchenReagentGrinder
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitKitchenV2
+  name: набір для кухні
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackKitchenElectricGrill
+    - id: MRFlatpackKitchenMicrowave
+    - id: MRFlatpackKitchenReagentGrinder
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitTheaterV2
+  name: набір для театру
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackVendingMachineClothing
+    - id: MRFlatpackVendingMachineWinter
+    - id: MRFlatpackVendingMachineTheater
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitJournalist
+  name: набір журналіста
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackComputerMassMedia
+    - id: ClothingUniformJumpsuitJournalist
+    - id: ClothingUniformJumpsuitReporter
+    - id: ClothingHeadHatFedoraBrown
+    - id: BoxFolderBlue
+      amount: 2
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitRepair
+  name: ремонтний набір
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: Welder
+      amount: 2
+    - id: ClothingOuterHardsuitEVA
+      amount: 2
+    - id: ClothingHeadHelmetEVA
+      amount: 2
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitEmergency
+  name: аварійний набір
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: FireExtinguisher
+      amount: 4
+    - id: BoxLightMixed
+      amount: 2
+    - id: SheetSteel10
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitSalvageV2
+  name: набір для утилізаційного цеху
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackRecycler
+    - id: ConveyorBeltAssembly
+      amount: 6
+    - id: TwoWayLever
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitFirelocks
+  name: плати протипожежних дверей
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: FirelockElectronics
+      amount: 4
+
+# MR. Lockers of the theatre roles with their clothes (the game has only empty ones).
+
+- type: entity
+  parent: LockerClown
+  id: MRLockerClownFilled
+  suffix: Велике будівництво, заповнена
+  components:
+  - type: StorageFill
+    contents:
+    - id: ClothingUniformJumpsuitClown
+    - id: ClothingShoesClown
+    - id: ClothingMaskClown
+    - id: ClothingBackpackClown
+    - id: BikeHorn
+
+- type: entity
+  parent: LockerMime
+  id: MRLockerMimeFilled
+  suffix: Велике будівництво, заповнена
+  components:
+  - type: StorageFill
+    contents:
+    - id: ClothingUniformJumpsuitMime
+    - id: ClothingMaskMime
+    - id: ClothingHeadHatMimesoft
+    - id: ClothingBackpackMime

@@ -17,7 +17,7 @@ namespace Content.Client._Mriya.StationScore;
 /// 2) next stage: what the next milestone brings;
 /// 3) history of choices and the rooms the score sees and names.
 /// </summary>
-public sealed class MRStationScoreWindow : FancyWindow
+public sealed partial class MRStationScoreWindow : FancyWindow
 {
     [Dependency] private IEntityManager _entMan = default!;
 
@@ -214,7 +214,7 @@ public sealed class MRStationScoreWindow : FancyWindow
 
         if (state.OptionChoices.Count > 0)
         {
-            _board.AddChild(Line(Loc.GetString("mr-station-score-options-header",
+            _board.AddChild(Line(Loc.GetString(state.OptionIsMix ? "mr-station-score-options-mix" : "mr-station-score-options-header",
                 ("threshold", MathF.Round(state.OptionThreshold)))));
             _board.AddChild(Cards(state.OptionChoices, id => OptionPicked?.Invoke(id)));
         }
@@ -278,6 +278,20 @@ public sealed class MRStationScoreWindow : FancyWindow
     private void UpdateTasks(MRStationScoreBoundUserInterfaceState state)
     {
         _tasks.RemoveAllChildren();
+
+        // MR. Passive bonuses of the chosen direction (already in the score).
+        if (state.PassiveBonuses.Count > 0)
+        {
+            _tasks.AddChild(Line(Loc.GetString("mr-station-score-bonus-header")));
+            foreach (var bonus in state.PassiveBonuses)
+            {
+                _tasks.AddChild(Line("  " + Loc.GetString("mr-station-score-bonus-line",
+                    ("name", Loc.GetString(bonus.Name)),
+                    ("value", MathF.Round(bonus.Value)),
+                    ("cap", MathF.Round(bonus.Cap)),
+                    ("count", bonus.Count))));
+            }
+        }
 
         if (state.Tasks.Count == 0)
         {
@@ -459,10 +473,12 @@ public sealed class MRStationScoreWindow : FancyWindow
     /// </summary>
     private Control Cards(List<MRDirectionChoiceData> choices, Action<string>? pressed)
     {
-        var row = new BoxContainer
+        // MR. Up to 4 cards in a row: big milestones of version 2 offer up to 8 rewards.
+        var row = new GridContainer
         {
-            Orientation = BoxContainer.LayoutOrientation.Horizontal,
-            SeparationOverride = 8,
+            Columns = Math.Clamp(choices.Count, 1, 4),
+            HSeparationOverride = 8,
+            VSeparationOverride = 8,
         };
 
         foreach (var choice in choices)

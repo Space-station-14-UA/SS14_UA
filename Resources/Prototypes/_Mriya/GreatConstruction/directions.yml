@@ -1,759 +1,353 @@
-# MR. Direction tree of the "Great Construction" mode, first version (DESIGN.md 5.2, "Гілки першої версії").
-# Thresholds are absolute and the same as the shared ladder (progression.yml), which gives the money.
-# A direction milestone gives the room tasks of that milestone (the rooms to build on the way to the next one)
-# and offers reward variants (options): command picks one of them on the terminal. Kits are in reward_kits.yml.
-# Room factor: core 1.5, neutral 1.0, low priority 0.6.
-# Universal rooms (dorm, medbay, vault, chemistry, science) come with the shared ladder (progression.yml).
-# Complexes (12000): finished rooms joined by doors directly to each other, see station_score.yml.
+# MR. Direction tree of the "Great Construction" mode, version 2 (DESIGN.md 5.2).
+# Thresholds are on the same ladder score as progression.yml and reached in order.
+# offer: command picks exactly one reward (rewards.yml); a reward not picked comes back where it is listed again.
+# After the last milestone mixing starts (progression.yml, mixStep): untaken rewards of the branch are offered again.
+# passiveBonuses: extra score from the moment the direction is chosen (MRPassiveBonusSystem).
 
-# --- Entertainment -------------------------------------------------------------
+# --- Entertainment: 2 crates of wood and a clown locker; wood bonus ---
 - type: mrConstructionDirection
   id: MRDirectionEntertainment
   name: mr-direction-entertainment
   description: mr-direction-entertainment-desc
-  color: "#C04CD8" # MR. Underline of the terminal button.
+  color: "#C04CD8"
   icon:
     sprite: Objects/Fun/Instruments/guitar.rsi
     state: icon
-  advanceSpawns: # MR. Chosen at 1000.
+  advanceSpawns: # MR. Given right when the direction is chosen.
   - CrateMaterialWood
-  milestones:
-  - threshold: 2500 # MR. Bar (core) and kitchen next to it.
-    rooms:
-    - roomType: MRRoomBar
-      factor: 1.5
-    - roomType: MRRoomKitchen
-      factor: 1.0
-    options: # MR. Command picks one on the terminal.
-    - id: bar-kitchen
-      name: mr-option-bar-kitchen
-      description: mr-option-bar-kitchen-desc
-      color: "#E8C547"
-      icon:
-        sprite: Objects/Consumable/Food/Baked/pizza.rsi
-        state: margherita
-      spawns:
-      - MRKitBar
-      - MRKitKitchen
-    - id: bar-party
-      name: mr-option-bar-party
-      description: mr-option-bar-party-desc
-      color: "#4FB7E0"
-      icon:
-        sprite: Objects/Consumable/Drinks/beer.rsi
-        state: icon
-      spawns:
-      - MRKitBar
-      - CrateServiceBarSupply
-      - CrateFunParty
-    - id: grant-1
-      name: mr-option-grant-1
-      description: mr-option-grant-1-desc
-      color: "#5DBB4A"
-      icon:
-        sprite: Objects/Economy/cash.rsi
-        state: cash_5000
-      money: 6000
-  - threshold: 5000 # MR. Power center (universal), then fork: culture or games.
-    rooms:
-    - roomType: MRRoomPower
-      factor: 1.0
-    choices:
-    - MRDirectionEntertainmentCulture
-    - MRDirectionEntertainmentGames
-    options: # MR. Command picks one on the terminal.
-    - id: power-steel
-      name: mr-option-power-steel
-      description: mr-option-power-steel-desc
-      color: "#E8C547"
-      icon:
-        sprite: Objects/Power/power_cells.rsi
-        state: hyper
-      spawns:
-      - MRKitPower
-      - CrateMaterialSteel
-    - id: power-decor
-      name: mr-option-power-decor
-      description: mr-option-power-decor-desc
-      color: "#4FB7E0"
-      icon:
-        sprite: Objects/Materials/Sheets/glass.rsi
-        state: glass_3
-      spawns:
-      - MRKitPower
-      - CrateMaterialGlass
-      - CrateMaterialWood
-    - id: grant-2
-      name: mr-option-grant-2
-      description: mr-option-grant-2-desc
-      color: "#5DBB4A"
-      icon:
-        sprite: Objects/Economy/cash.rsi
-        state: cash_5000
-      money: 8000
-
-- type: mrConstructionDirection
-  id: MRDirectionEntertainmentCulture
-  name: mr-direction-entertainment-culture
-  description: mr-direction-entertainment-culture-desc
-  color: "#8E6CE0" # MR. Underline of the terminal button.
-  icon:
-    sprite: Objects/Misc/books.rsi
-    state: book_icon
-  rooms:
-  - roomType: MRRoomLibrary
-    factor: 1.5
-  - roomType: MRRoomChapel
-    factor: 1.5
-  advanceSpawns: # MR. Library and chapel.
-  - MRKitCulture
-  - CrateServiceBooks
   - CrateMaterialWood
+  - MRLockerClownFilled
+  passiveBonuses: # MR. Wood is worth more: floor inside rooms and wooden objects. Cap 2500.
+  - !type:MRWoodBonus
+    name: mr-bonus-wood
+    cap: 2500
+    tiles: # MR. Extra points for one tile inside a closed room (the tile itself costs 5).
+      FloorWood: 5
+      FloorWoodTile: 5
+      FloorWoodLarge: 5
+    objects: # MR. Extra points per object; children count too.
+    - prototype: ChairWood
+      bonus: 10
+    - prototype: WoodenBench
+      bonus: 10
+    - prototype: TableWood
+      bonus: 15
+    - prototype: TableCounterWood
+      bonus: 15
+    - prototype: Bookshelf
+      bonus: 20
+    - prototype: Dresser
+      bonus: 15
+    - prototype: ShelfWood
+      bonus: 10
+    - prototype: WoodDoor
+      bonus: 20
+    - prototype: WallWood
+      bonus: 3
   milestones:
-  - threshold: 8000 # MR. Theater / concert hall.
-    rooms:
-    - roomType: MRRoomTheater
-      factor: 1.5
-    options: # MR. Command picks one on the terminal.
-    - id: theatre
-      name: mr-option-theatre
-      description: mr-option-theatre-desc
-      color: "#E8C547"
-      icon:
-        sprite: Objects/Fun/Instruments/trumpet.rsi
-        state: icon
-      spawns:
-      - CrateServiceTheatre
-      - CrateFunInstrumentsVariety
-      - MRKitTheater
-    - id: art
-      name: mr-option-art
-      description: mr-option-art-desc
-      color: "#4FB7E0"
-      icon:
-        sprite: Objects/Misc/books.rsi
-        state: book_icon
-      spawns:
-      - CrateFunArtSupplies
-      - CrateServiceBooks
-      - CrateMaterialWood
-    - id: grant-3
-      name: mr-option-grant-3
-      description: mr-option-grant-3-desc
-      color: "#5DBB4A"
-      icon:
-        sprite: Objects/Economy/cash.rsi
-        state: cash_5000
-      money: 10000
-  - threshold: 12000 # MR. Entertainment complex: 3+ profile rooms joined by doors.
-    complexes: [ MRComplexEntertainment ]
-    options: # MR. Command picks one on the terminal.
-    - id: steel-big
-      name: mr-option-steel-big
-      description: mr-option-steel-big-desc
-      color: "#E8C547"
-      icon:
-        sprite: Objects/Materials/Sheets/metal.rsi
-        state: steel_3
-      spawns:
-      - CrateMaterialSteel
-      - CrateMaterialSteel
-    - id: plasteel
-      name: mr-option-plasteel
-      description: mr-option-plasteel-desc
-      color: "#4FB7E0"
-      icon:
-        sprite: Objects/Materials/Sheets/metal.rsi
-        state: plasteel_3
-      spawns:
-      - CrateMaterialPlasteel
-      - CrateMaterialGlass
-    - id: grant-4
-      name: mr-option-grant-4
-      description: mr-option-grant-4-desc
-      color: "#5DBB4A"
-      icon:
-        sprite: Objects/Economy/cash.rsi
-        state: cash_10000
-      money: 15000
+  - threshold: 1500
+    offer:
+    - MRRewardBar
+    - MRRewardCafe
+  - threshold: 1800
+    offer:
+    - MRRewardRecycling
+    - MRRewardService
+  - threshold: 2000
+    offer:
+    - MRRewardBar
+    - MRRewardCafe
+    - MRRewardLibrary
+    - MRRewardChurch
+  - threshold: 2750
+    offer:
+    - MRRewardKnowledgeLarge
+    - MRRewardCorridorsLarge
+  - threshold: 3500
+    offer:
+    - MRRewardTheatre
+    - MRRewardCasino
+    - MRRewardGym
+  - threshold: 4200
+    offer:
+    - MRRewardMaterials
+    - MRRewardCorridors
+  - threshold: 5000
+    offer:
+    - MRRewardTheatre
+    - MRRewardCasino
+    - MRRewardGym
+    - MRRewardNightclub
+    - MRRewardArrival
+    - MRRewardSauna
+  - threshold: 5800
+    offer:
+    - MRRewardJournalist
+    - MRRewardSmallCafe
+    - MRRewardRecycling
+    - MRRewardService
+  - threshold: 6500
+    complexes:
+    - MRComplexEntertainment
+    offer:
+    - MRRewardTheatre
+    - MRRewardCasino
+    - MRRewardGym
+    - MRRewardNightclub
+    - MRRewardArrival
+    - MRRewardSauna
 
-- type: mrConstructionDirection
-  id: MRDirectionEntertainmentGames
-  name: mr-direction-entertainment-games
-  description: mr-direction-entertainment-games-desc
-  color: "#E05C9E" # MR. Underline of the terminal button.
-  icon:
-    sprite: Objects/Fun/dice.rsi
-    state: d6_6
-  advanceSpawns:
-  - MRKitArcade
-  - CrateFunBoardGames
-  rooms:
-  - roomType: MRRoomArcade
-    factor: 1.5
-  milestones:
-  - threshold: 8000 # MR. Theater / concert hall.
-    rooms:
-    - roomType: MRRoomTheater
-      factor: 1.5
-    options: # MR. Command picks one on the terminal.
-    - id: theatre
-      name: mr-option-theatre
-      description: mr-option-theatre-desc
-      color: "#E8C547"
-      icon:
-        sprite: Objects/Fun/Instruments/trumpet.rsi
-        state: icon
-      spawns:
-      - CrateServiceTheatre
-      - CrateFunInstrumentsVariety
-      - MRKitTheater
-    - id: games
-      name: mr-option-games
-      description: mr-option-games-desc
-      color: "#4FB7E0"
-      icon:
-        sprite: Objects/Fun/dice.rsi
-        state: d6_6
-      spawns:
-      - MRKitArcade
-      - CrateFunBoardGames
-      - CrateFunDartsSet
-    - id: grant-3
-      name: mr-option-grant-3
-      description: mr-option-grant-3-desc
-      color: "#5DBB4A"
-      icon:
-        sprite: Objects/Economy/cash.rsi
-        state: cash_5000
-      money: 10000
-  - threshold: 12000 # MR. Entertainment complex: 3+ profile rooms joined by doors.
-    complexes: [ MRComplexEntertainment ]
-
-# --- Engineering ---------------------------------------------------------------
-    options: # MR. Command picks one on the terminal.
-    - id: steel-big
-      name: mr-option-steel-big
-      description: mr-option-steel-big-desc
-      color: "#E8C547"
-      icon:
-        sprite: Objects/Materials/Sheets/metal.rsi
-        state: steel_3
-      spawns:
-      - CrateMaterialSteel
-      - CrateMaterialSteel
-    - id: plasteel
-      name: mr-option-plasteel
-      description: mr-option-plasteel-desc
-      color: "#4FB7E0"
-      icon:
-        sprite: Objects/Materials/Sheets/metal.rsi
-        state: plasteel_3
-      spawns:
-      - CrateMaterialPlasteel
-      - CrateMaterialGlass
-    - id: grant-4
-      name: mr-option-grant-4
-      description: mr-option-grant-4-desc
-      color: "#5DBB4A"
-      icon:
-        sprite: Objects/Economy/cash.rsi
-        state: cash_10000
-      money: 15000
+# --- Engineering: 2 crates of steel and a spare uranium generator; power types bonus ---
 - type: mrConstructionDirection
   id: MRDirectionEngineering
   name: mr-direction-engineering
   description: mr-direction-engineering-desc
-  color: "#EFB341" # MR. Underline of the terminal button.
+  color: "#E8C547"
   icon:
     sprite: Objects/Tools/wrench.rsi
     state: icon
-  advanceSpawns: # MR. Chosen at 1000.
+  advanceSpawns: # MR. Given right when the direction is chosen.
   - CrateMaterialSteel
+  - CrateMaterialSteel
+  - PortableGeneratorSuperPacman
+  passiveBonuses: # MR. +150 for every different type of power generation that works now. No cap.
+  - !type:MRPowerTypesBonus
+    name: mr-bonus-power
+    perType: 150
+    minSupply: 1
+    types:
+    - name: mr-power-type-solar
+      prototypes:
+      - SolarPanel
+      - SolarPanelPlasma
+      - SolarPanelUranium
+    - name: mr-power-type-portable
+      prototypes:
+      - PortableGeneratorPacman
+      - PortableGeneratorSuperPacman
+      - PortableGeneratorJrPacman
+    - name: mr-power-type-ame
+      prototypes:
+      - AmeController
+    - name: mr-power-type-teg
+      prototypes:
+      - TegCenter
+    - name: mr-power-type-singularity
+      prototypes:
+      - RadiationCollector
+    - name: mr-power-type-tesla
+      prototypes:
+      - TeslaCoil
   milestones:
-  - threshold: 2500 # MR. Workshop (core). The autolathe needs a lathe-made board, so it comes in the kit.
-    rooms:
-    - roomType: MRRoomWorkshop
-      factor: 1.5
-    options: # MR. Command picks one on the terminal.
-    - id: workshop-cable
-      name: mr-option-workshop-cable
-      description: mr-option-workshop-cable-desc
-      color: "#E8C547"
-      icon:
-        sprite: Objects/Tools/multitool.rsi
-        state: icon
-      spawns:
-      - MRKitWorkshop
-      - CrateEngineeringCableBulk
-    - id: workshop-tools
-      name: mr-option-workshop-tools
-      description: mr-option-workshop-tools-desc
-      color: "#4FB7E0"
-      icon:
-        sprite: Objects/Tools/wrench.rsi
-        state: icon
-      spawns:
-      - MRKitWorkshop
-      - CrateEngineeringToolbox
-      - CrateEngineeringElectricalSupplies
-    - id: grant-1
-      name: mr-option-grant-1
-      description: mr-option-grant-1-desc
-      color: "#5DBB4A"
-      icon:
-        sprite: Objects/Economy/cash.rsi
-        state: cash_5000
-      money: 6000
-  - threshold: 5000 # MR. Power center (core here), kitchen; then fork: energy or comms.
-    rooms:
-    - roomType: MRRoomPower
-      factor: 1.5
-    - roomType: MRRoomKitchen
-      factor: 1.0
-    choices:
-    - MRDirectionEngineeringEnergy
-    - MRDirectionEngineeringComms
-    options: # MR. Command picks one on the terminal.
-    - id: power-kitchen
-      name: mr-option-power-kitchen
-      description: mr-option-power-kitchen-desc
-      color: "#E8C547"
-      icon:
-        sprite: Objects/Power/power_cells.rsi
-        state: hyper
-      spawns:
-      - MRKitPower
-      - MRKitKitchen
-    - id: power-materials
-      name: mr-option-power-materials
-      description: mr-option-power-materials-desc
-      color: "#4FB7E0"
-      icon:
-        sprite: Objects/Materials/Sheets/metal.rsi
-        state: steel_3
-      spawns:
-      - MRKitPower
-      - CrateMaterialSteel
-      - CrateMaterialGlass
-    - id: grant-2
-      name: mr-option-grant-2
-      description: mr-option-grant-2-desc
-      color: "#5DBB4A"
-      icon:
-        sprite: Objects/Economy/cash.rsi
-        state: cash_5000
-      money: 8000
+  - threshold: 1500
+    offer:
+    - MRRewardSubstations
+    - MRRewardProduction
+  - threshold: 1800
+    offer:
+    - MRRewardRepair
+    - MRRewardEmergency
+  - threshold: 2000
+    offer:
+    - MRRewardAtmos
+    - MRRewardAme
+  - threshold: 2750
+    offer:
+    - MRRewardSolar
+    - MRRewardKnowledgeLarge
+    - MRRewardCorridorsLarge
+    - MRRewardSubstations
+    - MRRewardProduction
+  - threshold: 3500
+    offer:
+    - MRRewardSmes
+    - MRRewardDocks
+  - threshold: 4200
+    offer:
+    - MRRewardWarehouses
+    - MRRewardFortify
+  - threshold: 5000
+    offer:
+    - MRRewardSalvage
+    - MRRewardTeg
+  - threshold: 5800
+    offer:
+    - MRRewardRepair
+    - MRRewardEmergency
+    - MRRewardBackupGenerators
+  - threshold: 6500
+    complexes:
+    - MRComplexEngineering
+    offer:
+    - MRRewardComms
+    - MRRewardAirlocks
+    - MRRewardAnchor
 
-- type: mrConstructionDirection
-  id: MRDirectionEngineeringEnergy
-  name: mr-direction-engineering-energy
-  description: mr-direction-engineering-energy-desc
-  color: "#F2D04B" # MR. Underline of the terminal button.
-  icon:
-    sprite: Objects/Power/power_cells.rsi
-    state: hyper
-  advanceSpawns:
-  - MRKitPower
-  - CrateEngineeringSolar
-  - CrateEngineeringCableHV
-  milestones:
-  - threshold: 8000 # MR. Salvage workshop and the bar (universal, late here).
-    rooms:
-    - roomType: MRRoomSalvage
-      factor: 1.5
-    - roomType: MRRoomBar
-      factor: 1.0
-    options: # MR. Command picks one on the terminal.
-    - id: salvage-bar
-      name: mr-option-salvage-bar
-      description: mr-option-salvage-bar-desc
-      color: "#E8C547"
-      icon:
-        sprite: Objects/Materials/Sheets/metal.rsi
-        state: steel_3
-      spawns:
-      - MRKitSalvage
-      - MRKitBar
-    - id: solar
-      name: mr-option-solar
-      description: mr-option-solar-desc
-      color: "#4FB7E0"
-      icon:
-        sprite: Objects/Power/power_cells.rsi
-        state: hyper
-      spawns:
-      - CrateEngineeringSolar
-      - CrateEngineeringCableHV
-    - id: grant-3
-      name: mr-option-grant-3
-      description: mr-option-grant-3-desc
-      color: "#5DBB4A"
-      icon:
-        sprite: Objects/Economy/cash.rsi
-        state: cash_5000
-      money: 10000
-  - threshold: 12000 # MR. Engineering complex: 3+ engineering rooms joined by doors.
-    complexes: [ MRComplexEngineering ]
-    options: # MR. Command picks one on the terminal.
-    - id: steel-big
-      name: mr-option-steel-big
-      description: mr-option-steel-big-desc
-      color: "#E8C547"
-      icon:
-        sprite: Objects/Materials/Sheets/metal.rsi
-        state: steel_3
-      spawns:
-      - CrateMaterialSteel
-      - CrateMaterialSteel
-    - id: plasteel
-      name: mr-option-plasteel
-      description: mr-option-plasteel-desc
-      color: "#4FB7E0"
-      icon:
-        sprite: Objects/Materials/Sheets/metal.rsi
-        state: plasteel_3
-      spawns:
-      - CrateMaterialPlasteel
-      - CrateMaterialGlass
-    - id: grant-4
-      name: mr-option-grant-4
-      description: mr-option-grant-4-desc
-      color: "#5DBB4A"
-      icon:
-        sprite: Objects/Economy/cash.rsi
-        state: cash_10000
-      money: 15000
-
-- type: mrConstructionDirection
-  id: MRDirectionEngineeringComms
-  name: mr-direction-engineering-comms
-  description: mr-direction-engineering-comms-desc
-  color: "#4FB7E0" # MR. Underline of the terminal button.
-  icon:
-    sprite: Objects/Devices/encryption_keys.rsi
-    state: crypt_gold
-  advanceSpawns:
-  - MRKitTelecom
-  - CrateEngineeringCableBulk
-  rooms:
-  - roomType: MRRoomTelecom
-    factor: 1.5
-  milestones:
-  - threshold: 8000 # MR. Salvage workshop and the bar (universal, late here).
-    rooms:
-    - roomType: MRRoomSalvage
-      factor: 1.5
-    - roomType: MRRoomBar
-      factor: 1.0
-    options: # MR. Command picks one on the terminal.
-    - id: salvage-bar
-      name: mr-option-salvage-bar
-      description: mr-option-salvage-bar-desc
-      color: "#E8C547"
-      icon:
-        sprite: Objects/Materials/Sheets/metal.rsi
-        state: steel_3
-      spawns:
-      - MRKitSalvage
-      - MRKitBar
-    - id: telecom
-      name: mr-option-telecom
-      description: mr-option-telecom-desc
-      color: "#4FB7E0"
-      icon:
-        sprite: Objects/Devices/communication.rsi
-        state: walkietalkie
-      spawns:
-      - MRKitTelecom
-      - CrateEngineeringStationBeaconBundle
-    - id: grant-3
-      name: mr-option-grant-3
-      description: mr-option-grant-3-desc
-      color: "#5DBB4A"
-      icon:
-        sprite: Objects/Economy/cash.rsi
-        state: cash_5000
-      money: 10000
-  - threshold: 12000 # MR. Engineering complex: 3+ engineering rooms joined by doors.
-    complexes: [ MRComplexEngineering ]
-
-# --- Agrarian ------------------------------------------------------------------
-    options: # MR. Command picks one on the terminal.
-    - id: steel-big
-      name: mr-option-steel-big
-      description: mr-option-steel-big-desc
-      color: "#E8C547"
-      icon:
-        sprite: Objects/Materials/Sheets/metal.rsi
-        state: steel_3
-      spawns:
-      - CrateMaterialSteel
-      - CrateMaterialSteel
-    - id: plasteel
-      name: mr-option-plasteel
-      description: mr-option-plasteel-desc
-      color: "#4FB7E0"
-      icon:
-        sprite: Objects/Materials/Sheets/metal.rsi
-        state: plasteel_3
-      spawns:
-      - CrateMaterialPlasteel
-      - CrateMaterialGlass
-    - id: grant-4
-      name: mr-option-grant-4
-      description: mr-option-grant-4-desc
-      color: "#5DBB4A"
-      icon:
-        sprite: Objects/Economy/cash.rsi
-        state: cash_10000
-      money: 15000
+# --- Agrarian: crates of steel and glass, a freezer; cold storage bonus. At 1500 the final choice of the path ---
 - type: mrConstructionDirection
   id: MRDirectionAgrarian
   name: mr-direction-agrarian
   description: mr-direction-agrarian-desc
-  color: "#5DBB4A" # MR. Underline of the terminal button.
+  color: "#5DBB4A"
   icon:
     sprite: Objects/Tools/Hydroponics/hoe.rsi
     state: icon
-  advanceSpawns: # MR. Chosen at 1000.
-  - CrateHydroponicsSeeds
+  advanceSpawns: # MR. Given right when the direction is chosen.
+  - CrateMaterialSteel
+  - CrateMaterialGlass
+  - MRFlatpackGasThermoMachineFreezer
+  passiveBonuses: # MR. Shared by both paths: +20 per cold box or locker (loose ones too), +150 per cold storage room. Cap 1000.
+  - !type:MRColdStorageBonus
+    name: mr-bonus-cold
+    cap: 1000
+    perStorage: 20
+    storages:
+    - LockerFreezerBase
+    - CrateFreezer
+    perRoom: 150
+    roomType: MRRoomColdStorage
   milestones:
-  - threshold: 2500 # MR. Hydroponics (core, 3+ trays) and kitchen.
-    rooms:
-    - roomType: MRRoomHydroponics
-      factor: 1.5
-    - roomType: MRRoomKitchen
-      factor: 1.0
-    options: # MR. Command picks one on the terminal.
-    - id: hydro-kitchen
-      name: mr-option-hydro-kitchen
-      description: mr-option-hydro-kitchen-desc
-      color: "#E8C547"
-      icon:
-        sprite: Objects/Specific/Hydroponics/tomato.rsi
-        state: produce
-      spawns:
-      - MRKitHydroponics
-      - CrateHydroponicsTray
-      - MRKitKitchen
-    - id: hydro-herbs
-      name: mr-option-hydro-herbs
-      description: mr-option-hydro-herbs-desc
-      color: "#4FB7E0"
-      icon:
-        sprite: Objects/Specific/Hydroponics/seeds.rsi
-        state: seed
-      spawns:
-      - MRKitHydroponics
-      - CrateHydroponicsTools
-      - CrateHydroponicsSeedsMedicinal
-    - id: grant-1
-      name: mr-option-grant-1
-      description: mr-option-grant-1-desc
-      color: "#5DBB4A"
-      icon:
-        sprite: Objects/Economy/cash.rsi
-        state: cash_5000
-      money: 6000
-  - threshold: 5000 # MR. Power center (universal), then fork: processing or farm.
-    rooms:
-    - roomType: MRRoomPower
-      factor: 1.0
+  - threshold: 1500 # MR. Final choice of the path: the other one is closed for the round.
+    exclusiveChoice: true
     choices:
-    - MRDirectionAgrarianProcessing
-    - MRDirectionAgrarianFarm
-    options: # MR. Command picks one on the terminal.
-    - id: power-steel
-      name: mr-option-power-steel
-      description: mr-option-power-steel-desc
-      color: "#E8C547"
-      icon:
-        sprite: Objects/Power/power_cells.rsi
-        state: hyper
-      spawns:
-      - MRKitPower
-      - CrateMaterialSteel
-    - id: power-trays
-      name: mr-option-power-trays
-      description: mr-option-power-trays-desc
-      color: "#4FB7E0"
-      icon:
-        sprite: Objects/Specific/Hydroponics/potato.rsi
-        state: produce
-      spawns:
-      - MRKitPower
-      - CrateHydroponicsTray
-    - id: grant-2
-      name: mr-option-grant-2
-      description: mr-option-grant-2-desc
-      color: "#5DBB4A"
-      icon:
-        sprite: Objects/Economy/cash.rsi
-        state: cash_5000
-      money: 8000
+    - MRDirectionAgrarianLivestock
+    - MRDirectionAgrarianCrops
 
+# --- Agrarian path: livestock (chickens and a cow come in two separate crates: the game has no single one) ---
 - type: mrConstructionDirection
-  id: MRDirectionAgrarianProcessing
-  name: mr-direction-agrarian-processing
-  description: mr-direction-agrarian-processing-desc
-  color: "#B88A44" # MR. Underline of the terminal button.
+  id: MRDirectionAgrarianLivestock
+  name: mr-direction-agrarian-livestock
+  description: mr-direction-agrarian-livestock-desc
+  color: "#C8A165"
   icon:
-    sprite: Objects/Consumable/Food/Baked/bread.rsi
-    state: plain
-  advanceSpawns:
-  - MRKitBioprocessing
-  - CrateHydroponicsSeedsExotic
-  rooms:
-  - roomType: MRRoomBioprocessing
-    factor: 1.5
+    sprite: Objects/Tools/Hydroponics/scythe.rsi
+    state: icon
+  advanceMoney: 5000
+  advanceSpawns: # MR. Given right when the direction is chosen.
+  - CrateNPCChicken
+  - CrateNPCCow
+  - CrateMaterialSteel
   milestones:
-  - threshold: 8000 # MR. Cold storage and the bar (universal).
-    rooms:
-    - roomType: MRRoomColdStorage
-      factor: 1.5
-    - roomType: MRRoomBar
-      factor: 1.0
-    options: # MR. Command picks one on the terminal.
-    - id: cold-bar
-      name: mr-option-cold-bar
-      description: mr-option-cold-bar-desc
-      color: "#E8C547"
-      icon:
-        sprite: Objects/Consumable/Drinks/beer.rsi
-        state: icon
-      spawns:
-      - MRKitColdStorage
-      - MRKitBar
-    - id: cooking
-      name: mr-option-cooking
-      description: mr-option-cooking-desc
-      color: "#4FB7E0"
-      icon:
-        sprite: Objects/Consumable/Food/Baked/pizza.rsi
-        state: margherita
-      spawns:
-      - CrateServiceCooking
-      - CrateFoodPizza
-    - id: grant-3
-      name: mr-option-grant-3
-      description: mr-option-grant-3-desc
-      color: "#5DBB4A"
-      icon:
-        sprite: Objects/Economy/cash.rsi
-        state: cash_5000
-      money: 10000
-  - threshold: 12000 # MR. Agro complex: hydroponics + kitchen + bar joined by doors.
-    complexes: [ MRComplexAgro ]
-    options: # MR. Command picks one on the terminal.
-    - id: steel-big
-      name: mr-option-steel-big
-      description: mr-option-steel-big-desc
-      color: "#E8C547"
-      icon:
-        sprite: Objects/Materials/Sheets/metal.rsi
-        state: steel_3
-      spawns:
-      - CrateMaterialSteel
-      - CrateMaterialSteel
-    - id: plasteel
-      name: mr-option-plasteel
-      description: mr-option-plasteel-desc
-      color: "#4FB7E0"
-      icon:
-        sprite: Objects/Materials/Sheets/metal.rsi
-        state: plasteel_3
-      spawns:
-      - CrateMaterialPlasteel
-      - CrateMaterialGlass
-    - id: grant-4
-      name: mr-option-grant-4
-      description: mr-option-grant-4-desc
-      color: "#5DBB4A"
-      icon:
-        sprite: Objects/Economy/cash.rsi
-        state: cash_10000
-      money: 15000
+  - threshold: 1800
+    offer:
+    - MRRewardPenWood
+    - MRRewardKitchen
+  - threshold: 2000
+    offer:
+    - MRRewardPenWood
+    - MRRewardKitchen
+    - MRRewardFarm
+    - MRRewardCoop
+  - threshold: 2750
+    offer:
+    - MRRewardKnowledgeLarge
+    - MRRewardCorridorsLarge
+  - threshold: 3500
+    offer:
+    - MRRewardDairy
+    - MRRewardButcher
+    - MRRewardEggFarm
+    - MRRewardBiotech
+  - threshold: 4200
+    offer:
+    - MRRewardMaterials
+    - MRRewardCorridors
+  - threshold: 5000
+    offer:
+    - MRRewardDairy
+    - MRRewardButcher
+    - MRRewardEggFarm
+    - MRRewardBiotech
+    - MRRewardCheese
+    - MRRewardColdStorage
+    - MRRewardVetChem
+    - MRRewardBiofab
+  - threshold: 5800
+    offer:
+    - MRRewardPenWood
+    - MRRewardKitchen
+    - MRRewardKiosk
+  - threshold: 6500
+    complexes:
+    - MRComplexAgro
+    offer:
+    - MRRewardDairy
+    - MRRewardButcher
+    - MRRewardEggFarm
+    - MRRewardBiotech
+    - MRRewardCheese
+    - MRRewardColdStorage
+    - MRRewardVetChem
+    - MRRewardBiofab
 
+# --- Agrarian path: crops ---
 - type: mrConstructionDirection
-  id: MRDirectionAgrarianFarm
-  name: mr-direction-agrarian-farm
-  description: mr-direction-agrarian-farm-desc
-  color: "#9ACD32" # MR. Underline of the terminal button.
+  id: MRDirectionAgrarianCrops
+  name: mr-direction-agrarian-crops
+  description: mr-direction-agrarian-crops-desc
+  color: "#7FD17F"
   icon:
-    sprite: Objects/Specific/Hydroponics/wheat.rsi
-    state: produce
-  rooms:
-  - roomType: MRRoomFarm
-    factor: 1.5
-  advanceSpawns: # MR. Farm pen.
-  - CrateMaterialWood
-  - CrateHydroponicsSeedsExotic
+    sprite: Objects/Tools/Hydroponics/spade.rsi
+    state: icon
+  advanceMoney: 5000
+  advanceSpawns: # MR. Given right when the direction is chosen.
+  - CrateMaterialGlass
+  - CrateEngineeringSpaceHeater
+  - CrateHydroponicsSeeds
+  - HydroponicsTrayFlatpack
+  - HydroponicsTrayFlatpack
+  - HydroponicsTrayFlatpack
+  - HydroponicsTrayFlatpack
+  - HydroponicsTrayFlatpack
   milestones:
-  - threshold: 8000 # MR. Cold storage and the bar (universal).
-    rooms:
-    - roomType: MRRoomColdStorage
-      factor: 1.5
-    - roomType: MRRoomBar
-      factor: 1.0
-    options: # MR. Command picks one on the terminal.
-    - id: cold-bar
-      name: mr-option-cold-bar
-      description: mr-option-cold-bar-desc
-      color: "#E8C547"
-      icon:
-        sprite: Objects/Consumable/Drinks/beer.rsi
-        state: icon
-      spawns:
-      - MRKitColdStorage
-      - MRKitBar
-    - id: farm-field
-      name: mr-option-farm-field
-      description: mr-option-farm-field-desc
-      color: "#4FB7E0"
-      icon:
-        sprite: Objects/Specific/Hydroponics/wheat.rsi
-        state: produce
-      spawns:
-      - CrateMaterialWood
-      - CrateHydroponicsSeedsExotic
-      - CrateHydroponicsTray
-    - id: grant-3
-      name: mr-option-grant-3
-      description: mr-option-grant-3-desc
-      color: "#5DBB4A"
-      icon:
-        sprite: Objects/Economy/cash.rsi
-        state: cash_5000
-      money: 10000
-  - threshold: 12000 # MR. Agro complex: hydroponics + kitchen + bar joined by doors.
-    complexes: [ MRComplexAgro ]
-    options: # MR. Command picks one on the terminal.
-    - id: steel-big
-      name: mr-option-steel-big
-      description: mr-option-steel-big-desc
-      color: "#E8C547"
-      icon:
-        sprite: Objects/Materials/Sheets/metal.rsi
-        state: steel_3
-      spawns:
-      - CrateMaterialSteel
-      - CrateMaterialSteel
-    - id: plasteel
-      name: mr-option-plasteel
-      description: mr-option-plasteel-desc
-      color: "#4FB7E0"
-      icon:
-        sprite: Objects/Materials/Sheets/metal.rsi
-        state: plasteel_3
-      spawns:
-      - CrateMaterialPlasteel
-      - CrateMaterialGlass
-    - id: grant-4
-      name: mr-option-grant-4
-      description: mr-option-grant-4-desc
-      color: "#5DBB4A"
-      icon:
-        sprite: Objects/Economy/cash.rsi
-        state: cash_10000
-      money: 15000
+  - threshold: 1800
+    offer:
+    - MRRewardWatering
+    - MRRewardKitchen
+  - threshold: 2000
+    offer:
+    - MRRewardWatering
+    - MRRewardKitchen
+    - MRRewardHydroponics
+    - MRRewardSeedStore
+  - threshold: 2750
+    offer:
+    - MRRewardKnowledgeLarge
+    - MRRewardCorridorsLarge
+  - threshold: 3500
+    offer:
+    - MRRewardVegetables
+    - MRRewardSelection
+    - MRRewardHarvest
+    - MRRewardBiotech
+  - threshold: 4200
+    offer:
+    - MRRewardMaterials
+    - MRRewardCorridors
+  - threshold: 5000
+    offer:
+    - MRRewardVegetables
+    - MRRewardSelection
+    - MRRewardHarvest
+    - MRRewardBiotech
+    - MRRewardGreenhouse
+    - MRRewardMutagenLab
+    - MRRewardColdStorageCrops
+    - MRRewardBiofab
+  - threshold: 5800
+    offer:
+    - MRRewardWatering
+    - MRRewardKitchen
+    - MRRewardFlowerKiosk
+  - threshold: 6500
+    complexes:
+    - MRComplexAgro
+    offer:
+    - MRRewardVegetables
+    - MRRewardSelection
+    - MRRewardHarvest
+    - MRRewardBiotech
+    - MRRewardGreenhouse
+    - MRRewardMutagenLab
+    - MRRewardColdStorageCrops
+    - MRRewardBiofab
