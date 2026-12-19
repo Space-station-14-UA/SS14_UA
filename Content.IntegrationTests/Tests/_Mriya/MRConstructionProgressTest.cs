@@ -3,14 +3,17 @@ using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server._Mriya.StationScore;
+using Content.Server.Station.Systems;
 using Content.Shared.Cargo.Components;
 using Content.Shared.GameTicking;
+using Content.Shared.Maps;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests._Mriya;
 
-// MR. Milestones and the direction tree: one-time rewards, advance, fork, end of the ladder, snapshots.
+// MR. Ladder version 2: one reward per milestone, untaken rewards come back, final fork, mixing, passive bonus.
 public sealed class MRConstructionProgressTest : GameTest
 {
     public override PoolSettings PoolSettings => new()
@@ -30,50 +33,93 @@ public sealed class MRConstructionProgressTest : GameTest
   - name: mr-room-equipment-table
     prototypes: [ TableBase ]
 
+- type: mrConstructionReward
+  id: MRTestRewardA
+  name: mr-reward-bar
+  description: mr-reward-bar-desc
+  money: 5
+
+- type: mrConstructionReward
+  id: MRTestRewardB
+  name: mr-reward-cafe
+  description: mr-reward-cafe-desc
+  money: 9
+
+- type: mrConstructionReward
+  id: MRTestRewardC
+  name: mr-reward-theatre
+  description: mr-reward-theatre-desc
+  money: 2
+
+- type: mrConstructionReward
+  id: MRTestRewardD
+  name: mr-reward-nightclub
+  description: mr-reward-nightclub-desc
+  money: 4
+  requires: [ MRTestRewardC ]
+
+- type: mrConstructionReward
+  id: MRTestRewardE
+  name: mr-reward-cleaning
+  description: mr-reward-cleaning-desc
+  money: 10
+
+- type: mrConstructionReward
+  id: MRTestRewardF
+  name: mr-reward-decor
+  description: mr-reward-decor-desc
+  money: 20
+
 - type: mrConstructionDirection
   id: MRTestDirectionA
-  name: mr-direction-engineering
-  description: mr-direction-engineering-desc
+  name: mr-direction-agrarian
+  description: mr-direction-agrarian-desc
   advanceMoney: 50
   rooms:
   - roomType: MRTestProgressRoom
     factor: 2
   milestones:
   - threshold: 15
-    money: 7
-    choices: [ MRTestSubA ]
+    exclusiveChoice: true
+    choices: [ MRTestSubA, MRTestSubB ]
 
 - type: mrConstructionDirection
   id: MRTestSubA
-  name: mr-direction-engineering-energy
-  description: mr-direction-engineering-energy-desc
+  name: mr-direction-agrarian-livestock
+  description: mr-direction-agrarian-livestock-desc
+  advanceMoney: 3
   milestones:
   - threshold: 20
-    money: 3
-    options:
-    - id: small
-      name: mr-option-grant-1
-      description: mr-option-grant-1-desc
-      money: 5
-    - id: big
-      name: mr-option-grant-4
-      description: mr-option-grant-4-desc
-      money: 9
+    offer: [ MRTestRewardA, MRTestRewardB ]
+  - threshold: 22
+    offer: [ MRTestRewardA, MRTestRewardB, MRTestRewardC, MRTestRewardD ]
+
+- type: mrConstructionDirection
+  id: MRTestSubB
+  name: mr-direction-agrarian-crops
+  description: mr-direction-agrarian-crops-desc
+  milestones:
+  - threshold: 20
+    offer: [ MRTestRewardE ]
 
 - type: mrConstructionDirection
   id: MRTestDirectionB
-  name: mr-direction-agrarian
-  description: mr-direction-agrarian-desc
+  name: mr-direction-engineering
+  description: mr-direction-engineering-desc
 
 - type: mrConstructionProgression
   id: MRTestProgression
+  mixStep: 10
+  mixMode: Choice
+  mixChoices: 2
   directions: [ MRTestDirectionA, MRTestDirectionB ]
   milestones:
+  - threshold: 5
+    money: 1
+    offer: [ MRTestRewardE, MRTestRewardF ]
   - threshold: 10
     money: 100
     chooseDirection: true
-  - threshold: 20
-    money: 1000
 
 - type: entity
   id: MRTestProgressStation
@@ -83,15 +129,45 @@ public sealed class MRConstructionProgressTest : GameTest
     config: MRTestProgressScore
   - type: MRConstructionProgress
     progression: MRTestProgression
+
+- type: mrConstructionDirection
+  id: MRTestColdDirection
+  name: mr-direction-agrarian
+  description: mr-direction-agrarian-desc
+  passiveBonuses:
+  - !type:MRColdStorageBonus
+    name: mr-bonus-cold
+    cap: 30
+    perStorage: 20
+    storages: [ LockerFreezer ]
+
+- type: mrConstructionProgression
+  id: MRTestColdProgression
+  directions: [ MRTestColdDirection ]
+  milestones:
+  - threshold: 10
+    chooseDirection: true
+
+- type: entity
+  id: MRTestColdStation
+  parent: BaseStation
+  components:
+  - type: MRStationScore
+    config: MRTestProgressScore
+  - type: MRConstructionProgress
+    progression: MRTestColdProgression
 ";
 
     [SidedDependency(Side.Server)] private MRStationScoreSystem _sScore = default!;
     [SidedDependency(Side.Server)] private MRConstructionProgressSystem _sProgress = default!;
     [SidedDependency(Side.Server)] private IEntityManager _sEntMan = default!;
+    [SidedDependency(Side.Server)] private ITileDefinitionManager _sTileDef = default!;
+    [SidedDependency(Side.Server)] private SharedMapSystem _sMap = default!;
+    [SidedDependency(Side.Server)] private ServerStationSystem _sStation = default!;
 
     [Test]
-    [Description("Rewards are given once and kept; choosing a direction gives an advance and room tasks; branch thresholds are absolute; a fork offers sub-directions; the ladder ends with the branch.")]
-    public async Task DirectionTree()
+    [Description("One reward per milestone; untaken rewards come back; a final fork closes the other path; mixing offers untaken rewards every step until the pool is empty.")]
+    public async Task LadderVersion2()
     {
         await Server.WaitAssertion(() =>
         {
@@ -101,92 +177,162 @@ public sealed class MRConstructionProgressTest : GameTest
             var bank = _sEntMan.GetComponent<StationBankAccountComponent>(station);
             var start = bank.Accounts[bank.PrimaryAccount];
 
-            // MR. Rewards wait on the terminal; take them before checking the account.
+            // MR. Milestone money waits for the button; take it before checking the account.
             int Money()
             {
                 _sProgress.ClaimRewards((station, progress), "test");
                 return bank.Accounts[bank.PrimaryAccount] - start;
             }
 
+            string[] Offered() => _sProgress.GetOfferedRewards(progress).Select(r => r.ID).ToArray();
+
             // MR. A console without access restrictions: anyone may choose.
             var console = _sEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
             var user = _sEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
 
-            _sScore.SetAdminOverride((station, score), 15);
-            Assert.That(progress.Reached, Is.EquivalentTo(new[] { 0 }));
-            Assert.That(progress.PendingRewards, Has.Count.EqualTo(1));
-            Assert.That(bank.Accounts[bank.PrimaryAccount], Is.EqualTo(start), "The reward waits for the button.");
-            Assert.That(progress.PendingChoices, Has.Count.EqualTo(2));
-            Assert.That(Money(), Is.EqualTo(100));
-
-            // MR. Score drops and rises again: nothing is given twice, nothing is taken back.
+            // MR. Base milestone 5: guaranteed money and one of two rewards.
             _sScore.SetAdminOverride((station, score), 5);
+            Assert.That(Offered(), Is.EquivalentTo(new[] { "MRTestRewardE", "MRTestRewardF" }));
+            Assert.That(_sProgress.TryPickOption(station, user, console, "MRTestRewardF"));
+            Assert.That(_sProgress.TryPickOption(station, user, console, "MRTestRewardE"), Is.False, "Exactly one per milestone.");
+            Assert.That(Money(), Is.EqualTo(21));
+
+            // MR. 10: direction choice; dropping and rising again gives nothing twice.
             _sScore.SetAdminOverride((station, score), 15);
-            Assert.That(progress.Reached, Is.EquivalentTo(new[] { 0 }));
-            Assert.That(progress.PendingRewards, Is.Empty);
-            Assert.That(Money(), Is.EqualTo(100));
+            _sScore.SetAdminOverride((station, score), 3);
+            _sScore.SetAdminOverride((station, score), 15);
+            Assert.That(progress.Reached, Is.EquivalentTo(new[] { 0, 1 }));
+            Assert.That(Money(), Is.EqualTo(121));
+            Assert.That(progress.PendingChoices, Has.Count.EqualTo(2));
 
-            Assert.That(_sProgress.TryChooseDirection(station, user, console, "NotADirection"), Is.False);
-            Assert.That(_sProgress.GetRoomFactor(station, "MRTestProgressRoom"), Is.EqualTo(1f));
-
-            // MR. Choose A: advance 50, room task; score 15 already reaches A's fork at 15 (+7).
+            // MR. Choose A: advance 50; its fork at 15 is reached at once and is final.
             Assert.That(_sProgress.TryChooseDirection(station, user, console, "MRTestDirectionA"));
             Assert.That(_sProgress.GetRoomFactor(station, "MRTestProgressRoom"), Is.EqualTo(2f));
-            Assert.That(Money(), Is.EqualTo(157));
-            Assert.That(progress.Active, Is.Null);
-            Assert.That(progress.PendingChoices.Select(p => p.Id), Is.EquivalentTo(new[] { "MRTestSubA" }));
-
-            // MR. The sub-direction's milestone is at 20 (absolute).
+            Assert.That(Money(), Is.EqualTo(171));
+            Assert.That(progress.PendingChoices.Select(p => p.Id), Is.EquivalentTo(new[] { "MRTestSubA", "MRTestSubB" }));
             Assert.That(_sProgress.TryChooseDirection(station, user, console, "MRTestSubA"));
-            Assert.That(progress.Active?.Id, Is.EqualTo("MRTestSubA"));
-            Assert.That(Money(), Is.EqualTo(157));
+            Assert.That(progress.Closed.Select(c => c.Id), Is.EquivalentTo(new[] { "MRTestSubB" }));
+            Assert.That(_sProgress.TryChooseDirection(station, user, console, "MRTestSubB"), Is.False);
+            Assert.That(Money(), Is.EqualTo(174));
 
-            // MR. The "next stage" tab shows the sub-branch milestone at 20 with its two reward variants.
-            var ui = new Content.Shared._Mriya.StationScore.MRStationScoreBoundUserInterfaceState { NextMilestone = 20 };
+            // MR. 20: pick A. The preview of 22 shows the untaken B and C; D needs C first.
+            _sScore.SetAdminOverride((station, score), 20);
+            Assert.That(Offered(), Is.EquivalentTo(new[] { "MRTestRewardA", "MRTestRewardB" }));
+            Assert.That(_sProgress.TryPickOption(station, user, console, "MRTestRewardA"));
+            Assert.That(Money(), Is.EqualTo(179));
+
+            var ui = new Content.Shared._Mriya.StationScore.MRStationScoreBoundUserInterfaceState();
             var uiEvent = new MRStationScoreUiStateEvent(ui);
             _sEntMan.EventBus.RaiseLocalEvent(station, ref uiEvent);
-            Assert.That(ui.NextOptions.Select(o => o.Id), Is.EquivalentTo(new[] { "small", "big" }));
-            Assert.That(ui.NextMoney, Is.EqualTo(1003));
+            Assert.That(ui.NextMilestone, Is.EqualTo(22f));
+            Assert.That(ui.NextOptions.Select(o => o.Id), Is.EquivalentTo(new[] { "MRTestRewardB", "MRTestRewardC" }));
 
-            // MR. 19: below the next milestones, nothing happens.
-            _sScore.SetAdminOverride((station, score), 19);
-            Assert.That(Money(), Is.EqualTo(157));
-
-            // MR. 25: base milestone 20 (+1000) and the sub-branch milestone 20 (+3) finish the branch.
-            _sScore.SetAdminOverride((station, score), 25);
-            Assert.That(Money(), Is.EqualTo(1160));
+            // MR. 22, the last milestone: B came back, A is not offered again.
+            _sScore.SetAdminOverride((station, score), 22);
+            Assert.That(Offered(), Is.EquivalentTo(new[] { "MRTestRewardB", "MRTestRewardC" }));
+            Assert.That(_sProgress.TryPickOption(station, user, console, "MRTestRewardA"), Is.False);
+            Assert.That(_sProgress.TryPickOption(station, user, console, "MRTestRewardC"));
+            Assert.That(Money(), Is.EqualTo(181));
             Assert.That(progress.Active, Is.Null);
+            Assert.That(progress.FinishedBranch?.Id, Is.EqualTo("MRTestSubA"));
+            Assert.That(_sProgress.GetNextMilestone((station, progress)), Is.EqualTo(32f));
 
-            // MR. The sub-branch milestone waits for a reward variant; the pick gives it right away, once.
-            Assert.That(progress.PendingOptions, Has.Count.EqualTo(1));
-            Assert.That(_sProgress.TryPickOption(station, user, console, "missing"), Is.False);
-            Assert.That(_sProgress.TryPickOption(station, user, console, "big"));
-            Assert.That(Money(), Is.EqualTo(1169));
-            Assert.That(progress.PendingOptions, Is.Empty);
-            Assert.That(_sProgress.TryPickOption(station, user, console, "small"), Is.False);
+            // MR. Mixing: every 10 points from 22. Below the step nothing happens.
+            _sScore.SetAdminOverride((station, score), 31);
+            Assert.That(progress.PendingOffers, Is.Empty);
 
-            // MR. History: direction, sub-direction, reward variant.
+            // MR. 32: two random untaken rewards of the branch (B, and D now that C is taken).
+            _sScore.SetAdminOverride((station, score), 32);
+            Assert.That(progress.PendingOffers, Has.Count.EqualTo(1));
+            Assert.That(progress.PendingOffers[0].Mix);
+            Assert.That(Offered(), Is.EquivalentTo(new[] { "MRTestRewardB", "MRTestRewardD" }));
+            Assert.That(_sProgress.TryPickOption(station, user, console, "MRTestRewardD"));
+            Assert.That(Money(), Is.EqualTo(185));
+
+            // MR. 42: only B is left. 52: the pool is empty, mixing stops.
+            _sScore.SetAdminOverride((station, score), 42);
+            Assert.That(Offered(), Is.EquivalentTo(new[] { "MRTestRewardB" }));
+            Assert.That(_sProgress.TryPickOption(station, user, console, "MRTestRewardB"));
+            Assert.That(Money(), Is.EqualTo(194));
+
+            _sScore.SetAdminOverride((station, score), 52);
+            Assert.That(progress.PendingOffers, Is.Empty);
+            Assert.That(progress.MixDone);
+            Assert.That(_sProgress.GetNextMilestone((station, progress)), Is.Null);
+
+            // MR. The score drops and rises again: nothing is given twice, nothing is taken back.
+            _sScore.SetAdminOverride((station, score), 0);
+            _sScore.SetAdminOverride((station, score), 60);
+            Assert.That(progress.PendingOffers, Is.Empty);
+            Assert.That(Money(), Is.EqualTo(194));
+            Assert.That(progress.Taken.Select(t => t.Id), Is.EquivalentTo(new[]
+            {
+                "MRTestRewardA", "MRTestRewardB", "MRTestRewardC", "MRTestRewardD", "MRTestRewardF",
+            }));
+
+            // MR. History: base reward, direction, path, then four branch rewards.
             Assert.That(progress.History.Select(h => h.Kind), Is.EqualTo(new[]
             {
+                "mr-station-score-history-option",
                 "mr-station-score-history-direction",
                 "mr-station-score-history-subdirection",
                 "mr-station-score-history-option",
+                "mr-station-score-history-option",
+                "mr-station-score-history-option",
+                "mr-station-score-history-option",
             }));
 
-            // MR. offerRemainingDirections is off: the ladder ends, B is not offered.
-            Assert.That(progress.PendingChoices, Is.Empty);
-            Assert.That(progress.Chosen, Has.Count.EqualTo(2));
-            Assert.That(_sProgress.GetDirection(station)?.Id, Is.EqualTo("MRTestDirectionA"));
+            // MR. One branch per round: B is never offered.
             Assert.That(_sProgress.TryChooseDirection(station, user, console, "MRTestDirectionB"), Is.False);
-
-            // MR. The first calculation saved a score snapshot for the round summary.
             Assert.That(_sProgress.GetSnapshots(station), Is.Not.Empty);
 
-            // MR. The round summary lists the final score and the chosen path.
             var summary = new RoundEndTextAppendEvent();
             _sEntMan.EventBus.RaiseEvent(EventSource.Local, ref summary);
-            Assert.That(summary.Text, Does.Contain("25"));
+            Assert.That(summary.Text, Does.Contain("60"));
             Assert.That(summary.Text, Does.Contain("→"));
+        });
+    }
+
+    [Test]
+    [Description("The passive bonus of the chosen direction counts loose cold lockers on the station, up to its cap.")]
+    public async Task PassiveBonusCountsColdStorage()
+    {
+        EntityUid station = default;
+
+        await Server.WaitPost(() =>
+        {
+            _sMap.CreateMap(out var mapId);
+            var grid = _sMap.CreateGridEntity(mapId);
+            var steel = new Tile(_sTileDef["FloorSteel"].TileId);
+            for (var x = 0; x < 3; x++)
+            {
+                _sMap.SetTile(grid, new Vector2i(x, 0), steel);
+                _sEntMan.SpawnEntity("LockerFreezer", new EntityCoordinates(grid, x + 0.5f, 0.5f));
+            }
+
+            station = _sEntMan.SpawnEntity("MRTestColdStation", MapCoordinates.Nullspace);
+            _sStation.AddGridToStation(station, grid);
+        });
+
+        await RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            var score = _sEntMan.GetComponent<MRStationScoreComponent>(station);
+            var progress = _sEntMan.GetComponent<MRConstructionProgressComponent>(station);
+
+            _sScore.Recalculate((station, score));
+            var before = score.Score;
+
+            // MR. Reach the choice, choose, then return to the calculated score.
+            _sScore.SetAdminOverride((station, score), 10);
+            Assert.That(_sProgress.ChooseDirection((station, progress), "MRTestColdDirection", "test"));
+            _sScore.SetAdminOverride((station, score), null);
+
+            // MR. 3 lockers x 20 = 60, capped at 30.
+            Assert.That(score.Score - before, Is.EqualTo(30f).Within(0.01f));
+            Assert.That(score.LastResult!.PassiveBonuses, Has.Count.EqualTo(1));
+            Assert.That(score.LastResult.PassiveBonuses[0].Count, Is.EqualTo(3));
         });
     }
 }

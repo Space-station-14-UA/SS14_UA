@@ -224,6 +224,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         var categories = config.Categories.Select(id => _proto.Index(id)).ToList();
         BuildCategoryIndex(config, categories);
         var total = 0f;
+        var enclosedTiles = new Dictionary<string, int>();
 
         foreach (var grid in grids)
         {
@@ -286,8 +287,15 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                 room.Score = score;
                 total += score;
 
-                if (region.Enclosed)
-                    result.Rooms.Add(room);
+                if (!region.Enclosed)
+                    continue;
+
+                result.Rooms.Add(room);
+                foreach (var pos in region.Tiles)
+                {
+                    var type = grid.Tiles[pos];
+                    enclosedTiles[type] = enclosedTiles.GetValueOrDefault(type) + 1;
+                }
             }
 
             // MR. Walls, windows and doors: plain tile price, no multipliers.
@@ -297,6 +305,13 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                     total += Price(type);
             }
         }
+
+        // MR. Passive bonuses of the chosen direction (MRPassiveBonusSystem).
+        var bonus = new MRStationScoreBonusEvent(enclosedTiles, result.Rooms, grids.Select(g => g.Grid.Owner).ToHashSet());
+        RaiseLocalEvent(ent, ref bonus);
+        total += bonus.Bonus;
+        result.PassiveBonus = bonus.Bonus;
+        result.PassiveBonuses = bonus.Lines;
 
         if (ent.Comp.AdminOverride is { } adminScore)
             total = adminScore;

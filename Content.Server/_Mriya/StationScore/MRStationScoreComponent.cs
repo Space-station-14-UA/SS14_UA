@@ -50,6 +50,20 @@ public sealed partial class MRStationScoreConsoleComponent : Component;
 public readonly record struct MRStationScoreCalculatedEvent(float Score);
 
 /// <summary>
+/// MR. Raised on the station during the calculation, before the total is final:
+/// direction bonuses add their points here. <see cref="EnclosedTiles"/> counts tiles of closed rooms by tile id.
+/// </summary>
+[ByRefEvent]
+public record struct MRStationScoreBonusEvent(
+    Dictionary<string, int> EnclosedTiles,
+    List<MRRoomScoreData> Rooms,
+    HashSet<EntityUid> Grids)
+{
+    public float Bonus;
+    public readonly List<MRPassiveBonusData> Lines = new();
+}
+
+/// <summary>
 /// MR. Raised on the station before the terminal state is sent, so other systems can add their data.
 /// </summary>
 [ByRefEvent]
