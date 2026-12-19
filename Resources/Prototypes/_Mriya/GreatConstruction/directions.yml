@@ -125,7 +125,7 @@
       prototypes:
       - PortableGeneratorPacman
       - PortableGeneratorSuperPacman
-      - PortableGeneratorJrPacman
+      # MR. Not counted, by author's decision: RTGs and the small fuel generator J.R.P.A.C.M.A.N.
     - name: mr-power-type-ame
       prototypes:
       - AmeController
