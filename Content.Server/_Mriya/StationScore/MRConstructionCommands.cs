@@ -271,10 +271,114 @@ public sealed partial class MRPickOptionCommand : LocalizedCommands
 
     private IEnumerable<string> Offered(MRConstructionProgressComponent comp)
     {
-        if (comp.PendingOptions.Count == 0)
-            return [];
+        return _entMan.System<MRConstructionProgressSystem>().GetOfferedRewards(comp).Select(r => r.ID);
+    }
+}
 
-        var pending = comp.PendingOptions[0];
-        return _proto.Index(pending.Direction).Milestones[pending.Milestone].Options.Select(o => o.Id);
+/// <summary>
+/// MR. Testing: sets the score to the next goal (base milestone, branch milestone or mix step),
+/// so the milestone happens as in a real round.
+/// </summary>
+[AdminCommand(AdminFlags.Round)]
+public sealed partial class MRNextMilestoneCommand : LocalizedCommands
+{
+    [Dependency] private IEntityManager _entMan = default!;
+
+    public override string Command => "mrnextmilestone";
+
+    public override void Execute(IConsoleShell shell, string argStr, string[] args)
+    {
+        var scores = _entMan.System<MRStationScoreSystem>();
+        var progress = _entMan.System<MRConstructionProgressSystem>();
+        var found = false;
+        var query = _entMan.EntityQueryEnumerator<MRStationScoreComponent, MRConstructionProgressComponent>();
+        while (query.MoveNext(out var uid, out var score, out var comp))
+        {
+            found = true;
+            if (progress.GetNextMilestone((uid, comp)) is not { } next)
+            {
+                shell.WriteError(Loc.GetString("cmd-mrnextmilestone-none"));
+                continue;
+            }
+
+            scores.SetAdminOverride((uid, score), next);
+            shell.WriteLine(Loc.GetString("cmd-mrsetscore-done",
+                ("station", _entMan.ToPrettyString(uid)),
+                ("score", MathF.Round(score.Score))));
+        }
+
+        if (!found)
+            shell.WriteError(Loc.GetString("cmd-mrconstruction-no-station"));
+    }
+}
+
+/// <summary>
+/// MR. Testing: shows the reward pool of the current branch (what mixing takes from),
+/// what is taken, what waits on the terminal, and closed directions.
+/// </summary>
+[AdminCommand(AdminFlags.Round)]
+public sealed partial class MRConstructionPoolCommand : LocalizedCommands
+{
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+
+    public override string Command => "mrconstructionpool";
+
+    public override void Execute(IConsoleShell shell, string argStr, string[] args)
+    {
+        var progress = _entMan.System<MRConstructionProgressSystem>();
+        var found = false;
+        var query = _entMan.EntityQueryEnumerator<MRConstructionProgressComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            found = true;
+            shell.WriteLine(Loc.GetString("cmd-mrconstructionpool-header", ("station", _entMan.ToPrettyString(uid))));
+
+            var waiting = comp.PendingOffers.SelectMany(o => o.Rewards).ToHashSet();
+            if (progress.GetPoolBranch(comp) is { } branch)
+            {
+                shell.WriteLine(Loc.GetString("cmd-mrconstructionpool-branch",
+                    ("branch", Loc.GetString(_proto.Index(branch).Name)),
+                    ("mix", comp.MixReached),
+                    ("done", comp.MixDone ? 1 : 0)));
+
+                foreach (var id in progress.GetBranchPool(branch))
+                {
+                    var reward = _proto.Index(id);
+                    var status = progress.IsTaken(comp, id) ? "taken"
+                        : !progress.IsAvailable(comp, id) ? "locked"
+                        : waiting.Contains(id) ? "waiting"
+                        : "free";
+                    shell.WriteLine(Loc.GetString("cmd-mrconstructionpool-row",
+                        ("status", status),
+                        ("id", id.Id),
+                        ("name", Loc.GetString(reward.Name)),
+                        ("money", reward.Money)));
+                }
+            }
+            else
+            {
+                shell.WriteLine(Loc.GetString("cmd-mrconstructionpool-no-branch"));
+            }
+
+            shell.WriteLine(Loc.GetString("cmd-mrconstructionpool-taken",
+                ("list", comp.Taken.Count > 0 ? string.Join(", ", comp.Taken.Select(t => t.Id)) : "-")));
+
+            for (var i = 0; i < comp.PendingOffers.Count; i++)
+            {
+                var offer = comp.PendingOffers[i];
+                shell.WriteLine(Loc.GetString("cmd-mrconstructionpool-offer",
+                    ("number", i + 1),
+                    ("threshold", MathF.Round(offer.Threshold)),
+                    ("mix", offer.Mix ? 1 : 0),
+                    ("list", string.Join(", ", offer.Rewards.Where(r => progress.IsAvailable(comp, r)).Select(r => r.Id)))));
+            }
+
+            shell.WriteLine(Loc.GetString("cmd-mrconstructionpool-closed",
+                ("list", comp.Closed.Count > 0 ? string.Join(", ", comp.Closed.Select(c => c.Id)) : "-")));
+        }
+
+        if (!found)
+            shell.WriteError(Loc.GetString("cmd-mrconstruction-no-station"));
     }
 }

@@ -61,6 +61,17 @@ public sealed class MRStationScoreBoundUserInterfaceState : BoundUserInterfaceSt
     public float OptionThreshold;
 
     /// <summary>
+    /// MR. True if the waiting choice is a random mix after the last milestone of the branch.
+    /// </summary>
+    public bool OptionIsMix;
+
+    /// <summary>
+    /// MR. Passive bonuses of the chosen direction, already included in <see cref="Score"/>.
+    /// </summary>
+    public float PassiveBonus;
+    public List<MRPassiveBonusData> PassiveBonuses = new();
+
+    /// <summary>
     /// MR. Preview of the next milestone (tab "next stage"): base money, room tasks,
     /// reward variants and directions that will be offered there.
     /// </summary>
@@ -104,6 +115,18 @@ public sealed class MRStationScoreBoundUserInterfaceState : BoundUserInterfaceSt
     /// MR. Not empty while the crew has to choose a direction.
     /// </summary>
     public List<MRDirectionChoiceData> DirectionChoices = new();
+}
+
+/// <summary>
+/// MR. One passive bonus line: points now and the cap (0 = no cap).
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class MRPassiveBonusData
+{
+    public string Name = string.Empty;
+    public float Value;
+    public float Cap;
+    public int Count;
 }
 
 [Serializable, NetSerializable]

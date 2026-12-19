@@ -10,6 +10,7 @@ using Content.Shared.GameTicking;
 using Content.Shared.Popups;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Utility;
 
 namespace Content.Server._Mriya.StationScore;
@@ -30,6 +31,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     [Dependency] private ServerStationSystem _station = default!;
     [Dependency] private AccessReaderSystem _access = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     private static readonly Color AnnouncementColor = Color.Gold;
 
@@ -77,6 +79,72 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     public IReadOnlyCollection<ProtoId<MRRoomComplexPrototype>> GetComplexes(EntityUid station)
     {
         return TryComp<MRConstructionProgressComponent>(station, out var comp) ? comp.Complexes : [];
+    }
+
+    /// <summary>
+    /// MR. The score milestones are measured against. The one place where the start value
+    /// of the station will be subtracted later (DESIGN.md 4.1, not done yet).
+    /// </summary>
+    public float GetLadderScore(EntityUid station, float score)
+    {
+        return score;
+    }
+
+    public bool IsTaken(MRConstructionProgressComponent comp, ProtoId<MRConstructionRewardPrototype> id)
+    {
+        return comp.Taken.Contains(id);
+    }
+
+    /// <summary>
+    /// MR. Reward can be given now: not taken yet and everything it requires is taken.
+    /// </summary>
+    public bool IsAvailable(MRConstructionProgressComponent comp, ProtoId<MRConstructionRewardPrototype> id)
+    {
+        if (comp.Taken.Contains(id) || !_proto.TryIndex(id, out var reward))
+            return false;
+
+        return reward.Requires.All(comp.Taken.Contains);
+    }
+
+    /// <summary>
+    /// MR. All rewards listed on the milestones of a branch, in order, without repeats.
+    /// This is the pool that mixing takes from.
+    /// </summary>
+    public List<ProtoId<MRConstructionRewardPrototype>> GetBranchPool(ProtoId<MRConstructionDirectionPrototype> branch)
+    {
+        var pool = new List<ProtoId<MRConstructionRewardPrototype>>();
+        foreach (var milestone in _proto.Index(branch).Milestones)
+        {
+            foreach (var id in milestone.Offer)
+            {
+                if (!pool.Contains(id))
+                    pool.Add(id);
+            }
+        }
+
+        return pool;
+    }
+
+    /// <summary>
+    /// MR. The branch whose pool is used now: the active one, or the last finished one.
+    /// </summary>
+    public ProtoId<MRConstructionDirectionPrototype>? GetPoolBranch(MRConstructionProgressComponent comp)
+    {
+        return comp.Active ?? comp.FinishedBranch;
+    }
+
+    /// <summary>
+    /// MR. Rewards of the first waiting offer that can still be picked.
+    /// </summary>
+    public List<MRConstructionRewardPrototype> GetOfferedRewards(MRConstructionProgressComponent comp)
+    {
+        if (comp.PendingOffers.Count == 0)
+            return [];
+
+        return comp.PendingOffers[0].Rewards
+            .Where(id => IsAvailable(comp, id))
+            .Select(id => _proto.Index(id))
+            .ToList();
     }
 
     public IReadOnlyList<MRConstructionLogEntry> GetLog(EntityUid station)
@@ -145,7 +213,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     /// </summary>
     public bool TryPickOption(EntityUid station, EntityUid user, EntityUid console, string option)
     {
-        if (!TryComp<MRConstructionProgressComponent>(station, out var comp) || comp.PendingOptions.Count == 0)
+        if (!TryComp<MRConstructionProgressComponent>(station, out var comp) || comp.PendingOffers.Count == 0)
             return false;
 
         if (!_access.IsAllowed(user, console))
@@ -162,25 +230,67 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     /// </summary>
     public bool PickOption(Entity<MRConstructionProgressComponent> ent, string option, string who)
     {
-        if (ent.Comp.PendingOptions.Count == 0)
+        if (ent.Comp.PendingOffers.Count == 0)
             return false;
 
-        var pending = ent.Comp.PendingOptions[0];
-        var milestone = _proto.Index(pending.Direction).Milestones[pending.Milestone];
-        var picked = milestone.Options.FirstOrDefault(o => o.Id == option);
+        var pending = ent.Comp.PendingOffers[0];
+        var picked = GetOfferedRewards(ent.Comp).FirstOrDefault(r => r.ID == option);
         if (picked == null)
             return false;
 
-        ent.Comp.PendingOptions.RemoveAt(0);
-        GiveReward(ent, picked.Money, picked.Spawns);
-        OfferRooms(ent.Comp, picked.Rooms);
-
-        var name = Loc.GetString(picked.Name);
-        AddHistory(ent, "mr-station-score-history-option", picked.Name, picked.Color, picked.Icon, who, pending.Threshold);
-        AddLog(ent, Loc.GetString("mr-construction-log-option",
-            ("threshold", MathF.Round(pending.Threshold)), ("option", name), ("user", who)));
-        Announce(ent, Loc.GetString("mr-construction-announce-option", ("option", name)));
+        // MR. Exactly one per offer; the others stay untaken and come back where they are listed again.
+        ent.Comp.PendingOffers.RemoveAt(0);
+        TakeReward(ent, picked, who, pending.Threshold);
+        PruneOffers(ent);
         return true;
+    }
+
+    /// <summary>
+    /// MR. Gives a reward: money, crates, room tasks; marks it taken so it never comes again.
+    /// </summary>
+    private void TakeReward(Entity<MRConstructionProgressComponent> ent,
+        MRConstructionRewardPrototype reward,
+        string who,
+        float threshold)
+    {
+        ent.Comp.Taken.Add(reward.ID);
+        GiveReward(ent, reward.Money, reward.Spawns);
+        OfferRooms(ent.Comp, reward.Rooms);
+
+        var name = Loc.GetString(reward.Name);
+        AddHistory(ent, "mr-station-score-history-option", reward.Name, reward.Color, reward.Icon, who, threshold);
+        AddLog(ent, Loc.GetString("mr-construction-log-option",
+            ("threshold", MathF.Round(threshold)), ("option", name), ("user", who), ("money", reward.Money)));
+        Announce(ent, Loc.GetString("mr-construction-announce-option", ("option", name), ("money", reward.Money)));
+    }
+
+    /// <summary>
+    /// MR. Drops waiting offers that have nothing left to pick (all taken somewhere else).
+    /// </summary>
+    private void PruneOffers(Entity<MRConstructionProgressComponent> ent)
+    {
+        ent.Comp.PendingOffers.RemoveAll(o => !o.Rewards.Any(id => IsAvailable(ent.Comp, id)));
+    }
+
+    /// <summary>
+    /// MR. Queues the rewards of a milestone for command to pick one. Nothing is queued if all were taken.
+    /// </summary>
+    private void AddOffer(Entity<MRConstructionProgressComponent> ent,
+        float threshold,
+        List<ProtoId<MRConstructionRewardPrototype>> rewards,
+        bool mix)
+    {
+        if (rewards.Count == 0)
+            return;
+
+        if (!rewards.Any(id => IsAvailable(ent.Comp, id)))
+        {
+            AddLog(ent, Loc.GetString("mr-construction-log-offer-empty", ("threshold", MathF.Round(threshold))));
+            return;
+        }
+
+        ent.Comp.PendingOffers.Add(new MRPendingOffer(threshold, rewards.ToList(), mix));
+        Announce(ent, Loc.GetString(mix ? "mr-construction-announce-mix" : "mr-construction-announce-options"));
     }
 
     /// <summary>
@@ -198,10 +308,21 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         var threshold = TryComp<MRStationScoreComponent>(station, out var current) ? current.Score : 0f;
         AddHistory(ent, kind, proto.Name, proto.Color, proto.Icon, who, threshold);
 
+        // MR. Final fork: the paths not chosen are closed for the whole round.
+        if (comp.PendingExclusive)
+        {
+            foreach (var other in comp.PendingChoices)
+            {
+                if (other != proto.ID)
+                    comp.Closed.Add(other);
+            }
+        }
+
         comp.Chosen.Add(proto.ID);
         comp.Active = proto.ID;
         comp.ActiveReached.Clear();
         comp.PendingChoices.Clear();
+        comp.PendingExclusive = false;
 
         // MR. Development vector: the advance comes right away, together with the room tasks.
         GiveReward(station, proto.AdvanceMoney, proto.AdvanceSpawns);
@@ -215,7 +336,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
 
         // MR. The score may already be above the first milestones of the branch.
         if (TryComp<MRStationScoreComponent>(station, out var score))
-            CheckBranch(ent, score.Score);
+            CheckBranch(ent, GetLadderScore(station, score.Score));
 
         return true;
     }
@@ -238,8 +359,12 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     private void OnScoreCalculated(Entity<MRConstructionProgressComponent> ent, ref MRStationScoreCalculatedEvent args)
     {
         TakeSnapshot(ent, args.Score);
-        CheckBase(ent, args.Score);
-        CheckBranch(ent, args.Score);
+
+        // MR. Every threshold is compared with one value (see GetLadderScore).
+        var score = GetLadderScore(ent, args.Score);
+        CheckBase(ent, score);
+        CheckBranch(ent, score);
+        CheckMix(ent, score);
     }
 
     /// <summary>
@@ -340,6 +465,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             // MR. Mark first: the reward is given exactly once.
             ent.Comp.Reached.Add(i);
             ReachMilestone(ent, milestone, milestone.Threshold);
+            AddOffer(ent, milestone.Threshold, milestone.Offer, mix: false);
 
             if (milestone.ChooseDirection
                 && ent.Comp.Chosen.Count == 0
@@ -358,7 +484,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         var direction = _proto.Index(active);
         if (direction.Milestones.Count == 0)
         {
-            FinishBranch(ent, direction);
+            FinishBranch(ent, direction, score);
             return;
         }
 
@@ -374,41 +500,57 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             ent.Comp.ActiveReached.Add(i);
             ReachMilestone(ent, milestone, milestone.Threshold, branch: true);
 
-            // MR. Reward variants: command picks one on the terminal.
-            if (milestone.Options.Count > 0)
-            {
-                ent.Comp.PendingOptions.Add(new MRPendingOptions(active, i, milestone.Threshold));
-                Announce(ent, Loc.GetString("mr-construction-announce-options"));
-            }
+            // MR. Rewards: command picks exactly one on the terminal.
+            AddOffer(ent, milestone.Threshold, milestone.Offer, mix: false);
 
-            var choices = milestone.Choices.Where(c => !ent.Comp.Chosen.Contains(c)).ToList();
+            var choices = milestone.Choices
+                .Where(c => !ent.Comp.Chosen.Contains(c) && !ent.Comp.Closed.Contains(c))
+                .ToList();
             if (choices.Count > 0)
             {
                 // MR. Fork: wait for the crew to choose how to continue.
                 ent.Comp.Active = null;
                 OfferChoices(ent, choices, "mr-construction-announce-fork");
+                ent.Comp.PendingExclusive = milestone.ExclusiveChoice;
                 return;
             }
 
             if (i == direction.Milestones.Count - 1)
             {
-                FinishBranch(ent, direction);
+                FinishBranch(ent, direction, milestone.Threshold);
                 return;
             }
         }
     }
 
-    private void FinishBranch(Entity<MRConstructionProgressComponent> ent, MRConstructionDirectionPrototype direction)
+    private void FinishBranch(Entity<MRConstructionProgressComponent> ent,
+        MRConstructionDirectionPrototype direction,
+        float threshold)
     {
         ent.Comp.Active = null;
+
+        // MR. Mixing starts counting from the last milestone of this branch.
+        ent.Comp.FinishedBranch = direction.ID;
+        ent.Comp.FinishedAt = threshold;
+        ent.Comp.MixReached = 0;
+        ent.Comp.MixDone = false;
 
         var name = Loc.GetString(direction.Name);
         AddLog(ent, Loc.GetString("mr-construction-log-branch-finished", ("direction", name)));
 
-        if (_proto.Index(ent.Comp.Progression).OfferRemainingDirections)
+        var progression = _proto.Index(ent.Comp.Progression);
+        if (progression.OfferRemainingDirections)
         {
             Announce(ent, Loc.GetString("mr-construction-announce-branch-finished", ("direction", name)));
             OfferMainDirections(ent);
+            return;
+        }
+
+        // MR. Version 2: the branch goes on with mixing of untaken rewards.
+        if (progression.MixStep > 0)
+        {
+            Announce(ent, Loc.GetString("mr-construction-announce-mix-start",
+                ("direction", name), ("step", MathF.Round(progression.MixStep))));
             return;
         }
 
@@ -417,10 +559,56 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         Announce(ent, Loc.GetString("mr-construction-announce-all-done"));
     }
 
+    /// <summary>
+    /// MR. After the last milestone of the branch: every MixStep points one more reward from the
+    /// branch pool (not taken yet). Each step fires once; the pool running dry stops it.
+    /// </summary>
+    private void CheckMix(Entity<MRConstructionProgressComponent> ent, float score)
+    {
+        var progression = _proto.Index(ent.Comp.Progression);
+        if (ent.Comp.Active != null
+            || ent.Comp.FinishedBranch is not { } branch
+            || ent.Comp.MixDone
+            || progression.MixStep <= 0)
+            return;
+
+        while (score >= ent.Comp.FinishedAt + progression.MixStep * (ent.Comp.MixReached + 1))
+        {
+            ent.Comp.MixReached++;
+            var threshold = ent.Comp.FinishedAt + progression.MixStep * ent.Comp.MixReached;
+
+            // MR. Rewards already waiting in another offer are not mixed in again.
+            var waiting = ent.Comp.PendingOffers.SelectMany(o => o.Rewards).ToHashSet();
+            var pool = GetBranchPool(branch)
+                .Where(id => IsAvailable(ent.Comp, id) && !waiting.Contains(id))
+                .ToList();
+
+            if (pool.Count == 0)
+            {
+                ent.Comp.MixDone = true;
+                AddLog(ent, Loc.GetString("mr-construction-log-mix-empty"));
+                Announce(ent, Loc.GetString("mr-construction-announce-mix-empty"));
+                return;
+            }
+
+            _random.Shuffle(pool);
+            if (progression.MixMode == MRMixMode.Direct)
+            {
+                TakeReward(ent, _proto.Index(pool[0]), Loc.GetString("mr-construction-mix-who"), threshold);
+                PruneOffers(ent);
+                continue;
+            }
+
+            AddOffer(ent, threshold, pool.Take(Math.Max(1, progression.MixChoices)).ToList(), mix: true);
+        }
+    }
+
     private void OfferMainDirections(Entity<MRConstructionProgressComponent> ent)
     {
         var progression = _proto.Index(ent.Comp.Progression);
-        var remaining = progression.Directions.Where(d => !ent.Comp.Chosen.Contains(d)).ToList();
+        var remaining = progression.Directions
+            .Where(d => !ent.Comp.Chosen.Contains(d) && !ent.Comp.Closed.Contains(d))
+            .ToList();
 
         if (remaining.Count == 0)
         {
@@ -437,6 +625,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         string announcement)
     {
         ent.Comp.PendingChoices = choices;
+        ent.Comp.PendingExclusive = false;
         Announce(ent, Loc.GetString(announcement));
     }
 
@@ -463,7 +652,10 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         }
 
         AddLog(ent, Loc.GetString("mr-construction-log-milestone", ("threshold", rounded), ("money", milestone.Money)));
-        Announce(ent, Loc.GetString("mr-construction-announce-milestone", ("threshold", rounded)));
+
+        // MR. A milestone with rewards to pick announces the pick instead.
+        if (milestone.Money != 0 || milestone.Spawns.Count > 0)
+            Announce(ent, Loc.GetString("mr-construction-announce-milestone", ("threshold", rounded)));
     }
 
     private void GiveReward(EntityUid station, int money, List<EntProtoId> spawns)
@@ -491,6 +683,51 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         }
     }
 
+    /// <summary>
+    /// MR. Next goal: the closest of the next base milestone and the next branch milestone;
+    /// after the branch, the next mix step. Null when nothing is left.
+    /// </summary>
+    public float? GetNextMilestone(Entity<MRConstructionProgressComponent> ent)
+    {
+        var progression = _proto.Index(ent.Comp.Progression);
+        float? next = null;
+        for (var i = 0; i < progression.Milestones.Count; i++)
+        {
+            if (ent.Comp.Reached.Contains(i))
+                continue;
+
+            next = progression.Milestones[i].Threshold;
+            break;
+        }
+
+        if (ent.Comp.Active is { } active)
+        {
+            var direction = _proto.Index(active);
+            for (var i = 0; i < direction.Milestones.Count; i++)
+            {
+                if (ent.Comp.ActiveReached.Contains(i))
+                    continue;
+
+                var threshold = direction.Milestones[i].Threshold;
+                if (next == null || threshold < next)
+                    next = threshold;
+                break;
+            }
+        }
+
+        // MR. After the branch: the next mix step is the goal.
+        if (next == null
+            && ent.Comp.Active == null
+            && ent.Comp.FinishedBranch != null
+            && !ent.Comp.MixDone
+            && progression.MixStep > 0)
+        {
+            next = ent.Comp.FinishedAt + progression.MixStep * (ent.Comp.MixReached + 1);
+        }
+
+        return next;
+    }
+
     private void OnUiState(Entity<MRConstructionProgressComponent> ent, ref MRStationScoreUiStateEvent args)
     {
         var state = args.State;
@@ -508,13 +745,15 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
 
         state.OptionChoices.Clear();
         state.OptionThreshold = 0f;
-        if (ent.Comp.PendingOptions.Count > 0)
+        state.OptionIsMix = false;
+        if (ent.Comp.PendingOffers.Count > 0)
         {
-            var pending = ent.Comp.PendingOptions[0];
+            var pending = ent.Comp.PendingOffers[0];
             state.OptionThreshold = pending.Threshold;
-            foreach (var option in _proto.Index(pending.Direction).Milestones[pending.Milestone].Options)
+            state.OptionIsMix = pending.Mix;
+            foreach (var reward in GetOfferedRewards(ent.Comp))
             {
-                state.OptionChoices.Add(OptionData(option));
+                state.OptionChoices.Add(OptionData(reward));
             }
         }
 
@@ -533,31 +772,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             });
         }
 
-        // MR. Next goal: the closest of the next base milestone and the next branch milestone.
-        state.NextMilestone = null;
-        for (var i = 0; i < progression.Milestones.Count; i++)
-        {
-            if (ent.Comp.Reached.Contains(i))
-                continue;
-
-            state.NextMilestone = progression.Milestones[i].Threshold;
-            break;
-        }
-
-        if (ent.Comp.Active is { } active)
-        {
-            var direction = _proto.Index(active);
-            for (var i = 0; i < direction.Milestones.Count; i++)
-            {
-                if (ent.Comp.ActiveReached.Contains(i))
-                    continue;
-
-                var threshold = direction.Milestones[i].Threshold;
-                if (state.NextMilestone == null || threshold < state.NextMilestone)
-                    state.NextMilestone = threshold;
-                break;
-            }
-        }
+        state.NextMilestone = GetNextMilestone(ent);
 
         state.DirectionPath = ent.Comp.Chosen.Select(d => _proto.Index(d).Name.Id).ToList();
 
@@ -629,6 +844,8 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
                 });
             }
 
+            AddNextOffers(ent.Comp, milestone, state);
+
             if (milestone.ChooseDirection && ent.Comp.Chosen.Count == 0)
             {
                 foreach (var id in progression.Directions)
@@ -668,12 +885,9 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
                 });
             }
 
-            foreach (var option in milestone.Options)
-            {
-                state.NextOptions.Add(OptionData(option));
-            }
+            AddNextOffers(ent.Comp, milestone, state);
 
-            foreach (var id in milestone.Choices.Where(c => !ent.Comp.Chosen.Contains(c)))
+            foreach (var id in milestone.Choices.Where(c => !ent.Comp.Chosen.Contains(c) && !ent.Comp.Closed.Contains(c)))
             {
                 state.NextDirections.Add(DirectionData(_proto.Index(id)));
             }
@@ -696,11 +910,25 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         };
     }
 
-    private static MRDirectionChoiceData OptionData(MRMilestoneOption option)
+    /// <summary>
+    /// MR. Preview: rewards of the milestone that could be picked now.
+    /// </summary>
+    private void AddNextOffers(MRConstructionProgressComponent comp,
+        MRConstructionMilestone milestone,
+        MRStationScoreBoundUserInterfaceState state)
+    {
+        foreach (var id in milestone.Offer)
+        {
+            if (IsAvailable(comp, id))
+                state.NextOptions.Add(OptionData(_proto.Index(id)));
+        }
+    }
+
+    private static MRDirectionChoiceData OptionData(MRConstructionRewardPrototype option)
     {
         return new MRDirectionChoiceData
         {
-            Id = option.Id,
+            Id = option.ID,
             Name = option.Name,
             Description = option.Description,
             Color = option.Color,

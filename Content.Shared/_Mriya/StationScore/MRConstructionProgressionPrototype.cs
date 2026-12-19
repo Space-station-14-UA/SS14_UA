@@ -45,6 +45,28 @@ public sealed partial class MRConstructionProgressionPrototype : IPrototype
     /// </summary>
     [DataField]
     public TimeSpan SnapshotInterval = TimeSpan.FromMinutes(5);
+
+    /// <summary>
+    /// MR. After the last milestone of a branch: every this many points (counted from that milestone)
+    /// a reward of the branch that was not taken yet is mixed in. 0 turns mixing off.
+    /// </summary>
+    [DataField]
+    public float MixStep = 1000f;
+
+    /// <summary>
+    /// MR. Choice: command picks one of <see cref="MixChoices"/> random rewards. Direct: one random reward comes at once.
+    /// </summary>
+    [DataField]
+    public MRMixMode MixMode = MRMixMode.Choice;
+
+    [DataField]
+    public int MixChoices = 3;
+}
+
+public enum MRMixMode : byte
+{
+    Choice,
+    Direct,
 }
 
 [DataDefinition]
@@ -93,23 +115,30 @@ public sealed partial class MRConstructionMilestone
     public List<ProtoId<MRConstructionDirectionPrototype>> Choices = new();
 
     /// <summary>
-    /// MR. Direction milestones only: reward variants, command picks one of them on the terminal.
+    /// MR. Final fork: the directions not chosen are closed for the whole round
+    /// (their milestones, rewards and mixing are never offered).
     /// </summary>
     [DataField]
-    public List<MRMilestoneOption> Options = new();
+    public bool ExclusiveChoice = true;
+
+    /// <summary>
+    /// MR. Rewards offered here; command picks exactly one on the terminal. Rewards already taken
+    /// (or whose <see cref="MRConstructionRewardPrototype.Requires"/> are not taken) are left out,
+    /// so a reward not picked comes back wherever it is listed again.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<MRConstructionRewardPrototype>> Offer = new();
 }
 
 /// <summary>
-/// MR. One reward variant of a direction milestone, shown on the terminal as a big button.
+/// MR. A reward that can be offered at milestones (one of several cards on the terminal).
+/// The same reward can be listed at several milestones; it is given only once per round.
 /// </summary>
-[DataDefinition]
-public sealed partial class MRMilestoneOption
+[Prototype("mrConstructionReward")]
+public sealed partial class MRConstructionRewardPrototype : IPrototype
 {
-    /// <summary>
-    /// MR. Unique within its milestone.
-    /// </summary>
-    [DataField(required: true)]
-    public string Id = string.Empty;
+    [IdDataField]
+    public string ID { get; private set; } = default!;
 
     [DataField(required: true)]
     public LocId Name;
@@ -124,22 +153,28 @@ public sealed partial class MRMilestoneOption
     public SpriteSpecifier? Icon;
 
     /// <summary>
-    /// MR. Money added to the station cargo account when picked.
+    /// MR. Money added to the station cargo account when taken.
     /// </summary>
     [DataField]
     public int Money;
 
     /// <summary>
-    /// MR. Entities spawned at the reward point when picked.
+    /// MR. Entities spawned at the reward point when taken. Repeat an id to spawn it several times.
     /// </summary>
     [DataField]
     public List<EntProtoId> Spawns = new();
 
     /// <summary>
-    /// MR. Extra room tasks of this variant.
+    /// MR. Room tasks (bonus multipliers) that come with this reward. Not a requirement to build the room.
     /// </summary>
     [DataField]
     public List<MRRoomOffer> Rooms = new();
+
+    /// <summary>
+    /// MR. Offered only after all of these were taken (the second room of a big branch needs the first).
+    /// </summary>
+    [DataField]
+    public List<ProtoId<MRConstructionRewardPrototype>> Requires = new();
 }
 
 /// <summary>
@@ -206,4 +241,10 @@ public sealed partial class MRConstructionDirectionPrototype : IPrototype
     /// </summary>
     [DataField]
     public List<MRConstructionMilestone> Milestones = new();
+
+    /// <summary>
+    /// MR. Passive score bonuses that work from the moment this direction is chosen.
+    /// </summary>
+    [DataField]
+    public List<MRPassiveBonus> PassiveBonuses = new();
 }

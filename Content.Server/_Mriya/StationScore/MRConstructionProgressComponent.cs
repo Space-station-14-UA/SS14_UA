@@ -80,10 +80,46 @@ public sealed partial class MRConstructionProgressComponent : Component
     public List<MRPendingReward> PendingRewards = new();
 
     /// <summary>
-    /// MR. Direction milestones whose reward variant was not picked yet, oldest first.
+    /// MR. Milestones (and mixes) whose reward command has not picked yet, oldest first.
     /// </summary>
     [ViewVariables]
-    public List<MRPendingOptions> PendingOptions = new();
+    public List<MRPendingOffer> PendingOffers = new();
+
+    /// <summary>
+    /// MR. Rewards already given this round: never offered or given again.
+    /// </summary>
+    [ViewVariables]
+    public HashSet<ProtoId<MRConstructionRewardPrototype>> Taken = new();
+
+    /// <summary>
+    /// MR. Directions closed by a final fork (the agrarian path not chosen).
+    /// </summary>
+    [ViewVariables]
+    public HashSet<ProtoId<MRConstructionDirectionPrototype>> Closed = new();
+
+    /// <summary>
+    /// MR. The pending fork is final: the directions not chosen get closed.
+    /// </summary>
+    [ViewVariables]
+    public bool PendingExclusive;
+
+    /// <summary>
+    /// MR. Last finished branch and the threshold of its last milestone: mixing counts from there.
+    /// </summary>
+    [ViewVariables]
+    public ProtoId<MRConstructionDirectionPrototype>? FinishedBranch;
+
+    [ViewVariables]
+    public float FinishedAt;
+
+    /// <summary>
+    /// MR. How many mix steps were reached (each fires once per round). Mixing stops when the pool is empty.
+    /// </summary>
+    [ViewVariables]
+    public int MixReached;
+
+    [ViewVariables]
+    public bool MixDone;
 
     /// <summary>
     /// MR. Everything command chose, for the history window of the terminal.
@@ -93,12 +129,15 @@ public sealed partial class MRConstructionProgressComponent : Component
 }
 
 /// <summary>
-/// MR. Milestone <see cref="Milestone"/> of <see cref="Direction"/> waits for command to pick its reward variant.
+/// MR. Rewards offered at a milestone (or by mixing) that wait for command to pick one.
+/// Rewards taken meanwhile somewhere else are left out when shown.
 /// </summary>
-public readonly record struct MRPendingOptions(
-    ProtoId<MRConstructionDirectionPrototype> Direction,
-    int Milestone,
-    float Threshold);
+public sealed class MRPendingOffer(float threshold, List<ProtoId<MRConstructionRewardPrototype>> rewards, bool mix)
+{
+    public readonly float Threshold = threshold;
+    public readonly List<ProtoId<MRConstructionRewardPrototype>> Rewards = rewards;
+    public readonly bool Mix = mix;
+}
 
 /// <summary>
 /// MR. One choice of command. Kind is a localization id ("direction", "sub-direction", "reward").
