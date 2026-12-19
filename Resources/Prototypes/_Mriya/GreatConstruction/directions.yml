@@ -156,8 +156,6 @@
     - MRRewardSolar
     - MRRewardKnowledgeLarge
     - MRRewardCorridorsLarge
-    - MRRewardSubstations
-    - MRRewardProduction
   - threshold: 3500
     offer:
     - MRRewardSmes
