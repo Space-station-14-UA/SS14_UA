@@ -267,7 +267,7 @@
     - MRRewardKiosk
   - threshold: 6500
     complexes:
-    - MRComplexAgro
+    - MRComplexLivestock
     offer:
     - MRRewardDairy
     - MRRewardButcher
@@ -339,7 +339,7 @@
     - MRRewardFlowerKiosk
   - threshold: 6500
     complexes:
-    - MRComplexAgro
+    - MRComplexCrops
     offer:
     - MRRewardVegetables
     - MRRewardSelection

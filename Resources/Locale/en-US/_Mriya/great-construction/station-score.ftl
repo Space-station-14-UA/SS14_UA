@@ -146,7 +146,8 @@ mr-room-equipment-seat = місце для глядача
 mr-room-equipment-recycler = переробник
 mr-room-complex-entertainment = Розважальний комплекс
 mr-room-complex-engineering = Інженерний комплекс
-mr-room-complex-agro = Агрокомплекс
+mr-room-complex-livestock = Скотарський комплекс
+mr-room-complex-crops = Рослинницький комплекс
 mr-station-score-room-unnamed = Приміщення ({$tiles} тайлів)
 mr-station-score-room-decor = [color=#7FD17F]предмети +{$percent}%[/color]
 mr-station-score-room-trash = [color=#E07A5F]сміття −{$percent}%[/color]

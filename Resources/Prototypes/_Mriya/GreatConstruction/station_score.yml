@@ -395,10 +395,19 @@
   minRooms: 3
   bonus: 0.25
 
+# MR. Two agrarian complexes, one for each final path: the path room and a kitchen plus one more.
 - type: mrRoomComplex
-  id: MRComplexAgro
-  name: mr-room-complex-agro
-  members: [ MRRoomHydroponics, MRRoomKitchen, MRRoomBar, MRRoomBioprocessing, MRRoomColdStorage, MRRoomFarm ]
-  required: [ MRRoomHydroponics, MRRoomKitchen, MRRoomBar ]
+  id: MRComplexLivestock
+  name: mr-room-complex-livestock
+  members: [ MRRoomFarm, MRRoomKitchen, MRRoomColdStorage, MRRoomBioprocessing ]
+  required: [ MRRoomFarm, MRRoomKitchen ]
+  minRooms: 3
+  bonus: 0.25
+
+- type: mrRoomComplex
+  id: MRComplexCrops
+  name: mr-room-complex-crops
+  members: [ MRRoomHydroponics, MRRoomKitchen, MRRoomColdStorage, MRRoomBioprocessing ]
+  required: [ MRRoomHydroponics, MRRoomKitchen ]
   minRooms: 3
   bonus: 0.25
