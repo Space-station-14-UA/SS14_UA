@@ -27,7 +27,9 @@ public sealed class MRRoomCategoryTest : GameTest
   id: MRTestCategoryScore
   defaultTilePrice: 1
   enclosedMultiplier: 2
-  tileSoftCap: 100000
+  openFactor: 1
+  maxDecorBonus: 0
+  maxDarkPenalty: 0
   categories: [ MRTestCategoryA, MRTestCategoryB ]
   minCompleteness: 0.4
   minPurity: 0.6

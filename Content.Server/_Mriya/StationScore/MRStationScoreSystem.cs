@@ -5,6 +5,8 @@ using Content.Server.Station.Systems;
 using Content.Shared._Mriya.StationScore;
 using Content.Shared.Atmos;
 using Content.Shared.Doors.Components;
+using Content.Shared.Fluids.Components;
+using Content.Shared.Light.Components;
 using Content.Shared.Maps;
 using Content.Shared.Station.Components;
 using Content.Shared.Whitelist;
@@ -216,23 +218,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             }
         }
 
-        // MR. Anti-spam: count tiles of each type over the whole station.
-        var typeCounts = new Dictionary<string, int>();
-        foreach (var grid in grids)
-        {
-            foreach (var type in grid.Tiles.Values)
-                typeCounts[type] = typeCounts.GetValueOrDefault(type) + 1;
-        }
-
-        var typeValue = new Dictionary<string, float>();
-        foreach (var (type, count) in typeCounts)
-        {
-            var price = config.TilePrices.TryGetValue(type, out var p) ? p : config.DefaultTilePrice;
-            var effective = count <= config.TileSoftCap
-                ? count
-                : config.TileSoftCap + (count - config.TileSoftCap) * config.OverflowFactor;
-            typeValue[type] = price * effective / count;
-        }
+        float Price(string type) => config.TilePrices.TryGetValue(type, out var p) ? p : config.DefaultTilePrice;
 
         var roomTypes = config.RoomTypes.Select(id => _proto.Index(id)).ToList();
         var categories = config.Categories.Select(id => _proto.Index(id)).ToList();
@@ -251,6 +237,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             }
 
             CollectEntities(grid, tileRegion);
+            CollectLights(grid);
 
             foreach (var region in regions)
             {
@@ -260,6 +247,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                 result.EnclosedTileCount += region.Tiles.Count;
                 EvaluateRoomTypes(ent, region, roomTypes, region.Data);
                 ClassifyRoom(region, categories, config);
+                EvaluateUpkeep(grid, region, config);
             }
 
             // MR. Neighbours need all rooms of the grid classified first.
@@ -271,18 +259,28 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                 var room = region.Data;
                 room.Tiles = region.Tiles.Count;
 
-                var multiplier = 1f;
+                // MR. An area open to space is not a room: its tiles are worth almost nothing.
+                var multiplier = config.OpenFactor;
                 if (region.Enclosed)
                 {
                     multiplier = config.EnclosedMultiplier;
+                    var penalty = MathF.Min(config.MaxTotalPenalty,
+                        room.TrashPenalty + room.PuddlePenalty + room.DarkPenalty);
                     room.Multiplier = MathF.Max(room.TypeMultiplier, room.CategoryMultiplier)
                                       * (1f + room.AdjacencyBonus)
-                                      * (1f + room.ComplexBonus);
+                                      * (1f + room.ComplexBonus)
+                                      * (1f + room.DecorBonus)
+                                      * (1f - penalty);
                 }
 
                 var score = 0f;
                 foreach (var pos in region.Tiles)
-                    score += typeValue[grid.Tiles[pos]];
+                    score += Price(grid.Tiles[pos]);
+
+                // MR. Tiles of a room above the biggest size (25 x 25) count only partly.
+                var count = region.Tiles.Count;
+                if (region.Enclosed && count > config.MaxRoomTiles)
+                    score *= (config.MaxRoomTiles + (count - config.MaxRoomTiles) * config.OversizeFactor) / count;
 
                 score *= multiplier * room.Multiplier;
                 room.Score = score;
@@ -296,7 +294,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             foreach (var (pos, type) in grid.Tiles)
             {
                 if (!tileRegion.ContainsKey(pos))
-                    total += typeValue[type];
+                    total += Price(type);
             }
         }
 
@@ -430,12 +428,94 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         }
     }
 
+    /// <summary>
+    /// MR. Lamps of the grid by tile: wall lamps stand on wall tiles, so rooms look at the tiles around them too.
+    /// </summary>
+    private void CollectLights(GridData grid)
+    {
+        var lights = EntityQueryEnumerator<PoweredLightComponent, TransformComponent>();
+        while (lights.MoveNext(out var uid, out var light, out var xform))
+        {
+            if (xform.GridUid != grid.Grid.Owner || !light.CurrentLit)
+                continue;
+
+            var pos = _map.TileIndicesFor(grid.Grid, grid.Grid.Comp, xform.Coordinates);
+            if (!grid.Lights.TryGetValue(pos, out var list))
+                grid.Lights[pos] = list = new List<EntityUid>();
+            list.Add(uid);
+        }
+    }
+
+    /// <summary>
+    /// MR. Fill bonus (varied things per tile) and penalties for trash, puddles and too little light.
+    /// </summary>
+    private void EvaluateUpkeep(GridData grid, Region region, MRStationScoreConfigPrototype config)
+    {
+        var room = region.Data;
+        var tiles = region.Tiles.Count;
+        var trash = 0;
+        var puddles = 0;
+        var decor = new Dictionary<string, int>();
+
+        foreach (var uid in region.Entities)
+        {
+            if (HasComp<PuddleComponent>(uid))
+            {
+                puddles++;
+                continue;
+            }
+
+            if (_whitelist.IsWhitelistPass(config.TrashWhitelist, uid))
+            {
+                trash++;
+                continue;
+            }
+
+            if (!_whitelist.IsWhitelistPass(config.DecorWhitelist, uid)
+                || MetaData(uid).EntityPrototype?.ID is not { } proto)
+                continue;
+
+            decor[proto] = decor.GetValueOrDefault(proto) + 1;
+        }
+
+        var things = decor.Values.Sum(n => Math.Min(n, config.DecorPerPrototype));
+        if (config.DecorFullDensity > 0)
+            room.DecorBonus = config.MaxDecorBonus * MathF.Min(1f, things / (float) tiles / config.DecorFullDensity);
+
+        room.TrashPenalty = MathF.Min(config.MaxTrashPenalty, trash * config.TrashPenalty);
+        room.PuddlePenalty = MathF.Min(config.MaxPuddlePenalty, puddles * config.PuddlePenalty);
+
+        // MR. Lamps inside the room or on its walls.
+        var lit = new HashSet<EntityUid>();
+        foreach (var pos in region.Tiles)
+        {
+            AddLights(grid, pos, lit);
+            foreach (var dir in Cardinals)
+            {
+                var next = pos + dir.CardinalToIntVec();
+                if (!region.Contains(next))
+                    AddLights(grid, next, lit);
+            }
+        }
+
+        if (config.TilesPerLight > 0)
+        {
+            var needed = (int) MathF.Ceiling(tiles / (float) config.TilesPerLight);
+            room.DarkPenalty = config.MaxDarkPenalty * (1f - MathF.Min(1f, lit.Count / (float) needed));
+        }
+    }
+
+    private static void AddLights(GridData grid, Vector2i pos, HashSet<EntityUid> lit)
+    {
+        if (grid.Lights.TryGetValue(pos, out var list))
+            lit.UnionWith(list);
+    }
+
     private void EvaluateRoomTypes(EntityUid station, Region region, List<MRRoomTypePrototype> roomTypes, MRRoomScoreData room)
     {
         if (roomTypes.Count == 0)
             return;
 
-        var entities = region.Anchored;
 
         var bestClosest = 0;
         foreach (var type in roomTypes)
@@ -447,7 +527,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             {
                 var found = 0;
                 var unpowered = 0;
-                foreach (var uid in entities)
+                foreach (var uid in entry.RequireAnchored ? region.Anchored : region.Entities)
                 {
                     if (!Matches(uid, entry))
                         continue;
@@ -834,12 +914,21 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         public readonly Dictionary<Vector2i, string> Tiles = new();
         public readonly HashSet<Vector2i> Doors = new();
         public readonly Dictionary<Vector2i, AtmosDirection> Blocked = new();
+        public readonly Dictionary<Vector2i, List<EntityUid>> Lights = new();
     }
 
     private sealed class Region
     {
         public readonly List<Vector2i> Tiles = new();
         public bool Enclosed = true;
+
+        private HashSet<Vector2i>? _tileSet;
+
+        public bool Contains(Vector2i pos)
+        {
+            _tileSet ??= new HashSet<Vector2i>(Tiles);
+            return _tileSet.Contains(pos);
+        }
 
         /// <summary>
         /// MR. Entities on the region's tiles: all of them (for categories) and anchored ones (for strict room types).

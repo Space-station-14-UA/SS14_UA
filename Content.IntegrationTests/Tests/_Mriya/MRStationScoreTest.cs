@@ -26,7 +26,9 @@ public sealed class MRStationScoreTest : GameTest
   id: MRTestScore
   defaultTilePrice: 1
   enclosedMultiplier: 2
-  tileSoftCap: 100000
+  openFactor: 1
+  maxDecorBonus: 0
+  maxDarkPenalty: 0
   roomTypes: [ MRTestRoom ]
 
 - type: mrRoomType
@@ -48,10 +50,36 @@ public sealed class MRStationScoreTest : GameTest
     config: MRTestScore
 
 - type: mrStationScoreConfig
+  id: MRTestUpkeepScore
+  defaultTilePrice: 1
+  enclosedMultiplier: 2
+  openFactor: 0.01
+  decorWhitelist:
+    components: [ Item ]
+  decorPerPrototype: 2
+  decorFullDensity: 1
+  maxDecorBonus: 0.9
+  trashWhitelist:
+    tags: [ Trash ]
+  trashPenalty: 0.1
+  tilesPerLight: 20
+  maxDarkPenalty: 0.5
+  maxTotalPenalty: 0.6
+
+- type: entity
+  id: MRTestUpkeepStation
+  parent: BaseStation
+  components:
+  - type: MRStationScore
+    config: MRTestUpkeepScore
+
+- type: mrStationScoreConfig
   id: MRTestComplexScore
   defaultTilePrice: 1
   enclosedMultiplier: 2
-  tileSoftCap: 100000
+  openFactor: 1
+  maxDecorBonus: 0
+  maxDarkPenalty: 0
   roomTypes: [ MRTestRoom, MRTestRoomB ]
 
 - type: mrRoomType
@@ -180,8 +208,8 @@ public sealed class MRStationScoreTest : GameTest
 
             _sEntMan.SpawnEntity("Table", new EntityCoordinates(grid, 1.5f, 1.5f));
             _sEntMan.SpawnEntity("Table", new EntityCoordinates(grid, 2.5f, 1.5f));
-            _sEntMan.SpawnEntity("ChairWood", new EntityCoordinates(grid, 5.5f, 1.5f));
-            _sEntMan.SpawnEntity("ChairWood", new EntityCoordinates(grid, 6.5f, 1.5f));
+            _sEntMan.SpawnEntity("Chair", new EntityCoordinates(grid, 5.5f, 1.5f));
+            _sEntMan.SpawnEntity("Chair", new EntityCoordinates(grid, 6.5f, 1.5f));
 
             station = _sEntMan.SpawnEntity("MRTestComplexStation", MapCoordinates.Nullspace);
             _sStation.AddGridToStation(station, grid);
@@ -199,6 +227,50 @@ public sealed class MRStationScoreTest : GameTest
 
             // 27 walls and the door + 9 * 2 * 3 * 1.5 + 9 * 2 * 2 * 1.5.
             Assert.That(_sScore.GetScore(station), Is.EqualTo(162f).Within(0.01f));
+        });
+    }
+
+    [Test]
+    [Description("Open areas are worth almost nothing; varied things fill a room; trash and darkness take points away.")]
+    public async Task UpkeepChangesRoomScore()
+    {
+        EntityUid station = default;
+
+        // Same layout as ScoreCountsRooms: a 3x3 room and 10 tiles open to space.
+        await Server.WaitPost(() =>
+        {
+            _sMap.CreateMap(out var mapId);
+            var grid = _sMap.CreateGridEntity(mapId);
+            var steel = new Tile(_sTileDef["FloorSteel"].TileId);
+
+            for (var x = 0; x <= 6; x++)
+            for (var y = 0; y <= 4; y++)
+            {
+                _sMap.SetTile(grid, new Vector2i(x, y), steel);
+                if (x <= 4 && (x == 0 || y == 0 || x == 4 || y == 4))
+                    _sEntMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, x + 0.5f, y + 0.5f));
+            }
+
+            // MR. 3 pens count as 2 (decorPerPrototype), 1 paper: 3 things on 9 tiles.
+            for (var i = 0; i < 3; i++)
+                _sEntMan.SpawnEntity("Pen", new EntityCoordinates(grid, 1.5f, 1.5f));
+            _sEntMan.SpawnEntity("Paper", new EntityCoordinates(grid, 2.5f, 2.5f));
+            _sEntMan.SpawnEntity("FoodPacketBoritosTrash", new EntityCoordinates(grid, 3.5f, 3.5f));
+
+            station = _sEntMan.SpawnEntity("MRTestUpkeepStation", MapCoordinates.Nullspace);
+            _sStation.AddGridToStation(station, grid);
+        });
+
+        await RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            var comp = _sEntMan.GetComponent<MRStationScoreComponent>(station);
+            _sScore.Recalculate((station, comp));
+
+            // MR. Fill +0.3; trash -0.1 and no light -0.5, capped at -0.6.
+            // 16 walls + 9 * 2 * 1.3 * 0.4 + 10 open * 0.01.
+            Assert.That(_sScore.GetScore(station), Is.EqualTo(25.46f).Within(0.01f));
         });
     }
 }

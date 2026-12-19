@@ -212,6 +212,14 @@ public sealed class MRRoomScoreData
     /// </summary>
     public string? Complex;
     public float ComplexBonus;
+
+    /// <summary>
+    /// MR. Fill bonus and penalties for trash, puddles and darkness (0.1 = 10%).
+    /// </summary>
+    public float DecorBonus;
+    public float TrashPenalty;
+    public float PuddlePenalty;
+    public float DarkPenalty;
 }
 
 [Serializable, NetSerializable]

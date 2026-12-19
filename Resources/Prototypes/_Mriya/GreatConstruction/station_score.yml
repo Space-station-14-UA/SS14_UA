@@ -17,8 +17,32 @@
     FloorWhiteMarble: 5
     FloorWhiteMarbleMono: 5
   enclosedMultiplier: 1.5
-  tileSoftCap: 300
-  overflowFactor: 0.25
+  openFactor: 0.01 # MR. Area open to space (not a room): almost nothing.
+  maxRoomTiles: 625 # MR. 25 x 25; every tile of a room above it counts with oversizeFactor.
+  oversizeFactor: 0.1
+  # MR. Fill: varied things in the room per tile give up to +30% (furniture, machines, loose items).
+  decorWhitelist:
+    components:
+    - Item
+    - Strap
+    - VendingMachine
+    - PlaceableSurface
+    - Instrument
+    - EntityStorage
+  decorPerPrototype: 3 # MR. Only 3 things of one kind count: the filling has to be varied.
+  decorFullDensity: 0.4 # MR. Things per tile for the full bonus.
+  maxDecorBonus: 0.3
+  # MR. Penalties: trash, puddles, darkness (one working lamp per 20 tiles). Together at most -60%.
+  trashWhitelist:
+    tags:
+    - Trash
+  trashPenalty: 0.03
+  maxTrashPenalty: 0.3
+  puddlePenalty: 0.05
+  maxPuddlePenalty: 0.3
+  tilesPerLight: 20
+  maxDarkPenalty: 0.3
+  maxTotalPenalty: 0.6
   roomTypes:
   - MRRoomKitchen
   - MRRoomBar

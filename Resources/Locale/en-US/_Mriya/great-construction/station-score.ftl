@@ -140,3 +140,9 @@ mr-room-equipment-recycler = переробник
 mr-room-complex-entertainment = Розважальний комплекс
 mr-room-complex-engineering = Інженерний комплекс
 mr-room-complex-agro = Агрокомплекс
+mr-station-score-room-unnamed = Приміщення ({$tiles} тайлів)
+mr-station-score-room-decor = [color=#7FD17F]предмети +{$percent}%[/color]
+mr-station-score-room-trash = [color=#E07A5F]сміття −{$percent}%[/color]
+mr-station-score-room-puddles = [color=#E07A5F]калюжі −{$percent}%[/color]
+mr-station-score-room-dark = [color=#E07A5F]темно −{$percent}%[/color]
+

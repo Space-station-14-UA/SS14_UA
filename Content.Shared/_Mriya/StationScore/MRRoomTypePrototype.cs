@@ -55,4 +55,11 @@ public sealed partial class MRRoomEquipmentEntry
     /// </summary>
     [DataField]
     public bool RequirePower = true;
+
+    /// <summary>
+    /// MR. Only fixed (anchored) things count. Off by default: much furniture (wooden chairs...) stands loose,
+    /// and machines count only when powered, which needs them anchored anyway.
+    /// </summary>
+    [DataField]
+    public bool RequireAnchored;
 }

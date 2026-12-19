@@ -1,4 +1,5 @@
 using Content.Shared.Maps;
+using Content.Shared.Whitelist;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Mriya.StationScore;
@@ -31,16 +32,82 @@ public sealed partial class MRStationScoreConfigPrototype : IPrototype
     public float EnclosedMultiplier = 1.5f;
 
     /// <summary>
-    /// MR. Anti-spam: this many tiles of one type count in full...
+    /// MR. Factor for tiles of an area open to space (not a room): almost nothing.
     /// </summary>
     [DataField]
-    public int TileSoftCap = 300;
+    public float OpenFactor = 0.01f;
 
     /// <summary>
-    /// MR. ...and every tile of that type above the cap counts with this factor.
+    /// MR. Biggest room that counts in full (25 x 25)...
     /// </summary>
     [DataField]
-    public float OverflowFactor = 0.25f;
+    public int MaxRoomTiles = 625;
+
+    /// <summary>
+    /// MR. ...every tile of a room above it counts with this factor.
+    /// </summary>
+    [DataField]
+    public float OversizeFactor = 0.1f;
+
+    /// <summary>
+    /// MR. Fill: things in the room (furniture, machines, loose items) that count as its filling.
+    /// </summary>
+    [DataField]
+    public EntityWhitelist? DecorWhitelist;
+
+    /// <summary>
+    /// MR. At most this many things of one prototype count, so the filling has to be varied.
+    /// </summary>
+    [DataField]
+    public int DecorPerPrototype = 3;
+
+    /// <summary>
+    /// MR. Things per tile that give the full fill bonus...
+    /// </summary>
+    [DataField]
+    public float DecorFullDensity = 0.4f;
+
+    /// <summary>
+    /// MR. ...and that bonus, e.g. 0.3 = +30%.
+    /// </summary>
+    [DataField]
+    public float MaxDecorBonus = 0.3f;
+
+    /// <summary>
+    /// MR. Trash in the room: what counts as trash, penalty for each piece and its cap.
+    /// </summary>
+    [DataField]
+    public EntityWhitelist? TrashWhitelist;
+
+    [DataField]
+    public float TrashPenalty = 0.03f;
+
+    [DataField]
+    public float MaxTrashPenalty = 0.3f;
+
+    /// <summary>
+    /// MR. Puddles in the room: penalty for each and its cap.
+    /// </summary>
+    [DataField]
+    public float PuddlePenalty = 0.05f;
+
+    [DataField]
+    public float MaxPuddlePenalty = 0.3f;
+
+    /// <summary>
+    /// MR. Light: one working lamp is needed for this many tiles; with no light the room loses <see cref="MaxDarkPenalty"/>.
+    /// </summary>
+    [DataField]
+    public int TilesPerLight = 20;
+
+    [DataField]
+    public float MaxDarkPenalty = 0.3f;
+
+    /// <summary>
+    /// MR. All penalties of a room together are capped by this.
+    /// </summary>
+    [DataField]
+    public float MaxTotalPenalty = 0.6f;
 
     /// <summary>
     /// MR. Room types that give a bonus multiplier when their working equipment is inside the room.

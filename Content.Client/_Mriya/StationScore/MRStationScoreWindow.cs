@@ -416,19 +416,34 @@ public sealed class MRStationScoreWindow : FancyWindow
         var shown = 0;
         foreach (var room in state.Rooms)
         {
-            // MR. Only rooms the score named: a built room type or a room recognized by content.
+            // MR. Rooms the score named (a built room type or a room recognized by content),
+            // and unnamed rooms that lose points, so the crew sees what to fix.
             var typeWins = room.RoomType != null && room.TypeMultiplier >= room.CategoryMultiplier;
             var name = typeWins
                 ? Loc.GetString(room.RoomType!)
                 : room.CategoryRecognized && room.Category != null ? Loc.GetString(room.Category) : null;
-            if (name == null)
+            var losing = room.TrashPenalty + room.PuddlePenalty + room.DarkPenalty > 0;
+            if (name == null && !losing)
                 continue;
 
+            name ??= Loc.GetString("mr-station-score-room-unnamed", ("tiles", room.Tiles));
             shown++;
             _rooms.AddChild(Line(Loc.GetString("mr-station-score-room",
                 ("name", name),
                 ("score", MathF.Round(room.Score)),
                 ("multiplier", MathF.Round(room.Multiplier, 2)))));
+
+            var effects = new List<string>();
+            if (room.DecorBonus >= 0.01f)
+                effects.Add(Loc.GetString("mr-station-score-room-decor", ("percent", Percent(room.DecorBonus))));
+            if (room.TrashPenalty > 0)
+                effects.Add(Loc.GetString("mr-station-score-room-trash", ("percent", Percent(room.TrashPenalty))));
+            if (room.PuddlePenalty > 0)
+                effects.Add(Loc.GetString("mr-station-score-room-puddles", ("percent", Percent(room.PuddlePenalty))));
+            if (room.DarkPenalty >= 0.01f)
+                effects.Add(Loc.GetString("mr-station-score-room-dark", ("percent", Percent(room.DarkPenalty))));
+            if (effects.Count > 0)
+                _rooms.AddChild(Line("    " + string.Join("  ", effects)));
         }
 
         if (shown == 0)
@@ -540,6 +555,11 @@ public sealed class MRStationScoreWindow : FancyWindow
         return Line(Loc.GetString(task.Built ? "mr-station-score-task-built" : "mr-station-score-task",
             ("room", Loc.GetString(task.RoomType)),
             ("multiplier", MathF.Round(task.Multiplier, 2))));
+    }
+
+    private static int Percent(float part)
+    {
+        return (int) MathF.Round(part * 100);
     }
 
     private static string Gives(int money, int crates)
