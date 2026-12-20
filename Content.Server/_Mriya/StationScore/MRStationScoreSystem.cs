@@ -259,6 +259,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             {
                 var room = region.Data;
                 room.Tiles = region.Tiles.Count;
+                room.Center = region.Tiles.Count == 0 ? Vector2i.Zero : region.Tiles[region.Tiles.Count / 2];
 
                 // MR. An area open to space is not a room: its tiles are worth almost nothing.
                 var multiplier = config.OpenFactor;
@@ -312,6 +313,20 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         total += bonus.Bonus;
         result.PassiveBonus = bonus.Bonus;
         result.PassiveBonuses = bonus.Lines;
+
+        // MR. Count from the station as it was at round start.
+        if (config.SubtractStartScore)
+        {
+            ent.Comp.StartScoreAt ??= _timing.CurTime + config.StartScoreDelay;
+            if (ent.Comp.StartScore == null && _timing.CurTime >= ent.Comp.StartScoreAt)
+            {
+                ent.Comp.StartScore = total;
+                Log.Info($"{ToPrettyString(ent)}: starting station value {MathF.Round(total)} is subtracted from the score.");
+            }
+
+            result.StartScore = ent.Comp.StartScore ?? total;
+            total = ent.Comp.StartScore is { } start ? MathF.Max(0f, total - start) : 0f;
+        }
 
         if (ent.Comp.AdminOverride is { } adminScore)
             total = adminScore;

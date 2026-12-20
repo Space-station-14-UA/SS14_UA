@@ -40,6 +40,11 @@ public sealed class MRStationScoreBoundUserInterfaceState : BoundUserInterfaceSt
 {
     public bool HasStation;
     public float Score;
+
+    /// <summary>
+    /// MR. Station value at round start, already subtracted from <see cref="Score"/> (0 if not used).
+    /// </summary>
+    public float StartScore;
     public float? NextMilestone;
 
     /// <summary>
@@ -240,6 +245,11 @@ public sealed class MRRoomScoreData
     /// MR. Fill bonus and penalties for trash, puddles and darkness (0.1 = 10%).
     /// </summary>
     public float DecorBonus;
+
+    /// <summary>
+    /// MR. One tile of the room (grid coordinates), for admin commands.
+    /// </summary>
+    public Vector2i Center;
     public float TrashPenalty;
     public float PuddlePenalty;
     public float DarkPenalty;

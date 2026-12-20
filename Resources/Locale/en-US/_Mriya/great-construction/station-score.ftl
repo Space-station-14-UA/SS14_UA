@@ -153,4 +153,4 @@ mr-station-score-room-decor = [color=#7FD17F]предмети +{$percent}%[/colo
 mr-station-score-room-trash = [color=#E07A5F]сміття −{$percent}%[/color]
 mr-station-score-room-puddles = [color=#E07A5F]калюжі −{$percent}%[/color]
 mr-station-score-room-dark = [color=#E07A5F]темно −{$percent}%[/color]
-
+mr-station-score-start-tooltip = Бал рахується від станції на початку раунду: її вартість {$start} уже віднята.

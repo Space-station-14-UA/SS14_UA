@@ -167,6 +167,19 @@ public sealed partial class MRStationScoreConfigPrototype : IPrototype
     public TimeSpan UpdateInterval = TimeSpan.FromSeconds(20);
 
     /// <summary>
+    /// MR. The score counts from the station as it was at round start: its starting value is subtracted.
+    /// </summary>
+    [DataField]
+    public bool SubtractStartScore;
+
+    /// <summary>
+    /// MR. How long after round start the starting value is taken (lights and power must settle first).
+    /// Until then the score is 0.
+    /// </summary>
+    [DataField]
+    public TimeSpan StartScoreDelay = TimeSpan.FromSeconds(30);
+
+    /// <summary>
     /// MR. Minimal time between recalculations requested from a terminal.
     /// </summary>
     [DataField]

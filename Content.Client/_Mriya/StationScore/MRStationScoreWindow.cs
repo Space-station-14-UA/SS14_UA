@@ -249,6 +249,9 @@ public sealed partial class MRStationScoreWindow : FancyWindow
     {
         _score.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("mr-station-score-current",
             ("score", MathF.Round(state.Score)))));
+        _score.ToolTip = state.StartScore > 0
+            ? Loc.GetString("mr-station-score-start-tooltip", ("start", MathF.Round(state.StartScore)))
+            : null;
 
         if (state.NextMilestone is { } next)
         {

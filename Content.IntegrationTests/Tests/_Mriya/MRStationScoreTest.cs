@@ -42,6 +42,22 @@ public sealed class MRStationScoreTest : GameTest
     count: 2
     requirePower: false
 
+- type: mrStationScoreConfig
+  id: MRTestStartScore
+  defaultTilePrice: 1
+  openFactor: 1
+  maxDecorBonus: 0
+  maxDarkPenalty: 0
+  subtractStartScore: true
+  startScoreDelay: 0
+
+- type: entity
+  id: MRTestStartStation
+  parent: BaseStation
+  components:
+  - type: MRStationScore
+    config: MRTestStartScore
+
 - type: entity
   id: MRTestScoreStation
   parent: BaseStation
@@ -271,6 +287,51 @@ public sealed class MRStationScoreTest : GameTest
             // MR. Fill +0.3; trash -0.1 and no light -0.5, capped at -0.6.
             // 16 walls + 9 * 2 * 1.3 * 0.4 + 10 open * 0.01.
             Assert.That(_sScore.GetScore(station), Is.EqualTo(25.46f).Within(0.01f));
+        });
+    }
+
+    [Test]
+    public async Task StartScoreIsSubtracted()
+    {
+        EntityUid station = default;
+        EntityUid grid = default;
+        Tile steel = default;
+
+        // MR. 5 open tiles at round start.
+        await Server.WaitPost(() =>
+        {
+            _sMap.CreateMap(out var mapId);
+            var gridEnt = _sMap.CreateGridEntity(mapId);
+            grid = gridEnt;
+            steel = new Tile(_sTileDef["FloorSteel"].TileId);
+            for (var x = 0; x < 5; x++)
+                _sMap.SetTile(gridEnt, new Vector2i(x, 0), steel);
+
+            station = _sEntMan.SpawnEntity("MRTestStartStation", MapCoordinates.Nullspace);
+            _sStation.AddGridToStation(station, gridEnt);
+        });
+
+        await RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            var comp = _sEntMan.GetComponent<MRStationScoreComponent>(station);
+            _sScore.Recalculate((station, comp));
+            Assert.That(comp.StartScore, Is.EqualTo(5f).Within(0.01f));
+            Assert.That(_sScore.GetScore(station), Is.EqualTo(0f).Within(0.01f));
+
+            // MR. 3 more tiles: only they count.
+            var gridComp = _sEntMan.GetComponent<MapGridComponent>(grid);
+            for (var x = 5; x < 8; x++)
+                _sMap.SetTile(grid, gridComp, new Vector2i(x, 0), steel);
+            _sScore.Recalculate((station, comp));
+            Assert.That(_sScore.GetScore(station), Is.EqualTo(3f).Within(0.01f));
+
+            // MR. Below the start value the score stays 0.
+            for (var x = 1; x < 8; x++)
+                _sMap.SetTile(grid, gridComp, new Vector2i(x, 0), Tile.Empty);
+            _sScore.Recalculate((station, comp));
+            Assert.That(_sScore.GetScore(station), Is.EqualTo(0f).Within(0.01f));
         });
     }
 }

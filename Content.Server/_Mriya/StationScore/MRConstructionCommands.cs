@@ -382,3 +382,48 @@ public sealed partial class MRConstructionPoolCommand : LocalizedCommands
             shell.WriteError(Loc.GetString("cmd-mrconstruction-no-station"));
     }
 }
+
+/// <summary>
+/// MR. Testing and balance: every room of the station with its score and upkeep penalties,
+/// and the starting station value that is subtracted from the score.
+/// </summary>
+[AdminCommand(AdminFlags.Round)]
+public sealed partial class MRScoreRoomsCommand : LocalizedCommands
+{
+    [Dependency] private IEntityManager _entMan = default!;
+
+    public override string Command => "mrscorerooms";
+
+    public override void Execute(IConsoleShell shell, string argStr, string[] args)
+    {
+        var found = false;
+        var query = _entMan.EntityQueryEnumerator<MRStationScoreComponent>();
+        while (query.MoveNext(out var uid, out var score))
+        {
+            found = true;
+            shell.WriteLine(Loc.GetString("cmd-mrscorerooms-station",
+                ("station", _entMan.ToPrettyString(uid)),
+                ("score", MathF.Round(score.Score)),
+                ("start", MathF.Round(score.StartScore ?? 0f))));
+
+            if (score.LastResult == null)
+                continue;
+
+            foreach (var room in score.LastResult.Rooms)
+            {
+                shell.WriteLine(Loc.GetString("cmd-mrscorerooms-room",
+                    ("x", room.Center.X),
+                    ("y", room.Center.Y),
+                    ("tiles", room.Tiles),
+                    ("score", MathF.Round(room.Score)),
+                    ("type", room.RoomType == null ? "-" : Loc.GetString(room.RoomType)),
+                    ("trash", MathF.Round(room.TrashPenalty * 100)),
+                    ("puddles", MathF.Round(room.PuddlePenalty * 100)),
+                    ("dark", MathF.Round(room.DarkPenalty * 100))));
+            }
+        }
+
+        if (!found)
+            shell.WriteError(Loc.GetString("cmd-mrconstruction-no-station"));
+    }
+}

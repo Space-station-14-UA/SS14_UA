@@ -30,6 +30,18 @@ public sealed partial class MRStationScoreComponent : Component
     [ViewVariables]
     public float? AdminOverride;
 
+    /// <summary>
+    /// MR. Station value at round start, subtracted from the score (config SubtractStartScore).
+    /// </summary>
+    [ViewVariables]
+    public float? StartScore;
+
+    /// <summary>
+    /// MR. When the starting value is taken.
+    /// </summary>
+    [ViewVariables]
+    public TimeSpan? StartScoreAt;
+
     [ViewVariables]
     public TimeSpan NextUpdate;
 

@@ -1,6 +1,8 @@
 # MR. Station score of the "Great Construction" mode. All values are for balancing.
 - type: mrStationScoreConfig
   id: MRGreatConstructionScore
+  subtractStartScore: true # MR. Score counts from the station as it was at round start.
+  startScoreDelay: 30 # MR. Seconds after round start, when lights and power have settled.
   defaultTilePrice: 2 # MR. Any built floor (steel floor tile: 1 steel sheet = 4 tiles).
   tilePrices:
     Lattice: 0.5
