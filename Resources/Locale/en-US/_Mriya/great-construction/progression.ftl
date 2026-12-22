@@ -122,3 +122,51 @@ cmd-mrhints-line =       [{$done}] {$text}
 cmd-mrstationvalue-desc = Показує розраховану вартість станції без віднімання стартової. Нею оновлюють startScore у налаштуваннях після зміни мапи, цін чи множників.
 cmd-mrstationvalue-help = Використання: mrstationvalue
 cmd-mrstationvalue-line = {$station}: вартість зараз {$value}, стартова в налаштуваннях {$constant}, бал {$score}.
+
+## MR. Check below zero (DESIGN.md 4.2).
+mr-construction-inspection-warning = Будівельне управління зафіксувало: персонал пошкодив надане обладнання станції, і вона коштує менше, ніж на початку раунду. У вас {$minutes} хвилин, щоб відновити станцію, інакше прилетить перевірка.
+mr-construction-inspection-cancelled = Станцію відновлено. Перевірку Будівельного управління скасовано, дякуємо за роботу.
+mr-construction-inspection-arrived = Час на відновлення вийшов. На станцію прибуває перевірка Будівельного управління: рішення щодо командування буде ухвалено найближчим часом.
+mr-construction-inspection-admin = Велике будівництво: на станцію {$station} прибула перевірка, бал {$score}. Рішення за вами. Штраф з рахунку карго: mrfine <сума> [причина]. Допомога: mraid <кредити> [предмети...]. Звільнення командування й завершення раунду: mrdismisscommand [причина]. Стан: mrinspection.
+mr-construction-inspection-default-reason = пошкодження наданого обладнання станції
+mr-construction-inspection-fine = За результатами перевірки станцію оштрафовано на {$money} кредитів з рахунку карго. Причина: {$reason}.
+mr-construction-inspection-aid = За результатами перевірки станція отримує пільгову допомогу{$money ->
+    [0] {""}
+   *[other] : {$moneyText} кредитів на рахунок карго
+}{$count ->
+    [0] .
+   *[other] , ресурси доставлено до точки нагород.
+}
+mr-construction-inspection-dismissed = За результатами перевірки командування станції звільнено. Причина: {$reason}. Будівництво завершено.
+mr-construction-log-inspection-warning = Бал {$score} нижче нуля: попередження, {$minutes} хвилин на відновлення.
+mr-construction-log-inspection-cancelled = Станцію відновлено, перевірку скасовано.
+mr-construction-log-inspection-arrived = Перевірка прибула, бал {$score}. Адмінів сповіщено.
+mr-construction-log-inspection-fine = Перевірка: штраф {$money} кредитів.
+mr-construction-log-inspection-aid = Перевірка: допомога {$money} кредитів, предметів: {$count}.
+mr-construction-log-inspection-dismissed = Перевірка: командування звільнено, раунд завершено.
+
+cmd-mrinspection-desc = Показує стан перевірки при від'ємному балі: скільки хвилин бал нижче нуля і коли прилетить перевірка.
+cmd-mrinspection-help = Використання: mrinspection
+cmd-mrinspection-line = {$station}: бал {$score}. {$negative ->
+    [-1] Бал не від'ємний.
+   *[other] Бал нижче нуля {$negative} хв.
+} {$due ->
+    [-1] {$came ->
+        [1] Перевірка вже прибула.
+       *[other] Перевірки не очікується.
+    }
+   *[other] Перевірка прилетить через {$due} хв.
+}
+cmd-mrfine-desc = Штрафує станцію «Великого будівництва» з рахунку карго й оголошує це екіпажу.
+cmd-mrfine-help = Використання: mrfine <сума> [причина]
+cmd-mrfine-invalid = Сума має бути додатним цілим числом.
+cmd-mrfine-done = {$station}: штраф {$money} кредитів.
+cmd-mraid-desc = Дає станції «Великого будівництва» пільгову допомогу: кредити на рахунок карго й предмети до точки нагород.
+cmd-mraid-help = Використання: mraid <кредити> [id предмета...]
+cmd-mraid-hint-money = <кредити>
+cmd-mraid-hint-item = [id предмета]
+cmd-mraid-invalid = Кредити мають бути цілим числом від 0.
+cmd-mraid-unknown = Немає такого предмета: {$id}
+cmd-mraid-done = {$station}: допомогу видано.
+cmd-mrdismisscommand-desc = Звільняє командування станції «Великого будівництва» й завершує раунд.
+cmd-mrdismisscommand-help = Використання: mrdismisscommand [причина]

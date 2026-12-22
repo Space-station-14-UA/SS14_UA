@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
@@ -120,6 +121,23 @@ public sealed class MRConstructionProgressTest : GameTest
   - threshold: 10
     money: 100
     chooseDirection: true
+
+- type: mrConstructionProgression
+  id: MRTestInspectionProgression
+  negativeCheck: true
+  negativeWarningDelay: 600
+  negativeInspectionDelay: 1800
+  milestones:
+  - threshold: 1000
+
+- type: entity
+  id: MRTestInspectionStation
+  parent: [ BaseStation, BaseStationCargo ]
+  components:
+  - type: MRStationScore
+    config: MRTestProgressScore
+  - type: MRConstructionProgress
+    progression: MRTestInspectionProgression
 
 - type: entity
   id: MRTestProgressStation
@@ -333,6 +351,63 @@ public sealed class MRConstructionProgressTest : GameTest
             Assert.That(score.Score - before, Is.EqualTo(30f).Within(0.01f));
             Assert.That(score.LastResult!.PassiveBonuses, Has.Count.EqualTo(1));
             Assert.That(score.LastResult.PassiveBonuses[0].Count, Is.EqualTo(3));
+        });
+    }
+
+    [Test]
+    [Description("Below zero for 10 minutes: warning; restored in time: called off; 30 more minutes: the inspection comes. Fine and aid change the cargo account.")]
+    public async Task InspectionBelowZero()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var station = _sEntMan.SpawnEntity("MRTestInspectionStation", MapCoordinates.Nullspace);
+            var score = _sEntMan.GetComponent<MRStationScoreComponent>(station);
+            var progress = _sEntMan.GetComponent<MRConstructionProgressComponent>(station);
+            var bank = _sEntMan.GetComponent<StationBankAccountComponent>(station);
+            var start = bank.Accounts[bank.PrimaryAccount];
+            var ent = (station, progress);
+
+            TimeSpan Min(double minutes) => TimeSpan.FromMinutes(minutes);
+
+            // MR. Below zero, but not for 10 minutes yet.
+            _sScore.SetAdminOverride((station, score), -50);
+            _sProgress.UpdateInspection(ent, Min(0));
+            _sProgress.UpdateInspection(ent, Min(9));
+            Assert.That(progress.InspectionDue, Is.Null);
+
+            // MR. Back to zero resets the timer: 10 minutes count again.
+            _sScore.SetAdminOverride((station, score), 0);
+            _sProgress.UpdateInspection(ent, Min(9.5));
+            _sScore.SetAdminOverride((station, score), -50);
+            _sProgress.UpdateInspection(ent, Min(10));
+            _sProgress.UpdateInspection(ent, Min(19));
+            Assert.That(progress.InspectionDue, Is.Null);
+
+            // MR. 10 minutes below zero: warning, 30 minutes to restore.
+            _sProgress.UpdateInspection(ent, Min(20));
+            Assert.That(progress.InspectionDue, Is.EqualTo(Min(50)));
+
+            // MR. Restored in time: the inspection is called off.
+            _sScore.SetAdminOverride((station, score), 5);
+            _sProgress.UpdateInspection(ent, Min(30));
+            Assert.That(progress.InspectionDue, Is.Null);
+            Assert.That(progress.InspectionCame, Is.False);
+
+            // MR. Below zero again for 40 minutes: the inspection comes once.
+            _sScore.SetAdminOverride((station, score), -50);
+            _sProgress.UpdateInspection(ent, Min(40));
+            _sProgress.UpdateInspection(ent, Min(50));
+            Assert.That(progress.InspectionDue, Is.EqualTo(Min(80)));
+            _sProgress.UpdateInspection(ent, Min(80));
+            Assert.That(progress.InspectionCame);
+            Assert.That(progress.InspectionDue, Is.Null);
+            _sProgress.UpdateInspection(ent, Min(200));
+            Assert.That(progress.InspectionDue, Is.Null, "No second warning in the same negative period.");
+
+            // MR. Admin decisions: fine and aid.
+            _sProgress.Fine(station, 300, "test");
+            _sProgress.GiveAid(station, 100, new());
+            Assert.That(bank.Accounts[bank.PrimaryAccount] - start, Is.EqualTo(-200));
         });
     }
 }

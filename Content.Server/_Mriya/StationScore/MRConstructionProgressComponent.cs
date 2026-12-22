@@ -55,6 +55,19 @@ public sealed partial class MRConstructionProgressComponent : Component
     public TimeSpan? ReminderAt;
 
     /// <summary>
+    /// MR. Check below zero (DESIGN.md 4.2): since when the score is below zero without a break,
+    /// when the inspection comes after the warning, and whether it has come in this negative period.
+    /// </summary>
+    [ViewVariables]
+    public TimeSpan? NegativeSince;
+
+    [ViewVariables]
+    public TimeSpan? InspectionDue;
+
+    [ViewVariables]
+    public bool InspectionCame;
+
+    /// <summary>
     /// MR. Room tasks offered so far: room type -> direction factor.
     /// </summary>
     [ViewVariables]

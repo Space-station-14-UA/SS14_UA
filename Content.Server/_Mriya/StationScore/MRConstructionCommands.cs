@@ -3,6 +3,7 @@ using System.Globalization;
 using Content.Server.Administration;
 using Content.Shared.Administration;
 using Robust.Shared.Console;
+using Robust.Shared.Timing;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mriya.StationScore;
@@ -513,5 +514,149 @@ public sealed partial class MRStationValueCommand : LocalizedCommands
 
         if (!found)
             shell.WriteError(Loc.GetString("cmd-mrconstruction-no-station"));
+    }
+}
+
+/// <summary>
+/// MR. Check below zero (DESIGN.md 4.2): how long the score is below zero and when the inspection comes.
+/// </summary>
+[AdminCommand(AdminFlags.Round)]
+public sealed partial class MRInspectionCommand : LocalizedCommands
+{
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private IGameTiming _timing = default!;
+
+    public override string Command => "mrinspection";
+
+    public override void Execute(IConsoleShell shell, string argStr, string[] args)
+    {
+        var found = false;
+        var now = _timing.CurTime;
+        var query = _entMan.EntityQueryEnumerator<MRConstructionProgressComponent, MRStationScoreComponent>();
+        while (query.MoveNext(out var uid, out var comp, out var score))
+        {
+            found = true;
+            shell.WriteLine(Loc.GetString("cmd-mrinspection-line",
+                ("station", _entMan.ToPrettyString(uid)),
+                ("score", MathF.Round(score.Score)),
+                ("negative", comp.NegativeSince is { } since ? (int) (now - since).TotalMinutes : -1),
+                ("due", comp.InspectionDue is { } due ? (int) Math.Ceiling((due - now).TotalMinutes) : -1),
+                ("came", comp.InspectionCame ? 1 : 0)));
+        }
+
+        if (!found)
+            shell.WriteError(Loc.GetString("cmd-mrconstruction-no-station"));
+    }
+}
+
+/// <summary>
+/// MR. Inspection decision: fine from the cargo account of every construction station.
+/// </summary>
+[AdminCommand(AdminFlags.Round)]
+public sealed partial class MRFineCommand : LocalizedCommands
+{
+    [Dependency] private IEntityManager _entMan = default!;
+
+    public override string Command => "mrfine";
+
+    public override void Execute(IConsoleShell shell, string argStr, string[] args)
+    {
+        if (args.Length < 1 || !int.TryParse(args[0], out var amount) || amount <= 0)
+        {
+            shell.WriteError(Loc.GetString("cmd-mrfine-invalid"));
+            return;
+        }
+
+        var reason = args.Length > 1 ? string.Join(' ', args[1..]) : Loc.GetString("mr-construction-inspection-default-reason");
+        var progress = _entMan.System<MRConstructionProgressSystem>();
+        var found = false;
+        var query = _entMan.EntityQueryEnumerator<MRConstructionProgressComponent>();
+        while (query.MoveNext(out var uid, out _))
+        {
+            found = true;
+            progress.Fine(uid, amount, reason);
+            shell.WriteLine(Loc.GetString("cmd-mrfine-done", ("station", _entMan.ToPrettyString(uid)), ("money", amount)));
+        }
+
+        if (!found)
+            shell.WriteError(Loc.GetString("cmd-mrconstruction-no-station"));
+    }
+}
+
+/// <summary>
+/// MR. Inspection decision: aid with money and things (entity prototypes) at the reward point.
+/// </summary>
+[AdminCommand(AdminFlags.Round)]
+public sealed partial class MRAidCommand : LocalizedCommands
+{
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+
+    public override string Command => "mraid";
+
+    public override void Execute(IConsoleShell shell, string argStr, string[] args)
+    {
+        if (args.Length < 1 || !int.TryParse(args[0], out var money) || money < 0)
+        {
+            shell.WriteError(Loc.GetString("cmd-mraid-invalid"));
+            return;
+        }
+
+        var spawns = new List<EntProtoId>();
+        foreach (var id in args[1..])
+        {
+            if (!_proto.HasIndex<EntityPrototype>(id))
+            {
+                shell.WriteError(Loc.GetString("cmd-mraid-unknown", ("id", id)));
+                return;
+            }
+
+            spawns.Add(id);
+        }
+
+        var progress = _entMan.System<MRConstructionProgressSystem>();
+        var found = false;
+        var query = _entMan.EntityQueryEnumerator<MRConstructionProgressComponent>();
+        while (query.MoveNext(out var uid, out _))
+        {
+            found = true;
+            progress.GiveAid(uid, money, spawns);
+            shell.WriteLine(Loc.GetString("cmd-mraid-done", ("station", _entMan.ToPrettyString(uid))));
+        }
+
+        if (!found)
+            shell.WriteError(Loc.GetString("cmd-mrconstruction-no-station"));
+    }
+
+    public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)
+    {
+        return args.Length > 1
+            ? CompletionResult.FromHintOptions(CompletionHelper.PrototypeIDs<EntityPrototype>(), Loc.GetString("cmd-mraid-hint-item"))
+            : CompletionResult.FromHint(Loc.GetString("cmd-mraid-hint-money"));
+    }
+}
+
+/// <summary>
+/// MR. Inspection decision: command is dismissed and the round ends.
+/// </summary>
+[AdminCommand(AdminFlags.Round)]
+public sealed partial class MRDismissCommandCommand : LocalizedCommands
+{
+    [Dependency] private IEntityManager _entMan = default!;
+
+    public override string Command => "mrdismisscommand";
+
+    public override void Execute(IConsoleShell shell, string argStr, string[] args)
+    {
+        var reason = args.Length > 0 ? string.Join(' ', args) : Loc.GetString("mr-construction-inspection-default-reason");
+        var progress = _entMan.System<MRConstructionProgressSystem>();
+        var query = _entMan.EntityQueryEnumerator<MRConstructionProgressComponent>();
+        if (!query.MoveNext(out var uid, out _))
+        {
+            shell.WriteError(Loc.GetString("cmd-mrconstruction-no-station"));
+            return;
+        }
+
+        progress.DismissCommand(uid, reason);
     }
 }

@@ -15,6 +15,9 @@
   introDelay: 20
   reminderAnnouncement: mr-construction-reminder # MR. If no milestone is reached in 5 minutes.
   reminderDelay: 300
+  negativeCheck: true # MR. Check below zero (DESIGN.md 4.2): warning, then the inspection and an admin notice.
+  negativeWarningDelay: 600 # MR. 10 minutes below zero without a break before the warning.
+  negativeInspectionDelay: 1800 # MR. 30 minutes after the warning to restore the station.
   startRooms: # MR. Count from the start: cargo, and the medical and science rooms (their heads are always there).
   - roomType: MRRoomCargo
     factor: 1.0

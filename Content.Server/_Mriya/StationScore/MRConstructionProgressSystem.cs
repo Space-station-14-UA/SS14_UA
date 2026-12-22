@@ -397,6 +397,8 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
                 if (comp.Reached.Count == 0 && _proto.Index(comp.Progression).ReminderAnnouncement is { } text)
                     Announce(uid, Loc.GetString(text));
             }
+
+            UpdateInspection((uid, comp), now);
         }
     }
 

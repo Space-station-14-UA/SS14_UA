@@ -79,6 +79,24 @@ public sealed partial class MRConstructionProgressionPrototype : IPrototype
 
     [DataField]
     public TimeSpan ReminderDelay = TimeSpan.FromMinutes(5);
+
+    /// <summary>
+    /// MR. Check when the score is below zero (DESIGN.md 4.2). Off: nothing happens below zero.
+    /// </summary>
+    [DataField]
+    public bool NegativeCheck;
+
+    /// <summary>
+    /// MR. How long the score must stay below zero (without a break) before the warning announcement.
+    /// </summary>
+    [DataField]
+    public TimeSpan NegativeWarningDelay = TimeSpan.FromMinutes(10);
+
+    /// <summary>
+    /// MR. Time after the warning to restore the station; then the inspection comes and admins are notified.
+    /// </summary>
+    [DataField]
+    public TimeSpan NegativeInspectionDelay = TimeSpan.FromMinutes(30);
 }
 
 public enum MRMixMode : byte
