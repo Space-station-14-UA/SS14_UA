@@ -1,0 +1,88 @@
+using Content.Shared.Construction.Components;
+using Content.Shared.Containers;
+using Content.Shared.EntityTable;
+using Content.Shared.Stacks;
+using Content.Shared.Storage;
+using Content.Shared.Storage.Components;
+using Robust.Shared.Prototypes;
+
+namespace Content.Client._Mriya.StationScore;
+
+/// <summary>
+/// MR. What a reward gives, item by item, taken from the prototypes (names as in the game):
+/// crates and kits are opened one level, stacks are counted in pieces, flatpacks show the machine inside.
+/// </summary>
+public static class MRRewardContents
+{
+    public static List<(string Name, int Count)> Describe(IEnumerable<string> spawns,
+        IPrototypeManager proto,
+        IComponentFactory factory,
+        IEntityManager entMan)
+    {
+        var result = new List<(string Name, int Count)>();
+
+        void Add(string id, int count)
+        {
+            if (count <= 0 || !proto.TryIndex<EntityPrototype>(id, out var entity))
+                return;
+
+            var name = entity.Name;
+            if (entity.TryGetComponent<FlatpackComponent>(out var flatpack, factory)
+                && flatpack.Entity is { } inside
+                && proto.TryIndex<EntityPrototype>(inside, out var machine))
+            {
+                name = Loc.GetString("mr-station-score-contents-flatpack", ("name", machine.Name));
+            }
+            else if (entity.TryGetComponent<StackComponent>(out var stack, factory))
+            {
+                count *= Math.Max(1, stack.Count);
+            }
+
+            for (var i = 0; i < result.Count; i++)
+            {
+                if (result[i].Name != name)
+                    continue;
+
+                result[i] = (name, result[i].Count + count);
+                return;
+            }
+
+            result.Add((name, count));
+        }
+
+        foreach (var id in spawns)
+        {
+            if (!proto.TryIndex<EntityPrototype>(id, out var entity))
+                continue;
+
+            if (entity.TryGetComponent<StorageFillComponent>(out var fill, factory) && fill.Contents.Count > 0)
+            {
+                foreach (var entry in fill.Contents)
+                {
+                    if (entry.PrototypeId is { } item && entry.SpawnProbability >= 1f)
+                        Add(item, entry.Amount);
+                }
+
+                continue;
+            }
+
+            if (entity.TryGetComponent<EntityTableContainerFillComponent>(out var table, factory)
+                && table.Containers.Count > 0)
+            {
+                foreach (var selector in table.Containers.Values)
+                {
+                    foreach (var (spawn, average) in selector.AverageSpawns(entMan, proto, new EntityTableContext()))
+                    {
+                        Add(spawn, (int) Math.Round(average));
+                    }
+                }
+
+                continue;
+            }
+
+            Add(id, 1);
+        }
+
+        return result;
+    }
+}
