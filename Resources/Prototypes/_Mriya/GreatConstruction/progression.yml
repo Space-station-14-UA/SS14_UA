@@ -3,8 +3,7 @@
 # money: given at once on the milestone (waits on the terminal for the "take reward" button).
 # offer: rewards (rewards.yml) of which command picks exactly one; their money comes with the pick.
 # At 1000 the crew chooses the direction; its milestones are in directions.yml.
-# Thresholds are compared with the "ladder score" (MRConstructionProgressSystem.GetLadderScore): later the start
-# value of the station will be subtracted there (DESIGN.md 4.1).
+# Thresholds are compared with the score counted from the station value at round start (station_score.yml).
 - type: mrConstructionProgression
   id: MRGreatConstructionProgression
   snapshotInterval: 300 # MR. Score saved every 5 minutes for the round summary.
@@ -12,6 +11,10 @@
   mixStep: 1000 # MR. After the last milestone of the branch: every 1000 points one more untaken reward of the branch.
   mixMode: Choice # MR. Choice = pick one of mixChoices random rewards; Direct = one random reward at once.
   mixChoices: 3
+  introAnnouncement: mr-construction-intro # MR. Round start help (DESIGN.md 5.3).
+  introDelay: 20
+  reminderAnnouncement: mr-construction-reminder # MR. If no milestone is reached in 5 minutes.
+  reminderDelay: 300
   startRooms: # MR. Count from the start: cargo, and the medical and science rooms (their heads are always there).
   - roomType: MRRoomCargo
     factor: 1.0
@@ -24,18 +27,74 @@
   - MRDirectionEngineering
   - MRDirectionAgrarian
   milestones:
+  # MR. tasks: hint tasks shown while the milestone is the next goal (DESIGN.md 5.3). They only show the way:
+  # milestones open by score. A task without conditions is advice. Conditions:
+  # !type:MRHintCleanCondition (no trash and puddles in rooms), !type:MRHintRoomsCondition (rooms: count, minTiles,
+  # newOnly, roomTypes, requireDoor/Light/Power), !type:MRHintEntitiesCondition (items), !type:MRHintDirectionCondition.
   - threshold: 100
+    name: mr-milestone-order
     money: 2500 # MR. Guaranteed, whatever is picked.
+    tasks:
+    - name: mr-hint-clean
+      description: mr-hint-clean-desc
+      conditions:
+      - !type:MRHintCleanCondition
+    - name: mr-hint-first-room
+      description: mr-hint-first-room-desc
+      conditions:
+      - !type:MRHintRoomsCondition
+        minTiles: 12
+        requireDoor: true
+        requireLight: true
+        requirePower: true
     offer:
     - MRRewardCleaning
     - MRRewardDecorWorkshop
     - MRRewardRareMaterials
   - threshold: 500
+    name: mr-milestone-first-rooms
+    tasks:
+    - name: mr-hint-three-rooms
+      description: mr-hint-three-rooms-desc
+      conditions:
+      - !type:MRHintRoomsCondition
+        count: 3
+        minTiles: 9
+    - name: mr-hint-rooms-power
+      description: mr-hint-rooms-power-desc
+      conditions:
+      - !type:MRHintRoomsCondition
+        count: 3
+        minTiles: 9
+        requireLight: true
+        requirePower: true
+    - name: mr-hint-equip-rooms
+      description: mr-hint-equip-rooms-desc
+      conditions:
+      - !type:MRHintRoomsCondition
+        newOnly: false
+        roomTypes: [ MRRoomMedbay ]
+      - !type:MRHintRoomsCondition
+        newOnly: false
+        roomTypes: [ MRRoomScience ]
+      - !type:MRHintRoomsCondition
+        newOnly: false
+        roomTypes: [ MRRoomCargo ]
     offer:
     - MRRewardMedical
     - MRRewardScience
     - MRRewardDefense
   - threshold: 750
+    name: mr-milestone-links
+    tasks:
+    - name: mr-hint-corridors # MR. Advice: lit corridors between rooms cannot be checked yet.
+      description: mr-hint-corridors-desc
+    - name: mr-hint-living-room
+      description: mr-hint-living-room-desc
+      conditions:
+      - !type:MRHintRoomsCondition
+        newOnly: false
+        roomTypes: [ MRRoomDorm ]
     rooms: # MR. Assumption: dorm and vault come here (open question in DESIGN.md 9).
     - roomType: MRRoomDorm
       factor: 1.0
@@ -45,8 +104,16 @@
     - MRRewardKnowledge
     - MRRewardDecor
   - threshold: 1000
+    name: mr-milestone-direction
     money: 15000
     chooseDirection: true
+    tasks:
+    - name: mr-hint-discuss # MR. Advice.
+      description: mr-hint-discuss-desc
+    - name: mr-hint-choose-direction
+      description: mr-hint-choose-direction-desc
+      conditions:
+      - !type:MRHintDirectionCondition
 
 # MR. Where milestone rewards appear.
 - type: entity

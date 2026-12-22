@@ -47,6 +47,7 @@
   id: MRRewardMedical # MR. 500 (1)
   name: mr-reward-medical
   description: mr-reward-medical-desc
+  roomType: MRRoomMedbay # MR. Hint task "build the room" checks this room type.
   color: "#D9534F"
   icon:
     entity: MedkitFilled
@@ -66,6 +67,7 @@
   id: MRRewardScience # MR. 500 (2)
   name: mr-reward-science
   description: mr-reward-science-desc
+  roomType: MRRoomScience # MR. Hint task "build the room" checks this room type.
   color: "#C04CD8"
   icon:
     entity: ResearchAndDevelopmentServer
@@ -186,6 +188,7 @@
   id: MRRewardKitchen # MR. 1800 агр. (2)
   name: mr-reward-kitchen
   description: mr-reward-kitchen-desc
+  roomType: MRRoomKitchen # MR. Hint task "build the room" checks this room type.
   color: "#E0884F"
   icon:
     entity: KitchenMicrowave
@@ -201,6 +204,7 @@
   id: MRRewardBiotech # MR. біотехнології, перша
   name: mr-reward-biotech
   description: mr-reward-biotech-desc
+  roomType: MRRoomBioprocessing # MR. Hint task "build the room" checks this room type.
   color: "#3FC1A5"
   icon:
     entity: BiomassReclaimer
@@ -229,6 +233,7 @@
   id: MRRewardBar
   name: mr-reward-bar
   description: mr-reward-bar-desc
+  roomType: MRRoomBar # MR. Hint task "build the room" checks this room type.
   color: "#C04CD8"
   icon:
     entity: VendingMachineBooze
@@ -282,6 +287,7 @@
   id: MRRewardLibrary
   name: mr-reward-library
   description: mr-reward-library-desc
+  roomType: MRRoomLibrary # MR. Hint task "build the room" checks this room type.
   color: "#E8C547"
   icon:
     entity: VendingMachineGames
@@ -298,6 +304,7 @@
   id: MRRewardChurch
   name: mr-reward-church
   description: mr-reward-church-desc
+  roomType: MRRoomChapel # MR. Hint task "build the room" checks this room type.
   color: "#C04CD8"
   icon:
     entity: Crematorium
@@ -314,6 +321,7 @@
   id: MRRewardTheatre
   name: mr-reward-theatre
   description: mr-reward-theatre-desc
+  roomType: MRRoomTheater # MR. Hint task "build the room" checks this room type.
   color: "#C04CD8"
   icon:
     entity: VendingMachineTheater
@@ -548,6 +556,7 @@
   id: MRRewardWarehouses
   name: mr-reward-warehouses
   description: mr-reward-warehouses-desc
+  roomType: MRRoomCargo # MR. Hint task "build the room" checks this room type.
   color: "#E8C547"
   icon:
     entity: CrateMaterialSteel
@@ -575,6 +584,7 @@
   id: MRRewardSalvage
   name: mr-reward-salvage
   description: mr-reward-salvage-desc
+  roomType: MRRoomSalvage # MR. Hint task "build the room" checks this room type.
   color: "#E0884F"
   icon:
     entity: Recycler
@@ -615,6 +625,7 @@
   id: MRRewardComms
   name: mr-reward-comms
   description: mr-reward-comms-desc
+  roomType: MRRoomTelecom # MR. Hint task "build the room" checks this room type.
   color: "#4FB7E0"
   icon:
     entity: TelecomServer
@@ -747,6 +758,7 @@
   id: MRRewardColdStorage
   name: mr-reward-cold-storage
   description: mr-reward-cold-storage-desc
+  roomType: MRRoomColdStorage # MR. Hint task "build the room" checks this room type.
   color: "#4FB7E0"
   icon:
     entity: LockerFreezer
@@ -804,6 +816,7 @@
   id: MRRewardHydroponics
   name: mr-reward-hydroponics
   description: mr-reward-hydroponics-desc
+  roomType: MRRoomHydroponics # MR. Hint task "build the room" checks this room type.
   color: "#5DBB4A"
   icon:
     entity: HydroponicsTray
@@ -925,6 +938,7 @@
   id: MRRewardColdStorageCrops
   name: mr-reward-cold-storage-crops
   description: mr-reward-cold-storage-crops-desc
+  roomType: MRRoomColdStorage # MR. Hint task "build the room" checks this room type.
   color: "#4FB7E0"
   icon:
     entity: LockerFreezer
