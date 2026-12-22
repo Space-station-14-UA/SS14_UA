@@ -20,6 +20,7 @@
     FloorWhiteMarbleMono: 5
   enclosedMultiplier: 1.5
   openFactor: 0.01 # MR. Area open to space (not a room): almost nothing.
+  roomMultiplierScale: 1.35 # MR. Every enclosed room is worth 35% more (DESIGN.md 4.4).
   maxRoomTiles: 625 # MR. 25 x 25; every tile of a room above it counts with oversizeFactor.
   oversizeFactor: 0.1
   # MR. Fill: varied things in the room per tile give up to +30% (furniture, machines, loose items).
@@ -66,6 +67,34 @@
   - MRRoomTheater
   - MRRoomTelecom
   - MRRoomSalvage
+  - MRRoomWarehouse
+  - MRRoomCafe
+  - MRRoomCasino
+  - MRRoomNightclub
+  - MRRoomGym
+  - MRRoomSauna
+  - MRRoomArrivals
+  - MRRoomNewsroom
+  - MRRoomRecycling
+  - MRRoomJanitor
+  - MRRoomDocks
+  - MRRoomAtmos
+  - MRRoomEngine
+  - MRRoomArmory
+  - MRRoomPen
+  - MRRoomCoop
+  - MRRoomKiosk
+  - MRRoomDairy
+  - MRRoomCheese
+  - MRRoomButcher
+  - MRRoomEggFarm
+  - MRRoomSeedStore
+  - MRRoomFlowerKiosk
+  - MRRoomVegetables
+  - MRRoomGreenhouse
+  - MRRoomSelection
+  - MRRoomHarvest
+  - MRRoomBiofab
   # MR. Rooms recognized by content (room_categories.yml): multiplier = category multiplier
   # x completeness x purity, never below 1. A built strict room type above is used if it gives more.
   categories:
@@ -118,6 +147,11 @@
   name: mr-room-type-kitchen
   multiplier: 2.5
   minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "кухня"
+  - "камбуз"
+  - "kitchen"
+  - "galley"
   equipment:
   - name: mr-room-equipment-microwave
     prototypes: [ KitchenMicrowave, KitchenElectricGrill ]
@@ -133,6 +167,12 @@
   name: mr-room-type-bar
   multiplier: 3
   minTiles: 9
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "бар"
+  - "барна"
+  - "пивна"
+  - "bar"
+  - "pub"
   equipment:
   - name: mr-room-equipment-bar-machine
     prototypes: [ BoozeDispenserEmpty, SodaDispenserEmpty, VendingMachineBooze ]
@@ -147,6 +187,17 @@
   name: mr-room-type-power
   multiplier: 2.5
   minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "енергетичний вузол"
+  - "енергоблок"
+  - "енергетика"
+  - "підстанція"
+  - "накопичувачі енергії"
+  - "СМЕС"
+  - "НМА"
+  - "power"
+  - "smes"
+  - "substation"
   equipment:
   - name: mr-room-equipment-smes
     prototypes: [ SMESBasic, SMESAdvanced ]
@@ -160,6 +211,17 @@
   name: mr-room-type-medbay
   multiplier: 2.5
   minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "медпункт"
+  - "медичний"
+  - "медичний відсік"
+  - "медблок"
+  - "лікарня"
+  - "клініка"
+  - "медбей"
+  - "medbay"
+  - "medical"
+  - "clinic"
   equipment:
   - name: mr-room-equipment-bed
     prototypes: [ Bed ]
@@ -174,6 +236,13 @@
   name: mr-room-type-chemistry
   multiplier: 2.5
   minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "хімічна лабораторія"
+  - "хімлабораторія"
+  - "хімія"
+  - "хім"
+  - "chemistry"
+  - "chem"
   equipment:
   - name: mr-room-equipment-chem-dispenser
     prototypes: [ ChemDispenserEmpty ]
@@ -186,6 +255,19 @@
   name: mr-room-type-science
   multiplier: 2.5
   minTiles: 9
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "науковий блок"
+  - "науковий"
+  - "наука"
+  - "дослідження"
+  - "науково-дослідна лабораторія"
+  - "РНД"
+  - "НДР"
+  - "science"
+  - "research"
+  - "research and development"
+  - "R&D"
+  - "RnD"
   equipment:
   - name: mr-room-equipment-protolathe
     prototypes: [ Protolathe ]
@@ -198,6 +280,16 @@
   name: mr-room-type-cargo
   multiplier: 2
   minTiles: 10
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "склад карго"
+  - "карго"
+  - "логістика"
+  - "постачання"
+  - "вантажний відсік"
+  - "cargo"
+  - "cargo bay"
+  - "supply"
+  - "logistics"
   equipment:
   - name: mr-room-equipment-conveyor
     prototypes: [ ConveyorBelt ]
@@ -212,6 +304,17 @@
   name: mr-room-type-dorm
   multiplier: 1.5
   minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "гуртожиток"
+  - "дорми"
+  - "спальня"
+  - "спальні"
+  - "житлова кімната"
+  - "житло"
+  - "кімната відпочинку"
+  - "dorms"
+  - "dormitory"
+  - "dorm"
   equipment:
   - name: mr-room-equipment-bed
     prototypes: [ Bed ]
@@ -227,6 +330,10 @@
   name: mr-room-type-vault
   multiplier: 2
   minTiles: 4
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "сховище"
+  - "vault"
+  requirePower: false # MR. Needs no power when named by a beacon.
   equipment:
   - name: mr-room-equipment-safe
     prototypes: [ GunSafe, LockerFreezerBase ]
@@ -238,6 +345,12 @@
   name: mr-room-type-workshop
   multiplier: 2.5
   minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "майстерня"
+  - "виробництво"
+  - "автономне виробництво"
+  - "workshop"
+  - "production"
   equipment:
   - name: mr-room-equipment-autolathe
     prototypes: [ Autolathe ]
@@ -252,6 +365,11 @@
   name: mr-room-type-hydroponics
   multiplier: 3
   minTiles: 9
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "гідропоніка"
+  - "ботаніка"
+  - "hydroponics"
+  - "botany"
   equipment:
   - name: mr-room-equipment-hydro-tray
     prototypes: [ HydroponicsTray ]
@@ -265,6 +383,10 @@
   name: mr-room-type-bioprocessing
   multiplier: 2
   minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "біоцех"
+  - "біопереробка"
+  - "bioprocessing"
   equipment:
   - name: mr-room-equipment-biogenerator
     prototypes: [ Biogenerator ]
@@ -278,6 +400,12 @@
   name: mr-room-type-farm
   multiplier: 2
   minTiles: 10
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "ферма"
+  - "скотарня"
+  - "farm"
+  - "ranch"
+  requirePower: false # MR. Needs no power when named by a beacon.
   equipment:
   - name: mr-room-equipment-fence
     prototypes: [ BaseFenceWood ]
@@ -290,6 +418,13 @@
   name: mr-room-type-cold-storage
   multiplier: 2
   minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "холодний склад"
+  - "холодильна"
+  - "морозильна"
+  - "холодильник"
+  - "cold storage"
+  - "freezer"
   equipment:
   - name: mr-room-equipment-freezer
     prototypes: [ LockerFreezer ]
@@ -304,6 +439,10 @@
   name: mr-room-type-library
   multiplier: 2
   minTiles: 13
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "бібліотека"
+  - "читальня"
+  - "library"
   equipment:
   - name: mr-room-equipment-bookshelf
     prototypes: [ Bookshelf ]
@@ -320,6 +459,13 @@
   name: mr-room-type-chapel
   multiplier: 2
   minTiles: 10
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "каплиця"
+  - "церква"
+  - "храм"
+  - "chapel"
+  - "church"
+  requirePower: false # MR. Needs no power when named by a beacon.
   equipment:
   - name: mr-room-equipment-altar
     prototypes: [ AltarBase, ChurchOrganInstrument ]
@@ -335,6 +481,11 @@
   name: mr-room-type-arcade
   multiplier: 2
   minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "ігрова зала"
+  - "аркада"
+  - "arcade"
+  - "game room"
   equipment:
   - name: mr-room-equipment-arcade
     prototypes: [ ArcadeBase ]
@@ -346,6 +497,11 @@
   name: mr-room-type-theater
   multiplier: 2.5
   minTiles: 10
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "театр"
+  - "сцена"
+  - "theater"
+  - "theatre"
   equipment:
   - name: mr-room-equipment-big-instrument
     prototypes: [ BasePlaceableInstrument ]
@@ -361,6 +517,14 @@
   name: mr-room-type-telecom
   multiplier: 2.5
   minTiles: 4
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "вузол зв'язку"
+  - "телекоми"
+  - "телекомунікації"
+  - "зв'язок"
+  - "telecoms"
+  - "telecommunications"
+  - "comms"
   equipment:
   - name: mr-room-equipment-telecom-server
     prototypes: [ TelecomServer ]
@@ -372,6 +536,11 @@
   name: mr-room-type-salvage
   multiplier: 2.5
   minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "утилізаційний цех"
+  - "утилізатори"
+  - "шахтарі"
+  - "salvage"
   equipment:
   - name: mr-room-equipment-recycler
     prototypes: [ Recycler ]
@@ -413,3 +582,318 @@
   required: [ MRRoomHydroponics, MRRoomKitchen ]
   minRooms: 3
   bonus: 0.25
+
+# MR. Room types of the milestone rooms (DESIGN.md 4.3, 5.2) that the score cannot recognize by equipment:
+# only a station beacon with their name gives them. All start equal (x2) and are calibrated in tests.
+- type: mrRoomType
+  id: MRRoomWarehouse
+  name: mr-room-type-warehouse
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "склад"
+  - "склади"
+  - "складське приміщення"
+  - "warehouse"
+  - "storage"
+
+- type: mrRoomType
+  id: MRRoomCafe
+  name: mr-room-type-cafe
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "кафе"
+  - "кав'ярня"
+  - "маленька кав'ярня"
+  - "cafe"
+  - "coffee shop"
+
+- type: mrRoomType
+  id: MRRoomCasino
+  name: mr-room-type-casino
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "казино"
+  - "casino"
+
+- type: mrRoomType
+  id: MRRoomNightclub
+  name: mr-room-type-nightclub
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "нічний клуб"
+  - "клуб"
+  - "дискотека"
+  - "nightclub"
+  - "club"
+
+- type: mrRoomType
+  id: MRRoomGym
+  name: mr-room-type-gym
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "спортзал"
+  - "спортивна зала"
+  - "тренажерна зала"
+  - "боксерський ринг"
+  - "gym"
+  - "boxing ring"
+
+- type: mrRoomType
+  id: MRRoomSauna
+  name: mr-room-type-sauna
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "сауна"
+  - "лазня"
+  - "sauna"
+
+- type: mrRoomType
+  id: MRRoomArrivals
+  name: mr-room-type-arrivals
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "розширене прибуття"
+  - "прибуття"
+  - "зала прибуття"
+  - "arrivals"
+
+- type: mrRoomType
+  id: MRRoomNewsroom
+  name: mr-room-type-newsroom
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "редакція"
+  - "репортерська"
+  - "журналіст"
+  - "кабінет журналіста"
+  - "reporter's office"
+  - "newsroom"
+
+- type: mrRoomType
+  id: MRRoomRecycling
+  name: mr-room-type-recycling
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "переробка сміття"
+  - "смітник"
+  - "recycling"
+  - "disposals"
+
+- type: mrRoomType
+  id: MRRoomJanitor
+  name: mr-room-type-janitor
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "прибиральня"
+  - "комора прибиральника"
+  - "прибиральник"
+  - "janitor"
+  - "janitor closet"
+
+- type: mrRoomType
+  id: MRRoomDocks
+  name: mr-room-type-docks
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "ремонтні доки"
+  - "доки"
+  - "док"
+  - "docks"
+
+- type: mrRoomType
+  id: MRRoomAtmos
+  name: mr-room-type-atmos
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "атмосферний відділ"
+  - "атмосфера"
+  - "атмос"
+  - "atmospherics"
+  - "atmos"
+
+- type: mrRoomType
+  id: MRRoomEngine
+  name: mr-room-type-engine
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "машинне відділення"
+  - "двигун"
+  - "двигун антиматерії"
+  - "АМД"
+  - "ТЕГ"
+  - "термоелектричний генератор"
+  - "engine"
+  - "AME"
+  - "TEG"
+  - "TEG control room"
+
+- type: mrRoomType
+  id: MRRoomArmory
+  name: mr-room-type-armory
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "зброярня"
+  - "арсенал"
+  - "armory"
+
+- type: mrRoomType
+  id: MRRoomPen
+  name: mr-room-type-pen
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "загін"
+  - "pen"
+  requirePower: false # MR. Animals need no power.
+
+- type: mrRoomType
+  id: MRRoomCoop
+  name: mr-room-type-coop
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "курник"
+  - "coop"
+  - "chicken coop"
+  requirePower: false # MR. Animals need no power.
+
+- type: mrRoomType
+  id: MRRoomKiosk
+  name: mr-room-type-kiosk
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "кіоск продукції"
+  - "кіоск"
+  - "магазин"
+  - "kiosk"
+  - "shop"
+
+- type: mrRoomType
+  id: MRRoomDairy
+  name: mr-room-type-dairy
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "молочарня"
+  - "молочний цех"
+  - "dairy"
+
+- type: mrRoomType
+  id: MRRoomCheese
+  name: mr-room-type-cheese
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "сироварня"
+  - "cheese"
+
+- type: mrRoomType
+  id: MRRoomButcher
+  name: mr-room-type-butcher
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "м'ясний цех"
+  - "м'ясна"
+  - "бійня"
+  - "butcher"
+  - "butchery"
+
+- type: mrRoomType
+  id: MRRoomEggFarm
+  name: mr-room-type-egg-farm
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "яйцеферма"
+  - "egg farm"
+  requirePower: false # MR. Animals need no power.
+
+- type: mrRoomType
+  id: MRRoomSeedStore
+  name: mr-room-type-seed-store
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "склад насіння"
+  - "насіннєвий склад"
+  - "seed store"
+  - "seed storage"
+
+- type: mrRoomType
+  id: MRRoomFlowerKiosk
+  name: mr-room-type-flower-kiosk
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "квітковий кіоск"
+  - "квіткова крамниця"
+  - "квіти"
+  - "flower shop"
+  - "flowers"
+
+- type: mrRoomType
+  id: MRRoomVegetables
+  name: mr-room-type-vegetables
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "овочевий цех"
+  - "овочі"
+  - "vegetables"
+
+- type: mrRoomType
+  id: MRRoomGreenhouse
+  name: mr-room-type-greenhouse
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "теплиця"
+  - "оранжерея"
+  - "greenhouse"
+
+- type: mrRoomType
+  id: MRRoomSelection
+  name: mr-room-type-selection
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "селекційна лабораторія"
+  - "селекція"
+  - "selection"
+
+- type: mrRoomType
+  id: MRRoomHarvest
+  name: mr-room-type-harvest
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "переробка врожаю"
+  - "harvest processing"
+
+- type: mrRoomType
+  id: MRRoomBiofab
+  name: mr-room-type-biofab
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "біофабрикатор"
+  - "біофабрика"
+  - "biofab"
+  - "biofabricator"
+
