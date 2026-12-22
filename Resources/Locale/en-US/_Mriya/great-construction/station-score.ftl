@@ -69,8 +69,8 @@ mr-hint-discuss-desc = На 1 000 балах станція обере один 
 mr-hint-choose-direction = Оберіть напрямок на терміналі
 mr-hint-choose-direction-desc = Командування обирає напрямок на вкладці «Вибір», коли станція набере 1 000 балів.
 mr-hint-build-room = Збудуйте кімнату «{$room}»
-mr-hint-build-room-desc = Збудуйте закриту кімнату й обладнайте її для «{$room}».
-mr-hint-build-room-advice = Збудуйте закриту кімнату для «{$room}». Термінал поки не вміє розпізнати таку кімнату за обладнанням.
+mr-hint-build-room-desc = Збудуйте закриту кімнату з живленням і поставте в ній станційний маяк із назвою кімнати «{$room}». Або обладнайте її: тоді термінал впізнає кімнату за обладнанням.
+mr-hint-build-room-advice = Збудуйте закриту кімнату для «{$room}». Термінал поки не вміє розпізнати таку кімнату.
 
 ## MR. Hint task conditions: $current of $needed.
 mr-hint-line-trash = прибрано сміття: {$current} з {$needed}
@@ -115,7 +115,14 @@ mr-station-score-contents-flatpack = {$name} (у пакунку)
 ## MR. Tab "rooms and log".
 mr-station-score-rooms-header = [bold]Кімнати, які бачить термінал[/bold]
 mr-station-score-rooms-none = [color=gray]Поки немає.[/color]
-mr-station-score-room = {$name} [color=gray]×{$multiplier}[/color]: {$score} балів
+mr-station-score-room = {$name} [color=gray]×{$multiplier}[/color]: {$score} балів {$source}
+mr-station-score-room-by-beacon = [color=#4FB7E0](за маячком)[/color]
+mr-station-score-room-by-equipment = [color=gray](за обладнанням)[/color]
+mr-station-score-beacon-unknown = [color=#E07A5F]Маячок «{$text}»: текст не збігається з жодною кімнатою.[/color]
+mr-station-score-beacon-loose = [color=#E07A5F]Маячок «{$text}» не закріплений: закріпіть його гайковим ключем.[/color]
+mr-station-score-beacon-conflict = [color=#E07A5F]Маячки називають різні кімнати ({$text}): не рахується жодна. Залиште один.[/color]
+mr-station-score-beacon-small = [color=#E07A5F]Маячок «{$text}»: кімната замала, потрібно хоча б {$min} плиток.[/color]
+mr-station-score-beacon-power = [color=#E07A5F]Маячок «{$text}»: у кімнаті немає живлення (світла чи увімкненої машини).[/color]
 mr-station-score-room-unnamed = Приміщення ({$tiles} плиток)
 mr-station-score-room-decor = [color=#7FD17F]предмети +{$percent}%[/color]
 mr-station-score-room-trash = [color=#E07A5F]сміття −{$percent}%[/color]
@@ -150,6 +157,34 @@ mr-room-type-library = Бібліотека
 mr-room-type-chapel = Каплиця
 mr-room-type-theater = Театр
 mr-room-type-salvage = Утилізаційний цех
+mr-room-type-warehouse = Склад
+mr-room-type-cafe = Кафе
+mr-room-type-casino = Казино
+mr-room-type-nightclub = Нічний клуб
+mr-room-type-gym = Спортзал
+mr-room-type-sauna = Сауна
+mr-room-type-arrivals = Розширене прибуття
+mr-room-type-newsroom = Редакція
+mr-room-type-recycling = Переробка сміття
+mr-room-type-janitor = Прибиральня
+mr-room-type-docks = Ремонтні доки
+mr-room-type-atmos = Атмосферний відділ
+mr-room-type-engine = Машинне відділення
+mr-room-type-armory = Зброярня
+mr-room-type-pen = Загін
+mr-room-type-coop = Курник
+mr-room-type-kiosk = Кіоск продукції
+mr-room-type-dairy = Молочарня
+mr-room-type-cheese = Сироварня
+mr-room-type-butcher = М'ясний цех
+mr-room-type-egg-farm = Яйцеферма
+mr-room-type-seed-store = Склад насіння
+mr-room-type-flower-kiosk = Квітковий кіоск
+mr-room-type-vegetables = Овочевий цех
+mr-room-type-greenhouse = Теплиця
+mr-room-type-selection = Селекційна лабораторія
+mr-room-type-harvest = Переробка врожаю
+mr-room-type-biofab = Біофабрикатор
 
 ## MR. Room equipment (what a room type needs).
 mr-room-equipment-booze-dispenser = роздавач алкоголю

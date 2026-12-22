@@ -595,15 +595,28 @@ public sealed partial class MRStationScoreWindow : FancyWindow
                 ? Loc.GetString(room.RoomType!)
                 : room.CategoryRecognized && room.Category != null ? Loc.GetString(room.Category) : null;
             var losing = room.TrashPenalty + room.PuddlePenalty + room.DarkPenalty > 0;
-            if (name == null && !losing)
+            if (name == null && !losing && room.BeaconProblem == null)
                 continue;
 
             name ??= Loc.GetString("mr-station-score-room-unnamed", ("tiles", room.Tiles));
             shown++;
+            var source = typeWins ? room.TypeSource : MRRoomTypeSource.None;
             _rooms.AddChild(Line(Loc.GetString("mr-station-score-room",
-                ("name", name),
+                ("name", FormattedMessage.EscapeText(name)),
                 ("score", MRNumberFormat.Format(room.Score)),
-                ("multiplier", MathF.Round(room.Multiplier, 2)))));
+                ("multiplier", MathF.Round(room.Multiplier, 2)),
+                ("source", source switch
+                {
+                    MRRoomTypeSource.Beacon => Loc.GetString("mr-station-score-room-by-beacon"),
+                    MRRoomTypeSource.Equipment => Loc.GetString("mr-station-score-room-by-equipment"),
+                    _ => string.Empty,
+                }))));
+
+            // MR. A beacon that gave no type: say why, so the crew can fix the text or the room.
+            if (room.BeaconProblem is { } problem)
+                _rooms.AddChild(Line("    " + Loc.GetString(problem,
+                    ("text", FormattedMessage.EscapeText(room.BeaconText ?? string.Empty)),
+                    ("min", room.BeaconMinTiles))));
 
             var effects = new List<string>();
             if (room.DecorBonus >= 0.01f)

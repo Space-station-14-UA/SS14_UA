@@ -103,7 +103,7 @@ cmd-mrconstructionpool-closed = Закриті напрямки: {$list}
 cmd-mrscorerooms-desc = Показує кожну кімнату станції: її бал і штрафи за сміття, калюжі й темряву, а також стартову вартість станції.
 cmd-mrscorerooms-help = Використання: mrscorerooms
 cmd-mrscorerooms-station = {$station}: бал {$score}, стартова вартість {$start}.
-cmd-mrscorerooms-room = ({$x}, {$y}) плиток: {$tiles}, бал {$score}, тип {$type}, сміття −{$trash}%, калюжі −{$puddles}%, темрява −{$dark}%
+cmd-mrscorerooms-room = ({$x}, {$y}) плиток: {$tiles}, бал {$score}, тип {$type} ({$source}), маячок {$beacon}, сміття −{$trash}%, калюжі −{$puddles}%, темрява −{$dark}%
 
 ## MR. Round summary.
 mr-construction-summary-header = [bold][color=gold]Велике будівництво: {$station}[/color][/bold]
