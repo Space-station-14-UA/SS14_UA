@@ -48,6 +48,23 @@ public sealed class MRStationScoreBoundUserInterfaceState : BoundUserInterfaceSt
     public float? NextMilestone;
 
     /// <summary>
+    /// MR. Localization id of the next milestone name, null if it has none.
+    /// </summary>
+    public string? NextMilestoneName;
+
+    /// <summary>
+    /// MR. Hint tasks of the next milestone (DESIGN.md 5.3).
+    /// </summary>
+    public List<MRHintTaskData> Hints = new();
+
+    /// <summary>
+    /// MR. Trash and puddles in rooms now and trash when the starting value was taken.
+    /// </summary>
+    public int TrashCount;
+    public int PuddleCount;
+    public int StartTrash;
+
+    /// <summary>
     /// MR. Threshold of the last reached milestone (0 if none), the start of the progress bar.
     /// </summary>
     public float PreviousMilestone;
@@ -64,6 +81,11 @@ public sealed class MRStationScoreBoundUserInterfaceState : BoundUserInterfaceSt
     /// </summary>
     public List<MRDirectionChoiceData> OptionChoices = new();
     public float OptionThreshold;
+
+    /// <summary>
+    /// MR. Localization id of the name of the milestone the waiting choice belongs to.
+    /// </summary>
+    public string? OptionMilestoneName;
 
     /// <summary>
     /// MR. True if the waiting choice is a random mix after the last milestone of the branch.
@@ -156,6 +178,47 @@ public sealed class MRDirectionChoiceData
     /// </summary>
     public int Money;
     public int Crates;
+
+    /// <summary>
+    /// MR. Entity prototypes given (crates, kits, flatpacks); the terminal lists what is inside.
+    /// </summary>
+    public List<string> Spawns = new();
+}
+
+/// <summary>
+/// MR. One hint task with its condition lines. Advice: nothing to check, no checkbox.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class MRHintTaskData
+{
+    /// <summary>
+    /// MR. Stable key (milestone and task number), keeps the task expanded between updates.
+    /// </summary>
+    public string Key = string.Empty;
+    public string Name = string.Empty;
+    public string? Description;
+
+    /// <summary>
+    /// MR. Room name for "build the room" tasks (localization id), passed as $room.
+    /// </summary>
+    public string? Room;
+    public bool Advice;
+    public bool Done;
+    public List<MRHintLineData> Lines = new();
+}
+
+/// <summary>
+/// MR. One condition line: localization id with $current, $needed and $name; YesNo lines show yes or no.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class MRHintLineData
+{
+    public string Text = string.Empty;
+    public int Current;
+    public int Needed;
+    public string? Name;
+    public bool YesNo;
+    public bool Done;
 }
 
 /// <summary>
@@ -188,6 +251,20 @@ public sealed class MRRoomScoreData
     /// </summary>
     public string? RoomType;
     public float Multiplier = 1f;
+
+    /// <summary>
+    /// MR. Prototype id of the matched room type, null if none.
+    /// </summary>
+    public string? RoomTypeId;
+
+    /// <summary>
+    /// MR. Tiles that were not enclosed when the starting value was taken (all of them without a start value).
+    /// </summary>
+    public int NewTiles;
+    public bool HasDoor;
+    public int Lights;
+    public int TrashCount;
+    public int PuddleCount;
 
     /// <summary>
     /// MR. Closest room type that is not complete yet, with what is missing.

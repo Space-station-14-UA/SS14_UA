@@ -427,3 +427,55 @@ public sealed partial class MRScoreRoomsCommand : LocalizedCommands
             shell.WriteError(Loc.GetString("cmd-mrconstruction-no-station"));
     }
 }
+
+/// <summary>
+/// MR. Testing: the hint tasks of the next milestone exactly as the terminal shows them, with every condition.
+/// </summary>
+[AdminCommand(AdminFlags.Round)]
+public sealed partial class MRHintsCommand : LocalizedCommands
+{
+    [Dependency] private IEntityManager _entMan = default!;
+
+    public override string Command => "mrhints";
+
+    public override void Execute(IConsoleShell shell, string argStr, string[] args)
+    {
+        var found = false;
+        var query = _entMan.EntityQueryEnumerator<MRStationScoreComponent>();
+        while (query.MoveNext(out var uid, out var score))
+        {
+            found = true;
+            if (score.LastResult == null)
+                continue;
+
+            var state = score.LastResult;
+            var ev = new MRStationScoreUiStateEvent(state);
+            _entMan.EventBus.RaiseLocalEvent(uid, ref ev);
+
+            shell.WriteLine(Loc.GetString("cmd-mrhints-header",
+                ("station", _entMan.ToPrettyString(uid)),
+                ("score", MathF.Round(state.Score)),
+                ("milestone", state.NextMilestoneName == null ? "-" : Loc.GetString(state.NextMilestoneName)),
+                ("trash", state.TrashCount),
+                ("start", state.StartTrash)));
+
+            foreach (var task in state.Hints)
+            {
+                var room = task.Room == null ? string.Empty : Loc.GetString(task.Room);
+                shell.WriteLine(Loc.GetString("cmd-mrhints-task",
+                    ("done", task.Advice ? "advice" : task.Done ? "yes" : "no"),
+                    ("name", Loc.GetString(task.Name, ("room", room)))));
+                foreach (var line in task.Lines)
+                {
+                    var name = line.Name == null ? string.Empty : Loc.TryGetString(line.Name, out var n) ? n : line.Name;
+                    shell.WriteLine(Loc.GetString("cmd-mrhints-line",
+                        ("done", line.Done ? "yes" : "no"),
+                        ("text", Loc.GetString(line.Text, ("current", line.Current), ("needed", line.Needed), ("name", name)))));
+                }
+            }
+        }
+
+        if (!found)
+            shell.WriteError(Loc.GetString("cmd-mrconstruction-no-station"));
+    }
+}

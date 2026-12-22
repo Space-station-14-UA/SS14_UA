@@ -46,6 +46,15 @@ public sealed partial class MRConstructionProgressComponent : Component
     public List<ProtoId<MRConstructionDirectionPrototype>> PendingChoices = new();
 
     /// <summary>
+    /// MR. Help at round start: the intro announcement and the reminder if no milestone was reached.
+    /// </summary>
+    [ViewVariables]
+    public TimeSpan? IntroAt;
+
+    [ViewVariables]
+    public TimeSpan? ReminderAt;
+
+    /// <summary>
     /// MR. Room tasks offered so far: room type -> direction factor.
     /// </summary>
     [ViewVariables]
@@ -132,11 +141,16 @@ public sealed partial class MRConstructionProgressComponent : Component
 /// MR. Rewards offered at a milestone (or by mixing) that wait for command to pick one.
 /// Rewards taken meanwhile somewhere else are left out when shown.
 /// </summary>
-public sealed class MRPendingOffer(float threshold, List<ProtoId<MRConstructionRewardPrototype>> rewards, bool mix)
+public sealed class MRPendingOffer(float threshold, List<ProtoId<MRConstructionRewardPrototype>> rewards, bool mix, LocId? name = null)
 {
     public readonly float Threshold = threshold;
     public readonly List<ProtoId<MRConstructionRewardPrototype>> Rewards = rewards;
     public readonly bool Mix = mix;
+
+    /// <summary>
+    /// MR. Name of the milestone, for the terminal.
+    /// </summary>
+    public readonly LocId? Name = name;
 }
 
 /// <summary>

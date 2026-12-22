@@ -1,0 +1,99 @@
+using Robust.Shared.Prototypes;
+
+namespace Content.Shared._Mriya.StationScore;
+
+/// <summary>
+/// MR. A hint task of a milestone (DESIGN.md 5.3): what to do to earn points, with measurable conditions.
+/// Milestones open by score only: tasks are hints. A task with no conditions is shown as advice (no checkbox).
+/// </summary>
+[DataDefinition]
+public sealed partial class MRHintTask
+{
+    [DataField(required: true)]
+    public LocId Name;
+
+    /// <summary>
+    /// MR. One sentence: how and why (shown when the task is expanded).
+    /// </summary>
+    [DataField]
+    public LocId? Description;
+
+    [DataField]
+    public List<MRHintCondition> Conditions = new();
+}
+
+/// <summary>
+/// MR. One measurable condition of a hint task. It can show several lines (each with its own checkbox).
+/// </summary>
+[ImplicitDataDefinitionForInheritors]
+public abstract partial class MRHintCondition;
+
+/// <summary>
+/// MR. The station is clean: no trash and no puddles in its rooms (what lowers the score).
+/// </summary>
+public sealed partial class MRHintCleanCondition : MRHintCondition
+{
+    /// <summary>
+    /// MR. Trash still allowed in rooms.
+    /// </summary>
+    [DataField]
+    public int MaxTrash;
+
+    [DataField]
+    public int MaxPuddles;
+}
+
+/// <summary>
+/// MR. Rooms built: enclosed areas of at least <see cref="MinTiles"/> tiles, new since round start
+/// (if <see cref="NewOnly"/>), optionally of one of <see cref="RoomTypes"/>, with a door, light, power.
+/// With <see cref="Count"/> 1 the lines describe the best room so far (tiles 8 of 12, door, light, power).
+/// </summary>
+public sealed partial class MRHintRoomsCondition : MRHintCondition
+{
+    [DataField]
+    public int Count = 1;
+
+    /// <summary>
+    /// MR. 0: the minimum of the room type (or 1 without a type).
+    /// </summary>
+    [DataField]
+    public int MinTiles;
+
+    [DataField]
+    public bool NewOnly = true;
+
+    /// <summary>
+    /// MR. Any of these room types counts. Empty: any enclosed room.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<MRRoomTypePrototype>> RoomTypes = new();
+
+    [DataField]
+    public bool RequireDoor;
+
+    [DataField]
+    public bool RequireLight;
+
+    [DataField]
+    public bool RequirePower;
+}
+
+/// <summary>
+/// MR. Items on the station: at least <see cref="Count"/> entities of these prototypes (parents count).
+/// </summary>
+public sealed partial class MRHintEntitiesCondition : MRHintCondition
+{
+    [DataField(required: true)]
+    public LocId Name;
+
+    [DataField(required: true)]
+    public List<EntProtoId> Prototypes = new();
+
+    [DataField]
+    public int Count = 1;
+}
+
+/// <summary>
+/// MR. A station direction has been chosen on the terminal.
+/// </summary>
+public sealed partial class MRHintDirectionCondition : MRHintCondition;

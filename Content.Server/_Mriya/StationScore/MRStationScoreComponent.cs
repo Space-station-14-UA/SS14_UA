@@ -42,6 +42,16 @@ public sealed partial class MRStationScoreComponent : Component
     [ViewVariables]
     public TimeSpan? StartScoreAt;
 
+    /// <summary>
+    /// MR. Trash in rooms and enclosed tiles of each grid when the starting value was taken
+    /// (hint tasks: cleaning progress and new rooms).
+    /// </summary>
+    [ViewVariables]
+    public int StartTrash;
+
+    [ViewVariables]
+    public Dictionary<EntityUid, HashSet<Vector2i>>? StartEnclosed;
+
     [ViewVariables]
     public TimeSpan NextUpdate;
 

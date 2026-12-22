@@ -61,6 +61,24 @@ public sealed partial class MRConstructionProgressionPrototype : IPrototype
 
     [DataField]
     public int MixChoices = 3;
+
+    /// <summary>
+    /// MR. Station announcement at round start: what the mode is, the first goal, where the terminal is.
+    /// </summary>
+    [DataField]
+    public LocId? IntroAnnouncement;
+
+    [DataField]
+    public TimeSpan IntroDelay = TimeSpan.FromSeconds(20);
+
+    /// <summary>
+    /// MR. Reminder if no milestone was reached by then.
+    /// </summary>
+    [DataField]
+    public LocId? ReminderAnnouncement;
+
+    [DataField]
+    public TimeSpan ReminderDelay = TimeSpan.FromMinutes(5);
 }
 
 public enum MRMixMode : byte
@@ -77,6 +95,19 @@ public sealed partial class MRConstructionMilestone
     /// </summary>
     [DataField(required: true)]
     public float Threshold;
+
+    /// <summary>
+    /// MR. Short name of the milestone ("Наведіть лад"). Without it the terminal says "milestone N".
+    /// </summary>
+    [DataField]
+    public LocId? Name;
+
+    /// <summary>
+    /// MR. Hint tasks shown while this milestone is the next goal (DESIGN.md 5.3).
+    /// Without them, a branch milestone shows "build the room" for each offered reward with a room type.
+    /// </summary>
+    [DataField]
+    public List<MRHintTask> Tasks = new();
 
     /// <summary>
     /// MR. Money added to the station cargo account. Given once.
@@ -175,6 +206,13 @@ public sealed partial class MRConstructionRewardPrototype : IPrototype
     /// </summary>
     [DataField]
     public List<ProtoId<MRConstructionRewardPrototype>> Requires = new();
+
+    /// <summary>
+    /// MR. Room type of the room this reward is for: the hint task "build the room" checks it.
+    /// Without it the task is shown as advice.
+    /// </summary>
+    [DataField]
+    public ProtoId<MRRoomTypePrototype>? RoomType;
 }
 
 /// <summary>

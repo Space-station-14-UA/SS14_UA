@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
 using Content.Server.Station.Systems;
 using Content.Shared._Mriya.StationScore;
@@ -11,6 +12,7 @@ using Content.Shared.Popups;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Server._Mriya.StationScore;
@@ -32,6 +34,8 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     [Dependency] private AccessReaderSystem _access = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IChatManager _chatManager = default!;
 
     private static readonly Color AnnouncementColor = Color.Gold;
 
@@ -199,8 +203,8 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         {
             GiveReward(ent, reward.Money, reward.Spawns);
             AddLog(ent, Loc.GetString("mr-construction-log-reward-claimed",
-                ("threshold", MathF.Round(reward.Threshold)),
-                ("money", reward.Money),
+                ("threshold", FormatNumber(reward.Threshold)),
+                ("money", reward.Money), ("moneyText", FormatNumber(reward.Money)),
                 ("count", reward.Spawns.Count),
                 ("user", who)));
         }
@@ -260,8 +264,8 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         var name = Loc.GetString(reward.Name);
         AddHistory(ent, "mr-station-score-history-option", reward.Name, reward.Color, reward.Icon, who, threshold);
         AddLog(ent, Loc.GetString("mr-construction-log-option",
-            ("threshold", MathF.Round(threshold)), ("option", name), ("user", who), ("money", reward.Money)));
-        Announce(ent, Loc.GetString("mr-construction-announce-option", ("option", name), ("money", reward.Money)));
+            ("threshold", FormatNumber(threshold)), ("option", name), ("user", who), ("money", reward.Money), ("moneyText", FormatNumber(reward.Money))));
+        Announce(ent, Loc.GetString("mr-construction-announce-option", ("option", name), ("money", reward.Money), ("moneyText", FormatNumber(reward.Money))));
     }
 
     /// <summary>
@@ -278,19 +282,28 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     private void AddOffer(Entity<MRConstructionProgressComponent> ent,
         float threshold,
         List<ProtoId<MRConstructionRewardPrototype>> rewards,
-        bool mix)
+        bool mix,
+        LocId? name = null)
     {
         if (rewards.Count == 0)
             return;
 
         if (!rewards.Any(id => IsAvailable(ent.Comp, id)))
         {
-            AddLog(ent, Loc.GetString("mr-construction-log-offer-empty", ("threshold", MathF.Round(threshold))));
+            AddLog(ent, Loc.GetString("mr-construction-log-offer-empty", ("threshold", FormatNumber(threshold))));
             return;
         }
 
-        ent.Comp.PendingOffers.Add(new MRPendingOffer(threshold, rewards.ToList(), mix));
-        Announce(ent, Loc.GetString(mix ? "mr-construction-announce-mix" : "mr-construction-announce-options"));
+        ent.Comp.PendingOffers.Add(new MRPendingOffer(threshold, rewards.ToList(), mix, name));
+
+        // MR. Station announcement and a chat line: a reward can be chosen now.
+        var milestone = mix
+            ? Loc.GetString("mr-construction-milestone-mix", ("threshold", FormatNumber(threshold)))
+            : MilestoneName(name, threshold);
+        Announce(ent, Loc.GetString(mix ? "mr-construction-announce-mix" : "mr-construction-announce-options",
+            ("milestone", milestone)));
+        _chatManager.DispatchServerAnnouncement(Loc.GetString("mr-construction-chat-choice", ("milestone", milestone)),
+            AnnouncementColor);
     }
 
     /// <summary>
@@ -330,9 +343,9 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
 
         var name = Loc.GetString(proto.Name);
         AddLog(ent, Loc.GetString("mr-construction-log-direction",
-            ("direction", name), ("user", who), ("money", proto.AdvanceMoney)));
+            ("direction", name), ("user", who), ("money", proto.AdvanceMoney), ("moneyText", FormatNumber(proto.AdvanceMoney))));
         Announce(station, Loc.GetString("mr-construction-announce-direction",
-            ("direction", name), ("money", proto.AdvanceMoney)));
+            ("direction", name), ("money", proto.AdvanceMoney), ("moneyText", FormatNumber(proto.AdvanceMoney))));
 
         // MR. The score may already be above the first milestones of the branch.
         if (TryComp<MRStationScoreComponent>(station, out var score))
@@ -353,7 +366,56 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
 
     private void OnStartup(Entity<MRConstructionProgressComponent> ent, ref ComponentStartup args)
     {
-        OfferRooms(ent.Comp, _proto.Index(ent.Comp.Progression).StartRooms);
+        var progression = _proto.Index(ent.Comp.Progression);
+        OfferRooms(ent.Comp, progression.StartRooms);
+
+        if (progression.IntroAnnouncement != null)
+            ent.Comp.IntroAt = _timing.CurTime + progression.IntroDelay;
+        if (progression.ReminderAnnouncement != null)
+            ent.Comp.ReminderAt = _timing.CurTime + progression.ReminderDelay;
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        // MR. Help at round start (DESIGN.md 5.3).
+        var now = _timing.CurTime;
+        var query = EntityQueryEnumerator<MRConstructionProgressComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (comp.IntroAt is { } intro && now >= intro)
+            {
+                comp.IntroAt = null;
+                if (_proto.Index(comp.Progression).IntroAnnouncement is { } text)
+                    Announce(uid, Loc.GetString(text));
+            }
+
+            if (comp.ReminderAt is { } reminder && now >= reminder)
+            {
+                comp.ReminderAt = null;
+                if (comp.Reached.Count == 0 && _proto.Index(comp.Progression).ReminderAnnouncement is { } text)
+                    Announce(uid, Loc.GetString(text));
+            }
+        }
+    }
+
+    /// <summary>
+    /// MR. Name of a milestone for texts: its own name or "milestone N points".
+    /// </summary>
+    public string MilestoneName(LocId? name, float threshold)
+    {
+        return name is { } id
+            ? Loc.GetString(id)
+            : Loc.GetString("mr-construction-milestone-default", ("threshold", FormatNumber(threshold)));
+    }
+
+    /// <summary>
+    /// MR. Numbers with a space between thousands: 10 000.
+    /// </summary>
+    public static string FormatNumber(float value)
+    {
+        return MRNumberFormat.Format(value);
     }
 
     private void OnScoreCalculated(Entity<MRConstructionProgressComponent> ent, ref MRStationScoreCalculatedEvent args)
@@ -383,7 +445,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
 
             ev.AddLine(Loc.GetString("mr-construction-summary-header",
                 ("station", Name(uid)),
-                ("score", MathF.Round(score.Score)),
+                ("score", FormatNumber(score.Score)),
                 ("reached", comp.Reached.Count),
                 ("total", progression.Milestones.Count),
                 ("path", path)));
@@ -436,7 +498,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             ev.AddLine(Loc.GetString(key,
                 ("time", $"{row.Time:hh\\:mm}"),
                 ("bar", bar),
-                ("score", MathF.Round(row.Score)),
+                ("score", FormatNumber(row.Score)),
                 ("change", MathF.Abs(change))));
             previous = row.Score;
         }
@@ -465,7 +527,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             // MR. Mark first: the reward is given exactly once.
             ent.Comp.Reached.Add(i);
             ReachMilestone(ent, milestone, milestone.Threshold);
-            AddOffer(ent, milestone.Threshold, milestone.Offer, mix: false);
+            AddOffer(ent, milestone.Threshold, milestone.Offer, mix: false, milestone.Name);
 
             if (milestone.ChooseDirection
                 && ent.Comp.Chosen.Count == 0
@@ -501,7 +563,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             ReachMilestone(ent, milestone, milestone.Threshold, branch: true);
 
             // MR. Rewards: command picks exactly one on the terminal.
-            AddOffer(ent, milestone.Threshold, milestone.Offer, mix: false);
+            AddOffer(ent, milestone.Threshold, milestone.Offer, mix: false, milestone.Name);
 
             var choices = milestone.Choices
                 .Where(c => !ent.Comp.Chosen.Contains(c) && !ent.Comp.Closed.Contains(c))
@@ -550,7 +612,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         if (progression.MixStep > 0)
         {
             Announce(ent, Loc.GetString("mr-construction-announce-mix-start",
-                ("direction", name), ("step", MathF.Round(progression.MixStep))));
+                ("direction", name), ("step", FormatNumber(progression.MixStep))));
             return;
         }
 
@@ -641,7 +703,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         OfferRooms(ent.Comp, milestone.Rooms);
         ent.Comp.Complexes.UnionWith(milestone.Complexes);
 
-        var rounded = MathF.Round(threshold);
+        var rounded = FormatNumber(threshold);
 
         // MR. The base ladder already announced this threshold; the branch only adds its kit and tasks.
         if (branch)
@@ -651,11 +713,12 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             return;
         }
 
-        AddLog(ent, Loc.GetString("mr-construction-log-milestone", ("threshold", rounded), ("money", milestone.Money)));
+        AddLog(ent, Loc.GetString("mr-construction-log-milestone", ("threshold", rounded), ("money", milestone.Money), ("moneyText", FormatNumber(milestone.Money))));
 
-        // MR. A milestone with rewards to pick announces the pick instead.
-        if (milestone.Money != 0 || milestone.Spawns.Count > 0)
-            Announce(ent, Loc.GetString("mr-construction-announce-milestone", ("threshold", rounded)));
+        // MR. A milestone with rewards to pick announces the pick instead (AddOffer).
+        if ((milestone.Money != 0 || milestone.Spawns.Count > 0) && milestone.Offer.Count == 0)
+            Announce(ent, Loc.GetString("mr-construction-announce-milestone",
+                ("milestone", MilestoneName(milestone.Name, threshold))));
     }
 
     private void GiveReward(EntityUid station, int money, List<EntProtoId> spawns)
@@ -751,6 +814,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             var pending = ent.Comp.PendingOffers[0];
             state.OptionThreshold = pending.Threshold;
             state.OptionIsMix = pending.Mix;
+            state.OptionMilestoneName = pending.Name?.Id;
             foreach (var reward in GetOfferedRewards(ent.Comp))
             {
                 state.OptionChoices.Add(OptionData(reward));
@@ -776,31 +840,9 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
 
         state.DirectionPath = ent.Comp.Chosen.Select(d => _proto.Index(d).Name.Id).ToList();
 
+        // MR. Version 1 room tasks (room types with multipliers) are not shown any more:
+        // hint tasks of the next milestone replace them (DESIGN.md 5.3).
         state.Tasks.Clear();
-        foreach (var (roomTypeId, factor) in ent.Comp.RoomFactors)
-        {
-            var roomType = _proto.Index(roomTypeId);
-            state.Tasks.Add(new MRRoomTaskData
-            {
-                RoomType = roomType.Name,
-                Multiplier = roomType.Multiplier * factor,
-                Built = state.Rooms.Any(r => r.RoomType == roomType.Name.Id),
-            });
-        }
-
-        // MR. Complexes are tasks too: built when some room is part of one.
-        foreach (var complexId in ent.Comp.Complexes)
-        {
-            var complex = _proto.Index(complexId);
-            state.Tasks.Add(new MRRoomTaskData
-            {
-                RoomType = complex.Name,
-                Multiplier = 1f + complex.Bonus,
-                Built = state.Rooms.Any(r => r.Complex == complex.Name.Id),
-            });
-        }
-
-        state.Tasks.Sort((a, b) => b.Multiplier.CompareTo(a.Multiplier));
 
         state.DirectionChoices.Clear();
         foreach (var id in ent.Comp.PendingChoices)
@@ -809,6 +851,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         }
 
         FillNextStage(ent, progression, state);
+        FillHints(ent, progression, state);
     }
 
     /// <summary>
@@ -823,6 +866,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         state.NextTasks.Clear();
         state.NextOptions.Clear();
         state.NextDirections.Clear();
+        state.NextMilestoneName = null;
 
         if (state.NextMilestone is not { } next)
             return;
@@ -834,16 +878,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
                 continue;
 
             state.NextMoney += milestone.Money;
-            foreach (var offer in milestone.Rooms)
-            {
-                var roomType = _proto.Index(offer.RoomType);
-                state.NextTasks.Add(new MRRoomTaskData
-                {
-                    RoomType = roomType.Name,
-                    Multiplier = roomType.Multiplier * offer.Factor,
-                });
-            }
-
+            state.NextMilestoneName ??= milestone.Name?.Id;
             AddNextOffers(ent.Comp, milestone, state);
 
             if (milestone.ChooseDirection && ent.Comp.Chosen.Count == 0)
@@ -869,22 +904,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
                 break;
 
             state.NextMoney += milestone.Money;
-            foreach (var complexId in milestone.Complexes)
-            {
-                var complex = _proto.Index(complexId);
-                state.NextTasks.Add(new MRRoomTaskData { RoomType = complex.Name, Multiplier = 1f + complex.Bonus });
-            }
-
-            foreach (var offer in milestone.Rooms)
-            {
-                var roomType = _proto.Index(offer.RoomType);
-                state.NextTasks.Add(new MRRoomTaskData
-                {
-                    RoomType = roomType.Name,
-                    Multiplier = roomType.Multiplier * offer.Factor,
-                });
-            }
-
+            state.NextMilestoneName ??= milestone.Name?.Id;
             AddNextOffers(ent.Comp, milestone, state);
 
             foreach (var id in milestone.Choices.Where(c => !ent.Comp.Chosen.Contains(c) && !ent.Comp.Closed.Contains(c)))
@@ -907,6 +927,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             Icon = proto.Icon,
             Money = proto.AdvanceMoney,
             Crates = proto.AdvanceSpawns.Count,
+            Spawns = proto.AdvanceSpawns.Select(s => s.Id).ToList(),
         };
     }
 
@@ -935,6 +956,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             Icon = option.Icon,
             Money = option.Money,
             Crates = option.Spawns.Count,
+            Spawns = option.Spawns.Select(s => s.Id).ToList(),
         };
     }
 
@@ -963,6 +985,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
 
     private void Announce(EntityUid station, string message)
     {
+        Log.Info($"{ToPrettyString(station)}: announcement: {message}");
         _chat.DispatchStationAnnouncement(station,
             message,
             Loc.GetString("mr-construction-announcer"),

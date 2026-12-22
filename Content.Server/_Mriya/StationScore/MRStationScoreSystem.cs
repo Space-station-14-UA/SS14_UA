@@ -225,6 +225,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         BuildCategoryIndex(config, categories);
         var total = 0f;
         var enclosedTiles = new Dictionary<string, int>();
+        var enclosedNow = new Dictionary<EntityUid, HashSet<Vector2i>>();
 
         foreach (var grid in grids)
         {
@@ -260,6 +261,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                 var room = region.Data;
                 room.Tiles = region.Tiles.Count;
                 room.Center = region.Tiles.Count == 0 ? Vector2i.Zero : region.Tiles[region.Tiles.Count / 2];
+                room.RoomTypeId = region.RoomTypeId;
 
                 // MR. An area open to space is not a room: its tiles are worth almost nothing.
                 var multiplier = config.OpenFactor;
@@ -292,6 +294,9 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                     continue;
 
                 result.Rooms.Add(room);
+                result.TrashCount += room.TrashCount;
+                result.PuddleCount += room.PuddleCount;
+                FillRoomFacts(ent.Comp, config, grid, region, enclosedNow);
                 foreach (var pos in region.Tiles)
                 {
                     var type = grid.Tiles[pos];
@@ -321,10 +326,13 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             if (ent.Comp.StartScore == null && _timing.CurTime >= ent.Comp.StartScoreAt)
             {
                 ent.Comp.StartScore = total;
+                ent.Comp.StartTrash = result.TrashCount;
+                ent.Comp.StartEnclosed = enclosedNow;
                 Log.Info($"{ToPrettyString(ent)}: starting station value {MathF.Round(total)} is subtracted from the score.");
             }
 
             result.StartScore = ent.Comp.StartScore ?? total;
+            result.StartTrash = ent.Comp.StartTrash;
             total = ent.Comp.StartScore is { } start ? MathF.Max(0f, total - start) : 0f;
         }
 
@@ -339,6 +347,47 @@ public sealed partial class MRStationScoreSystem : EntitySystem
 
         var ev = new MRStationScoreCalculatedEvent(total);
         RaiseLocalEvent(ent, ref ev);
+    }
+
+    /// <summary>
+    /// MR. Facts for hint tasks: is there a door, how many tiles are new since round start.
+    /// </summary>
+    private static void FillRoomFacts(MRStationScoreComponent comp,
+        MRStationScoreConfigPrototype config,
+        GridData grid,
+        Region region,
+        Dictionary<EntityUid, HashSet<Vector2i>> enclosedNow)
+    {
+        var room = region.Data;
+        var gridUid = grid.Grid.Owner;
+        if (!enclosedNow.TryGetValue(gridUid, out var now))
+            enclosedNow[gridUid] = now = new HashSet<Vector2i>();
+
+        HashSet<Vector2i>? start = null;
+        comp.StartEnclosed?.TryGetValue(gridUid, out start);
+
+        room.HasDoor = false;
+        room.NewTiles = 0;
+        foreach (var pos in region.Tiles)
+        {
+            now.Add(pos);
+
+            // MR. Before the starting value is taken nothing is new; without a start value everything is.
+            if (!config.SubtractStartScore || comp.StartEnclosed != null && (start == null || !start.Contains(pos)))
+                room.NewTiles++;
+
+            if (room.HasDoor)
+                continue;
+
+            foreach (var dir in Cardinals)
+            {
+                if (grid.Doors.Contains(pos + dir.CardinalToIntVec()))
+                {
+                    room.HasDoor = true;
+                    break;
+                }
+            }
+        }
     }
 
     private GridData CollectGrid(Entity<MapGridComponent> grid)
@@ -512,6 +561,8 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         if (config.DecorFullDensity > 0)
             room.DecorBonus = config.MaxDecorBonus * MathF.Min(1f, things / (float) tiles / config.DecorFullDensity);
 
+        room.TrashCount = trash;
+        room.PuddleCount = puddles;
         room.TrashPenalty = MathF.Min(config.MaxTrashPenalty, trash * config.TrashPenalty);
         room.PuddlePenalty = MathF.Min(config.MaxPuddlePenalty, puddles * config.PuddlePenalty);
 
@@ -528,6 +579,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             }
         }
 
+        room.Lights = lit.Count;
         if (config.TilesPerLight > 0)
         {
             var needed = (int) MathF.Ceiling(tiles / (float) config.TilesPerLight);
