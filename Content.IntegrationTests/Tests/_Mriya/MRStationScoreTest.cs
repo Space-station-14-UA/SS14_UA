@@ -131,6 +131,74 @@ public sealed class MRStationScoreTest : GameTest
     config: MRTestComplexScore
   - type: MRConstructionProgress
     progression: MRTestComplexProgression
+
+- type: mrStationScoreConfig
+  id: MRTestBeaconScore
+  defaultTilePrice: 1
+  enclosedMultiplier: 2
+  openFactor: 1
+  maxDecorBonus: 0
+  maxDarkPenalty: 0
+  roomMultiplierScale: 1.5
+  roomTypes: [ MRTestBeaconStore, MRTestBeaconPowered, MRTestBeaconCargo ]
+
+- type: mrRoomType
+  id: MRTestBeaconStore
+  name: mr-room-type-warehouse
+  multiplier: 2
+  minTiles: 4
+  requirePower: false
+  beaconAliases: [ ""склад"", ""storage"" ]
+
+- type: mrRoomType
+  id: MRTestBeaconCargo
+  name: mr-room-type-cargo
+  multiplier: 3
+  minTiles: 4
+  requirePower: false
+  beaconAliases: [ ""склад карго"" ]
+
+- type: mrRoomType
+  id: MRTestBeaconPowered
+  name: mr-room-type-kitchen
+  multiplier: 2
+  minTiles: 4
+  beaconAliases: [ ""кухня"" ]
+
+- type: entity
+  id: MRTestBeaconStation
+  parent: BaseStation
+  components:
+  - type: MRStationScore
+    config: MRTestBeaconScore
+
+- type: entity
+  id: MRTestBeaconStoreText
+  parent: DefaultStationBeacon
+  components:
+  - type: NavMapBeacon
+    text: ""  СКЛАД ""
+
+- type: entity
+  id: MRTestBeaconCargoText
+  parent: DefaultStationBeacon
+  components:
+  - type: NavMapBeacon
+    text: ""Великий склад карго №2""
+
+- type: entity
+  id: MRTestBeaconKitchenText
+  parent: DefaultStationBeacon
+  components:
+  - type: NavMapBeacon
+    text: ""Кухня""
+
+- type: entity
+  id: MRTestBeaconUnknownText
+  parent: DefaultStationBeacon
+  components:
+  - type: NavMapBeacon
+    text: ""Кімната Петра""
 ";
 
     [SidedDependency(Side.Server)] private ITileDefinitionManager _sTileDef = default!;
@@ -332,6 +400,131 @@ public sealed class MRStationScoreTest : GameTest
                 _sMap.SetTile(grid, gridComp, new Vector2i(x, 0), Tile.Empty);
             _sScore.Recalculate((station, comp));
             Assert.That(_sScore.GetScore(station), Is.EqualTo(0f).Within(0.01f));
+        });
+    }
+
+    [Test]
+    [Description("A station beacon names the room type without equipment; unknown text, two types, a small or unpowered room count nothing.")]
+    public async Task BeaconNamesRoom()
+    {
+        EntityUid station = default;
+        EntityUid grid = default;
+
+        // MR. Same layout as ScoreCountsRooms: a 3x3 room and 10 tiles open to space.
+        await Server.WaitPost(() =>
+        {
+            _sMap.CreateMap(out var mapId);
+            var gridEnt = _sMap.CreateGridEntity(mapId);
+            grid = gridEnt;
+            var steel = new Tile(_sTileDef["FloorSteel"].TileId);
+
+            for (var x = 0; x <= 6; x++)
+            for (var y = 0; y <= 4; y++)
+            {
+                _sMap.SetTile(gridEnt, new Vector2i(x, y), steel);
+                if (x <= 4 && (x == 0 || y == 0 || x == 4 || y == 4))
+                    _sEntMan.SpawnEntity("WallSolid", new EntityCoordinates(gridEnt, x + 0.5f, y + 0.5f));
+            }
+
+            station = _sEntMan.SpawnEntity("MRTestBeaconStation", MapCoordinates.Nullspace);
+            _sStation.AddGridToStation(station, gridEnt);
+        });
+
+        await RunTicksSync(30);
+
+        var spawned = new List<EntityUid>();
+
+        void Place(params string[] beacons)
+        {
+            foreach (var uid in spawned)
+                _sEntMan.DeleteEntity(uid);
+            spawned.Clear();
+            for (var i = 0; i < beacons.Length; i++)
+                spawned.Add(_sEntMan.SpawnEntity(beacons[i], new EntityCoordinates(grid, 1.5f + i, 2.5f)));
+        }
+
+        Content.Shared._Mriya.StationScore.MRRoomScoreData Room()
+        {
+            var comp = _sEntMan.GetComponent<MRStationScoreComponent>(station);
+            _sScore.Recalculate((station, comp));
+            return comp.LastResult!.Rooms[0];
+        }
+
+        await Server.WaitAssertion(() =>
+        {
+            // MR. No beacon: 16 walls + 9 enclosed * 2 * 1.5 (scale) + 10 open.
+            Room();
+            Assert.That(_sScore.GetScore(station), Is.EqualTo(53f).Within(0.01f));
+
+            // MR. "  СКЛАД ": exact alias, case and spaces ignored. 9 * 2 * 2 (type) * 1.5.
+            Place("MRTestBeaconStoreText");
+            var room = Room();
+            Assert.That(room.RoomTypeId, Is.EqualTo("MRTestBeaconStore"));
+            Assert.That(room.TypeSource, Is.EqualTo(Content.Shared._Mriya.StationScore.MRRoomTypeSource.Beacon));
+            Assert.That(_sScore.GetScore(station), Is.EqualTo(80f).Within(0.01f));
+
+            // MR. Two identical beacons count once.
+            Place("MRTestBeaconStoreText", "MRTestBeaconStoreText");
+            Assert.That(Room().RoomTypeId, Is.EqualTo("MRTestBeaconStore"));
+
+            // MR. Longest alias inside the text wins: "склад карго" over "склад".
+            Place("MRTestBeaconCargoText");
+            Assert.That(Room().RoomTypeId, Is.EqualTo("MRTestBeaconCargo"));
+
+            // MR. Unknown text is ignored, with a hint.
+            Place("MRTestBeaconUnknownText");
+            room = Room();
+            Assert.That(room.RoomTypeId, Is.Null);
+            Assert.That(room.BeaconProblem, Is.EqualTo("mr-station-score-beacon-unknown"));
+            Assert.That(_sScore.GetScore(station), Is.EqualTo(53f).Within(0.01f));
+
+            // MR. Two different types: none counts.
+            Place("MRTestBeaconStoreText", "MRTestBeaconCargoText");
+            room = Room();
+            Assert.That(room.RoomTypeId, Is.Null);
+            Assert.That(room.BeaconProblem, Is.EqualTo("mr-station-score-beacon-conflict"));
+
+            // MR. A type that needs power does not count in a room without power.
+            Place("MRTestBeaconKitchenText");
+            room = Room();
+            Assert.That(room.RoomTypeId, Is.Null);
+            Assert.That(room.BeaconProblem, Is.EqualTo("mr-station-score-beacon-power"));
+        });
+    }
+
+    [Test]
+    [Description("Beacon text matching: exact alias first, then the longest alias found as whole words; ties are ignored.")]
+    public async Task BeaconTextMatching()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var proto = Server.ResolveDependency<Robust.Shared.Prototypes.IPrototypeManager>();
+            var config = proto.Index<Content.Shared._Mriya.StationScore.MRStationScoreConfigPrototype>("MRGreatConstructionScore");
+            var aliases = new List<(string, Content.Shared._Mriya.StationScore.MRRoomTypePrototype)>();
+            var seen = new Dictionary<string, string>();
+            foreach (var id in config.RoomTypes)
+            {
+                var type = proto.Index(id);
+                foreach (var alias in type.BeaconAliases)
+                {
+                    var key = MRStationScoreSystem.NormalizeBeacon(alias);
+                    // MR. One alias names one room type only.
+                    Assert.That(!seen.TryGetValue(key, out var other) || other == type.ID,
+                        $"Alias '{alias}' is used by {other} and {type.ID}.");
+                    seen[key] = type.ID;
+                    aliases.Add((key, type));
+                }
+            }
+
+            string? Match(string text) => MRStationScoreSystem.MatchBeacon(text, aliases)?.ID;
+            Assert.That(Match("Склад"), Is.EqualTo("MRRoomWarehouse"));
+            Assert.That(Match("склад насіння"), Is.EqualTo("MRRoomSeedStore"));
+            Assert.That(Match("Холодний  склад!"), Is.EqualTo("MRRoomColdStorage"));
+            Assert.That(Match("Cargo Bay"), Is.EqualTo("MRRoomCargo"));
+            Assert.That(Match("Бар і док"), Is.Null, "Two aliases of the same length: ambiguous.");
+            Assert.That(Match("Новий бар біля прибуття"), Is.EqualTo("MRRoomArrivals"), "The longest alias wins.");
+            Assert.That(Match("Барбершоп"), Is.Null, "Whole words only.");
+            Assert.That(Match("Кімната Петра"), Is.Null);
         });
     }
 }

@@ -241,6 +241,14 @@ public sealed class MRHistoryEntryData
 }
 
 [Serializable, NetSerializable]
+public enum MRRoomTypeSource : byte
+{
+    None,
+    Equipment,
+    Beacon,
+}
+
+[Serializable, NetSerializable]
 public sealed class MRRoomScoreData
 {
     public int Tiles;
@@ -261,6 +269,18 @@ public sealed class MRRoomScoreData
     /// MR. Tiles that were not enclosed when the starting value was taken (all of them without a start value).
     /// </summary>
     public int NewTiles;
+
+    /// <summary>
+    /// MR. How the room type was found: by a beacon or by equipment.
+    /// </summary>
+    public MRRoomTypeSource TypeSource;
+
+    /// <summary>
+    /// MR. Why a beacon in the room gave no type (localization id), and the beacon's text.
+    /// </summary>
+    public string? BeaconProblem;
+    public string? BeaconText;
+    public int BeaconMinTiles;
     public bool HasDoor;
     public int Lights;
     public int TrashCount;

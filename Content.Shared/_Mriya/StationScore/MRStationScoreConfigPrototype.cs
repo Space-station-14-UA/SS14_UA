@@ -38,6 +38,13 @@ public sealed partial class MRStationScoreConfigPrototype : IPrototype
     public float OpenFactor = 0.01f;
 
     /// <summary>
+    /// MR. Every enclosed room's multiplier is multiplied by this (DESIGN.md 4.4), so all rooms are worth more
+    /// without changing each room type. 1.35 = +35%.
+    /// </summary>
+    [DataField]
+    public float RoomMultiplierScale = 1f;
+
+    /// <summary>
     /// MR. Biggest room that counts in full (25 x 25)...
     /// </summary>
     [DataField]

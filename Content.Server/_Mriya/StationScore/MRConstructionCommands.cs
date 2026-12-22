@@ -417,6 +417,10 @@ public sealed partial class MRScoreRoomsCommand : LocalizedCommands
                     ("tiles", room.Tiles),
                     ("score", MathF.Round(room.Score)),
                     ("type", room.RoomType == null ? "-" : Loc.GetString(room.RoomType)),
+                    ("source", room.TypeSource.ToString()),
+                    ("beacon", room.BeaconProblem == null
+                        ? room.BeaconText ?? "-"
+                        : $"{room.BeaconText} ({room.BeaconProblem})"),
                     ("trash", MathF.Round(room.TrashPenalty * 100)),
                     ("puddles", MathF.Round(room.PuddlePenalty * 100)),
                     ("dark", MathF.Round(room.DarkPenalty * 100))));
