@@ -483,3 +483,35 @@ public sealed partial class MRHintsCommand : LocalizedCommands
             shell.WriteError(Loc.GetString("cmd-mrconstruction-no-station"));
     }
 }
+
+/// <summary>
+/// MR. Balance (DESIGN.md 4.1): the calculated station value without subtracting the starting value.
+/// Run it on a fresh round after changing the map, prices or multipliers, and put the value into startScore.
+/// </summary>
+[AdminCommand(AdminFlags.Round)]
+public sealed partial class MRStationValueCommand : LocalizedCommands
+{
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+
+    public override string Command => "mrstationvalue";
+
+    public override void Execute(IConsoleShell shell, string argStr, string[] args)
+    {
+        var found = false;
+        var query = _entMan.EntityQueryEnumerator<MRStationScoreComponent>();
+        while (query.MoveNext(out var uid, out var score))
+        {
+            found = true;
+            var config = _proto.Index(score.Config);
+            shell.WriteLine(Loc.GetString("cmd-mrstationvalue-line",
+                ("station", _entMan.ToPrettyString(uid)),
+                ("value", MathF.Round(score.RawScore)),
+                ("constant", config.StartScore is { } constant ? MathF.Round(constant).ToString(CultureInfo.InvariantCulture) : "-"),
+                ("score", MathF.Round(score.Score))));
+        }
+
+        if (!found)
+            shell.WriteError(Loc.GetString("cmd-mrconstruction-no-station"));
+    }
+}

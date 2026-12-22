@@ -119,3 +119,6 @@ cmd-mrhints-help = Використання: mrhints
 cmd-mrhints-header = {$station}: бал {$score}, мета «{$milestone}», сміття зараз {$trash}, на старті {$start}.
 cmd-mrhints-task =   [{$done}] {$name}
 cmd-mrhints-line =       [{$done}] {$text}
+cmd-mrstationvalue-desc = Показує розраховану вартість станції без віднімання стартової. Нею оновлюють startScore у налаштуваннях після зміни мапи, цін чи множників.
+cmd-mrstationvalue-help = Використання: mrstationvalue
+cmd-mrstationvalue-line = {$station}: вартість зараз {$value}, стартова в налаштуваннях {$constant}, бал {$score}.

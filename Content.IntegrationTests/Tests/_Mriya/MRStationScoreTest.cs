@@ -51,6 +51,24 @@ public sealed class MRStationScoreTest : GameTest
   subtractStartScore: true
   startScoreDelay: 0
 
+- type: mrStationScoreConfig
+  id: MRTestNegativeScore
+  defaultTilePrice: 1
+  openFactor: 1
+  maxDecorBonus: 0
+  maxDarkPenalty: 0
+  subtractStartScore: true
+  startScoreDelay: 0
+  startScore: 5
+  allowNegative: true
+
+- type: entity
+  id: MRTestNegativeStation
+  parent: BaseStation
+  components:
+  - type: MRStationScore
+    config: MRTestNegativeScore
+
 - type: entity
   id: MRTestStartStation
   parent: BaseStation
@@ -525,6 +543,46 @@ public sealed class MRStationScoreTest : GameTest
             Assert.That(Match("Новий бар біля прибуття"), Is.EqualTo("MRRoomArrivals"), "The longest alias wins.");
             Assert.That(Match("Барбершоп"), Is.Null, "Whole words only.");
             Assert.That(Match("Кімната Петра"), Is.Null);
+        });
+    }
+
+    [Test]
+    [Description("The starting value is a constant from the config; breaking the start station takes the score below zero.")]
+    public async Task ScoreGoesNegative()
+    {
+        EntityUid station = default;
+        EntityUid grid = default;
+
+        // MR. 8 open tiles at round start, the config says the start is worth 5.
+        await Server.WaitPost(() =>
+        {
+            _sMap.CreateMap(out var mapId);
+            var gridEnt = _sMap.CreateGridEntity(mapId);
+            grid = gridEnt;
+            var steel = new Tile(_sTileDef["FloorSteel"].TileId);
+            for (var x = 0; x < 8; x++)
+                _sMap.SetTile(gridEnt, new Vector2i(x, 0), steel);
+
+            station = _sEntMan.SpawnEntity("MRTestNegativeStation", MapCoordinates.Nullspace);
+            _sStation.AddGridToStation(station, gridEnt);
+        });
+
+        await RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            var comp = _sEntMan.GetComponent<MRStationScoreComponent>(station);
+            _sScore.Recalculate((station, comp));
+            Assert.That(comp.StartScore, Is.EqualTo(5f).Within(0.01f), "The constant, not the measured 8.");
+            Assert.That(comp.RawScore, Is.EqualTo(8f).Within(0.01f));
+            Assert.That(_sScore.GetScore(station), Is.EqualTo(3f).Within(0.01f));
+
+            // MR. 6 tiles broken: 2 left, 3 below the start.
+            var gridComp = _sEntMan.GetComponent<MapGridComponent>(grid);
+            for (var x = 2; x < 8; x++)
+                _sMap.SetTile(grid, gridComp, new Vector2i(x, 0), Tile.Empty);
+            _sScore.Recalculate((station, comp));
+            Assert.That(_sScore.GetScore(station), Is.EqualTo(-3f).Within(0.01f));
         });
     }
 }

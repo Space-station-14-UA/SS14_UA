@@ -324,21 +324,26 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         result.PassiveBonus = bonus.Bonus;
         result.PassiveBonuses = bonus.Lines;
 
-        // MR. Count from the station as it was at round start.
+        // MR. Count from the station as it was at round start (DESIGN.md 4.1): a constant from the config,
+        // or measured in the round. Breaking what the station had at start can take the score below zero.
+        ent.Comp.RawScore = total;
         if (config.SubtractStartScore)
         {
             ent.Comp.StartScoreAt ??= _timing.CurTime + config.StartScoreDelay;
-            if (ent.Comp.StartScore == null && _timing.CurTime >= ent.Comp.StartScoreAt)
+            if (ent.Comp.StartEnclosed == null && _timing.CurTime >= ent.Comp.StartScoreAt)
             {
-                ent.Comp.StartScore = total;
+                ent.Comp.StartScore = config.StartScore ?? total;
                 ent.Comp.StartTrash = result.TrashCount;
                 ent.Comp.StartEnclosed = enclosedNow;
-                Log.Info($"{ToPrettyString(ent)}: starting station value {MathF.Round(total)} is subtracted from the score.");
+                Log.Info($"{ToPrettyString(ent)}: station value now {MathF.Round(total)}, starting value {MathF.Round(ent.Comp.StartScore.Value)} is subtracted from the score.");
             }
 
-            result.StartScore = ent.Comp.StartScore ?? total;
+            result.StartScore = ent.Comp.StartScore ?? config.StartScore ?? total;
             result.StartTrash = ent.Comp.StartTrash;
-            total = ent.Comp.StartScore is { } start ? MathF.Max(0f, total - start) : 0f;
+            if (ent.Comp.StartScore is { } start)
+                total = config.AllowNegative ? total - start : MathF.Max(0f, total - start);
+            else
+                total = 0f;
         }
 
         if (ent.Comp.AdminOverride is { } adminScore)

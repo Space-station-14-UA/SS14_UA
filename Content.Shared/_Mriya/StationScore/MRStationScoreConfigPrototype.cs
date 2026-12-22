@@ -180,8 +180,23 @@ public sealed partial class MRStationScoreConfigPrototype : IPrototype
     public bool SubtractStartScore;
 
     /// <summary>
-    /// MR. How long after round start the starting value is taken (lights and power must settle first).
-    /// Until then the score is 0.
+    /// MR. Starting value of the station as a constant (DESIGN.md 4.1): the station is the same every round.
+    /// Re-measure it with the mrstationvalue command after changing the map, prices or multipliers.
+    /// Not set: the value is measured in the round after <see cref="StartScoreDelay"/>.
+    /// </summary>
+    [DataField]
+    public float? StartScore;
+
+    /// <summary>
+    /// MR. The score may go below zero when the crew breaks what the station had at round start (DESIGN.md 4.1).
+    /// </summary>
+    [DataField]
+    public bool AllowNegative;
+
+    /// <summary>
+    /// MR. How long after round start the score starts counting (lights and power must settle first).
+    /// Until then the score is 0. At this moment the trash and enclosed tiles of the start are remembered for
+    /// the hint tasks, and the starting value is measured if <see cref="StartScore"/> is not set.
     /// </summary>
     [DataField]
     public TimeSpan StartScoreDelay = TimeSpan.FromSeconds(30);

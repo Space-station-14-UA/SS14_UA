@@ -37,6 +37,12 @@ public sealed partial class MRStationScoreComponent : Component
     public float? StartScore;
 
     /// <summary>
+    /// MR. Calculated station value before the starting value is subtracted, for the admin command.
+    /// </summary>
+    [ViewVariables]
+    public float RawScore;
+
+    /// <summary>
     /// MR. When the starting value is taken.
     /// </summary>
     [ViewVariables]

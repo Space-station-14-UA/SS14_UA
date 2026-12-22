@@ -13,6 +13,7 @@ mr-station-score-call-open = Відкрити вкладку «Вибір»
 mr-station-score-goal = [font size=14][bold]Наберіть {$milestone} балів, щоб відкрити сходинку «{$name}».[/bold][/font]
 mr-station-score-current = [color=gray]Бал станції:[/color] [font size=24][bold]{$score}[/bold][/font]
 mr-station-score-start-tooltip = Бал рахується від станції на початку раунду: її вартість {$start} уже віднята.
+mr-station-score-negative = [color=#E07A5F][bold]Бал від'ємний:[/bold] станція коштує менше, ніж на початку раунду. Відремонтуйте зламане й приберіть.[/color]
 mr-station-score-next-milestone = До {$milestone} балів залишилося {$remaining}.
 mr-station-score-all-milestones = [color=gold]Усі сходинки пройдено![/color]
 mr-station-score-direction = Напрямок: [bold]{$direction}[/bold]

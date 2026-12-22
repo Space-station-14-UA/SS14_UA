@@ -51,6 +51,7 @@ public sealed partial class MRStationScoreWindow : FancyWindow
     private readonly Button _callButton;
     private readonly RichTextLabel _goal = new();
     private readonly RichTextLabel _score = new();
+    private readonly RichTextLabel _negative = new();
     private readonly ProgressBar _progress;
     private readonly RichTextLabel _progressText = new();
     private readonly RichTextLabel _path = new();
@@ -97,6 +98,7 @@ public sealed partial class MRStationScoreWindow : FancyWindow
         var header = Section(SectionColor, out var headerBox);
         headerBox.AddChild(_goal);
         headerBox.AddChild(_score);
+        headerBox.AddChild(_negative);
         headerBox.AddChild(_progress);
         headerBox.AddChild(_progressText);
         headerBox.AddChild(_path);
@@ -236,6 +238,11 @@ public sealed partial class MRStationScoreWindow : FancyWindow
     {
         _score.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("mr-station-score-current",
             ("score", MRNumberFormat.Format(state.Score)))));
+        // MR. Below zero: the station is worth less than at round start (DESIGN.md 4.1).
+        _negative.Visible = state.Score < 0;
+        if (_negative.Visible)
+            _negative.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("mr-station-score-negative")));
+
         _score.ToolTip = state.StartScore > 0
             ? Loc.GetString("mr-station-score-start-tooltip", ("start", MRNumberFormat.Format(state.StartScore)))
             : null;

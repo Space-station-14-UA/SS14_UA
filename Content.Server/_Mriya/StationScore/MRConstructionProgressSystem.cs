@@ -485,11 +485,12 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         if (rows[^1] != snapshots[^1])
             rows.Add(snapshots[^1]);
 
-        var max = MathF.Max(1f, rows.Max(r => r.Score));
+        var max = MathF.Max(1f, rows.Max(r => MathF.Abs(r.Score)));
         float? previous = null;
         foreach (var row in rows)
         {
-            var bar = new string('█', Math.Max(1, (int) MathF.Round(row.Score / max * ChartWidth)));
+            // MR. Below zero the bar is drawn light.
+            var bar = new string(row.Score < 0 ? '░' : '█', Math.Max(1, (int) MathF.Round(MathF.Abs(row.Score) / max * ChartWidth)));
             var change = previous is { } prev ? MathF.Round(row.Score - prev) : 0f;
             var key = previous == null || change == 0
                 ? "mr-construction-summary-row"
