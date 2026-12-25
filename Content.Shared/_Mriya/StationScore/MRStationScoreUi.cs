@@ -122,6 +122,11 @@ public sealed class MRStationScoreBoundUserInterfaceState : BoundUserInterfaceSt
     public int CategoryMinTiles;
     public float AdjacencyMinCompleteness;
     public float MaxAdjacencyBonus;
+
+    /// <summary>
+    /// MR. Bonus for a room fully filled with good air, 0 if the air check is off.
+    /// </summary>
+    public float AirBonus;
     public List<MRRoomScoreData> Rooms = new();
 
     // MR. Progression (milestones and direction).
@@ -350,6 +355,12 @@ public sealed class MRRoomScoreData
     public float TrashPenalty;
     public float PuddlePenalty;
     public float DarkPenalty;
+
+    /// <summary>
+    /// MR. Breathable air: tiles with good air and the bonus they give (0.2 = +20%).
+    /// </summary>
+    public int AirTiles;
+    public float AirBonus;
 }
 
 [Serializable, NetSerializable]

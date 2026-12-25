@@ -5,7 +5,7 @@
   startScoreDelay: 30 # MR. Seconds after round start, when lights and power have settled. Until then the score is 0.
   # MR. Starting value of the outpost (DESIGN.md 4.1), measured with mrstationvalue at 30 s (dirty station, +35%).
   # Re-measure after changing the map, prices or multipliers.
-  startScore: 2203
+  startScore: 2565
   allowNegative: true # MR. Breaking what the station had at start takes the score below zero.
   defaultTilePrice: 2 # MR. Any built floor (steel floor tile: 1 steel sheet = 4 tiles).
   tilePrices:
@@ -50,6 +50,20 @@
   tilesPerLight: 20
   maxDarkPenalty: 0.3
   maxTotalPenalty: 0.6
+  # MR. Breathable air (DESIGN.md 4, stage 2): +20% for a room where every tile has good air, less for part of it.
+  airBonus: 0.2
+  airMinPressure: 80 # MR. kPa; normal station air is about 101.
+  airMaxPressure: 150
+  airMinOxygen: 16 # MR. kPa of oxygen.
+  airMinTemperature: 273.15 # MR. 0 °C.
+  airMaxTemperature: 323.15 # MR. 50 °C.
+  airMaxGases: # MR. Harmful gases, at most this many kPa.
+    CarbonDioxide: 5
+    Plasma: 0.5
+    Tritium: 0.5
+    Ammonia: 1
+    NitrousOxide: 1
+    Frezon: 0.5
   roomTypes:
   - MRRoomKitchen
   - MRRoomBar

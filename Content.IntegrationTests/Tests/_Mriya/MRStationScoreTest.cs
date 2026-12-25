@@ -4,11 +4,14 @@ using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server._Mriya.StationScore;
 using Content.Server.Station.Systems;
+using Content.Shared._Mriya.StationScore;
+using Content.Shared.Atmos;
 using Content.Shared.Maps;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._Mriya;
 
@@ -224,6 +227,7 @@ public sealed class MRStationScoreTest : GameTest
     [SidedDependency(Side.Server)] private ServerStationSystem _sStation = default!;
     [SidedDependency(Side.Server)] private MRStationScoreSystem _sScore = default!;
     [SidedDependency(Side.Server)] private IEntityManager _sEntMan = default!;
+    [SidedDependency(Side.Server)] private IPrototypeManager _sProto = default!;
 
     [Test]
     [Description("Enclosed rooms get the enclosed multiplier, rooms with the right equipment get the room type multiplier.")]
@@ -583,6 +587,39 @@ public sealed class MRStationScoreTest : GameTest
                 _sMap.SetTile(grid, gridComp, new Vector2i(x, 0), Tile.Empty);
             _sScore.Recalculate((station, comp));
             Assert.That(_sScore.GetScore(station), Is.EqualTo(-3f).Within(0.01f));
+        });
+    }
+
+    [Test]
+    [Description("Breathable air (DESIGN.md 4, stage 2): normal station air counts, space, thin, hot, low-oxygen or plasma air does not.")]
+    public async Task BreathableAir()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var config = _sProto.Index<MRStationScoreConfigPrototype>("MRGreatConstructionScore");
+            Assert.That(config.AirBonus, Is.GreaterThan(0f), "The mode gives a bonus for good air.");
+
+            GasMixture Air(float oxygen, float nitrogen, float temperature = Atmospherics.T20C)
+            {
+                var air = new GasMixture(Atmospherics.CellVolume) { Temperature = temperature };
+                air.AdjustMoles(Gas.Oxygen, oxygen);
+                air.AdjustMoles(Gas.Nitrogen, nitrogen);
+                return air;
+            }
+
+            const float o2 = Atmospherics.OxygenMolesStandard;
+            const float n2 = Atmospherics.NitrogenMolesStandard;
+
+            Assert.That(MRStationScoreSystem.IsBreathable(Air(o2, n2), config), Is.True, "Normal station air.");
+            Assert.That(MRStationScoreSystem.IsBreathable(GasMixture.SpaceGas, config), Is.False, "Space.");
+            Assert.That(MRStationScoreSystem.IsBreathable(null, config), Is.False, "No air data.");
+            Assert.That(MRStationScoreSystem.IsBreathable(Air(o2 / 2, n2 / 2), config), Is.False, "Half pressure.");
+            Assert.That(MRStationScoreSystem.IsBreathable(Air(0f, o2 + n2), config), Is.False, "Nitrogen only.");
+            Assert.That(MRStationScoreSystem.IsBreathable(Air(o2, n2, Atmospherics.T20C + 100f), config), Is.False, "Too hot.");
+
+            var plasma = Air(o2, n2);
+            plasma.AdjustMoles(Gas.Plasma, 1f);
+            Assert.That(MRStationScoreSystem.IsBreathable(plasma, config), Is.False, "Plasma in the air.");
         });
     }
 }

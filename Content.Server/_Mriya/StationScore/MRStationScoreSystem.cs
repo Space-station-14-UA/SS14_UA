@@ -208,6 +208,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             CategoryMinTiles = config.CategoryMinTiles,
             AdjacencyMinCompleteness = config.AdjacencyMinCompleteness,
             MaxAdjacencyBonus = config.MaxAdjacencyBonus,
+            AirBonus = config.AirBonus,
         };
 
         var grids = new List<GridData>();
@@ -279,6 +280,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                                       * (1f + room.AdjacencyBonus)
                                       * (1f + room.ComplexBonus)
                                       * (1f + room.DecorBonus)
+                                      * (1f + room.AirBonus)
                                       * (1f - penalty);
                 }
 
@@ -589,12 +591,60 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             }
         }
 
+        EvaluateAir(grid, region, config);
+
         room.Lights = lit.Count;
         if (config.TilesPerLight > 0)
         {
             var needed = (int) MathF.Ceiling(tiles / (float) config.TilesPerLight);
             room.DarkPenalty = config.MaxDarkPenalty * (1f - MathF.Min(1f, lit.Count / (float) needed));
         }
+    }
+
+    /// <summary>
+    /// MR. Breathable air (DESIGN.md 4, stage 2): the share of tiles with good air gives the room its bonus.
+    /// </summary>
+    private void EvaluateAir(GridData grid, Region region, MRStationScoreConfigPrototype config)
+    {
+        var room = region.Data;
+        room.AirTiles = 0;
+        room.AirBonus = 0f;
+        if (config.AirBonus <= 0f || region.Tiles.Count == 0)
+            return;
+
+        foreach (var pos in region.Tiles)
+        {
+            if (IsBreathable(_atmos.GetTileMixture(grid.Grid.Owner, null, pos), config))
+                room.AirTiles++;
+        }
+
+        room.AirBonus = config.AirBonus * room.AirTiles / region.Tiles.Count;
+    }
+
+    public static bool IsBreathable(GasMixture? air, MRStationScoreConfigPrototype config)
+    {
+        if (air == null)
+            return false;
+
+        var pressure = air.Pressure;
+        var moles = air.TotalMoles;
+        if (moles <= 0f
+            || pressure < config.AirMinPressure
+            || pressure > config.AirMaxPressure
+            || air.Temperature < config.AirMinTemperature
+            || air.Temperature > config.AirMaxTemperature)
+            return false;
+
+        if (air.GetMoles(Gas.Oxygen) / moles * pressure < config.AirMinOxygen)
+            return false;
+
+        foreach (var (gas, max) in config.AirMaxGases)
+        {
+            if (air.GetMoles(gas) / moles * pressure > max)
+                return false;
+        }
+
+        return true;
     }
 
     private static void AddLights(GridData grid, Vector2i pos, HashSet<EntityUid> lit)

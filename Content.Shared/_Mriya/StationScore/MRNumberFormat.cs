@@ -16,6 +16,7 @@ public static class MRNumberFormat
 
     public static string Format(float value)
     {
-        return MathF.Round(value).ToString("#,0", Info);
+        // MR. "+ 0f" turns -0 (a tiny negative number rounded) into 0.
+        return (MathF.Round(value) + 0f).ToString("#,0", Info);
     }
 }

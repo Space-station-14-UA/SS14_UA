@@ -601,7 +601,8 @@ public sealed partial class MRStationScoreWindow : FancyWindow
             var name = typeWins
                 ? Loc.GetString(room.RoomType!)
                 : room.CategoryRecognized && room.Category != null ? Loc.GetString(room.Category) : null;
-            var losing = room.TrashPenalty + room.PuddlePenalty + room.DarkPenalty > 0;
+            var badAir = state.AirBonus > 0 && room.AirTiles * 2 < room.Tiles;
+            var losing = room.TrashPenalty + room.PuddlePenalty + room.DarkPenalty > 0 || badAir;
             if (name == null && !losing && room.BeaconProblem == null)
                 continue;
 
@@ -634,6 +635,10 @@ public sealed partial class MRStationScoreWindow : FancyWindow
                 effects.Add(Loc.GetString("mr-station-score-room-puddles", ("percent", Percent(room.PuddlePenalty))));
             if (room.DarkPenalty >= 0.01f)
                 effects.Add(Loc.GetString("mr-station-score-room-dark", ("percent", Percent(room.DarkPenalty))));
+            if (room.AirBonus >= 0.01f)
+                effects.Add(Loc.GetString("mr-station-score-room-air", ("percent", Percent(room.AirBonus))));
+            if (badAir)
+                effects.Add(Loc.GetString("mr-station-score-room-bad-air"));
             if (effects.Count > 0)
                 _rooms.AddChild(Line("    " + string.Join("  ", effects)));
         }

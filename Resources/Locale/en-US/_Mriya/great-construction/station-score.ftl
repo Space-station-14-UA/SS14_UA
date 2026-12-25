@@ -41,7 +41,7 @@ mr-station-score-points-header = [bold]Що дає бали[/bold]
 mr-station-score-points-text = • Прибирайте сміття й калюжі: бруд забирає бали в кімнат.
     • Відновлюйте й добудовуйте підлогу, стіни й двері.
     • Ставте обладнання в закриті кімнати: кімната за призначенням коштує більше.
-    • Дбайте про світло й живлення в кімнатах.
+    • Дбайте про світло, живлення й придатне для дихання повітря в кімнатах.
     • Перша мета: приберіть станцію до 100 балів.
 mr-station-score-help-header = [bold]Як грати[/bold]
 mr-station-score-help-text = 1. Будуйте й прибирайте станцію: термінал сам рахує бали.
@@ -129,6 +129,8 @@ mr-station-score-room-decor = [color=#7FD17F]предмети +{$percent}%[/colo
 mr-station-score-room-trash = [color=#E07A5F]сміття −{$percent}%[/color]
 mr-station-score-room-puddles = [color=#E07A5F]калюжі −{$percent}%[/color]
 mr-station-score-room-dark = [color=#E07A5F]темно −{$percent}%[/color]
+mr-station-score-room-air = [color=#7FD17F]повітря +{$percent}%[/color]
+mr-station-score-room-bad-air = [color=#E07A5F]повітря непридатне: немає бонусу[/color]
 mr-station-score-history-header = [bold]Журнал виборів[/bold]
 mr-station-score-history-empty = [color=gray]Ще нічого не обрано.[/color]
 mr-station-score-history-row-head = [color=gray]{$time} · {$kind} · {$threshold} балів[/color]

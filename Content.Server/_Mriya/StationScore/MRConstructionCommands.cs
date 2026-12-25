@@ -141,7 +141,7 @@ public sealed partial class MRSetMilestoneCommand : LocalizedCommands
             system.SetAdminOverride((uid, score), milestones[number - 1].Threshold);
             shell.WriteLine(Loc.GetString("cmd-mrsetscore-done",
                 ("station", _entMan.ToPrettyString(uid)),
-                ("score", MathF.Round(score.Score))));
+                ("score", MathF.Round(score.Score) + 0f)));
         }
 
         if (!found)
@@ -424,7 +424,8 @@ public sealed partial class MRScoreRoomsCommand : LocalizedCommands
                         : $"{room.BeaconText} ({room.BeaconProblem})"),
                     ("trash", MathF.Round(room.TrashPenalty * 100)),
                     ("puddles", MathF.Round(room.PuddlePenalty * 100)),
-                    ("dark", MathF.Round(room.DarkPenalty * 100))));
+                    ("dark", MathF.Round(room.DarkPenalty * 100)),
+                    ("air", MathF.Round(room.AirBonus * 100))));
             }
         }
 

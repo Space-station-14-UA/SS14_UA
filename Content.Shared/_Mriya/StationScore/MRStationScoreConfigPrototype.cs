@@ -1,3 +1,4 @@
+using Content.Shared.Atmos;
 using Content.Shared.Maps;
 using Content.Shared.Whitelist;
 using Robust.Shared.Prototypes;
@@ -109,6 +110,43 @@ public sealed partial class MRStationScoreConfigPrototype : IPrototype
 
     [DataField]
     public float MaxDarkPenalty = 0.3f;
+
+    /// <summary>
+    /// MR. Breathable air (DESIGN.md 4, stage 2): bonus for a room where every tile has good air (0.2 = +20%).
+    /// A room with good air on half of its tiles gets half the bonus. 0 turns it off.
+    /// </summary>
+    [DataField]
+    public float AirBonus;
+
+    /// <summary>
+    /// MR. Good air: pressure in kPa between these two.
+    /// </summary>
+    [DataField]
+    public float AirMinPressure = 80f;
+
+    [DataField]
+    public float AirMaxPressure = 150f;
+
+    /// <summary>
+    /// MR. Good air: at least this much oxygen (partial pressure, kPa).
+    /// </summary>
+    [DataField]
+    public float AirMinOxygen = 16f;
+
+    /// <summary>
+    /// MR. Good air: temperature in kelvins between these two.
+    /// </summary>
+    [DataField]
+    public float AirMinTemperature = 273.15f;
+
+    [DataField]
+    public float AirMaxTemperature = 323.15f;
+
+    /// <summary>
+    /// MR. Good air: harmful gases may be present only below these partial pressures (kPa).
+    /// </summary>
+    [DataField]
+    public Dictionary<Gas, float> AirMaxGases = new();
 
     /// <summary>
     /// MR. All penalties of a room together are capped by this.
