@@ -26,9 +26,11 @@
       - id: KalimbaInstrument
       - id: MicrophoneInstrument
       - id: BassGuitarInstrument
+      - id: MRBanduraInstrument
       - id: FretlessBassGuitarInstrument
       - id: OcarinaInstrument
       - id: PanFluteInstrument
+      - id: MRSopilkaInstrument
     - !type:GroupSelector
       weight: 5
       children:
@@ -48,6 +50,7 @@
     - id: TrumpetInstrument
     - id: AccordionInstrument
     - id: HarmonicaInstrument
+    - id: MRSopilkaInstrument
     - id: RecorderInstrument
     - id: GlockenspielInstrument
 
@@ -71,6 +74,7 @@
       - id: FretlessBassGuitarInstrument
       - id: RockGuitarInstrument
       - id: BanjoInstrument
+      - id: MRBanduraInstrument
       - id: ViolinInstrument
       - id: CelloInstrument
       - id: ViolaInstrument
@@ -88,6 +92,7 @@
       - id: SaxophoneInstrument
       - id: OcarinaInstrument
       - id: PanFluteInstrument
+      - id: MRSopilkaInstrument
 
 - type: entityTable
   id: KeyedPercussionInstrumentTable

@@ -1,0 +1,15 @@
+﻿- type: entity
+  parent: BaseWoodwindInstrument
+  id: MRTrembitaInstrument
+  name: трембіта
+  description: Інструмент спілкування з горами.
+  components:
+  - type: Instrument
+    program: 0
+    bank: 14 # Defined in Trembita_tmp.sf2
+  - type: Sprite
+    sprite: _Mriya/Objects/Fun/Instruments/trembita-icon.rsi
+  - type: Item
+    sprite: _Mriya/Objects/Fun/Instruments/trembita.rsi
+  - type: Wieldable
+    unwieldOnUse: false

@@ -47,6 +47,7 @@
         - id: ElectricGuitarInstrument
         - id: BassGuitarInstrument
         - id: RockGuitarInstrument
+        - id: MRBanduraInstrument
         - id: BanjoInstrument
         - id: ViolinInstrument
         - id: CelloInstrument
@@ -69,6 +70,7 @@
         - id: HarmonicaInstrument
         - id: OcarinaInstrument
         - id: PanFluteInstrument
+        - id: MRSopilkaInstrument
         - id: SaxophoneInstrument # although made out of brass, they are classified as woodwind instrument
 
 - type: entity

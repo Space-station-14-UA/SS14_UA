@@ -34,10 +34,10 @@ public sealed partial class NewLifeWindow : DefaultWindow
         IoCManager.InjectDependencies(this);
         UpdateTitle();
 
-        LateJoinGui.Contents.Orphan();
-        LateJoinGui.Contents.Margin = new Thickness(0, 25, 0, 0);
-        LateJoinGui.SelectedId += (_) => Close();
-        AddChild(LateJoinGui.Contents);
+        LateJoinGui.ContentsContainer.Orphan();
+        LateJoinGui.ContentsContainer.Margin = new Thickness(0, 25, 0, 0);
+        LateJoinGui.Join.OnPressed += (_) => Close();
+        AddChild(LateJoinGui.ContentsContainer);
         _jobRequirements.Updated += RemoveUsedCharacters;
     }
 

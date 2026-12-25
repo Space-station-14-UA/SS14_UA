@@ -28,14 +28,14 @@ public sealed partial class CharacterPickerButton : ContainerButton
 
     public HumanoidCharacterProfile Profile { get; private init; }
 
-    /// <param name="simple">If true, don't show enable or delete button (used for late join gui)</param>
+    /// <param name="readOnly">If true, don't show enable or delete button (used for late join gui)</param>
     public CharacterPickerButton(
         IPrototypeManager prototypeManager,
         ISharedPlayerManager playerMan,
         ButtonGroup group,
         HumanoidCharacterProfile profile,
         bool isSelected,
-        bool simple = false)
+        bool readOnly = false)
     {
         RobustXamlLoader.Load(this);
         AddStyleClass(StyleClassButton);
@@ -59,7 +59,7 @@ public sealed partial class CharacterPickerButton : ContainerButton
 
         DescriptionLabel.Text = description;
 
-        if (simple)
+        if (readOnly)
         {
             DeleteButton.Visible = false;
         }

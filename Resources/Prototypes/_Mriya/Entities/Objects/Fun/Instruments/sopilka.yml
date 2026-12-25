@@ -1,0 +1,11 @@
+﻿- type: entity
+  parent: BaseWoodwindInstrument
+  id: MRSopilkaInstrument
+  name: сопілка
+  description: Вирізана вручну дерев'яна сопілка.
+  components:
+  - type: Instrument
+    program: 74
+    bank: 11 # Defined in sopilka.sf2
+  - type: Sprite
+    sprite: _Mriya/Objects/Fun/Instruments/sopilka.rsi

@@ -131,6 +131,7 @@ stack-inflatable-wall = надувні барикади
 stack-inflatable-door = надувні двері
 stack-ointment = мазь від опіків
 stack-aloe-cream = крем алое
+stack-dragon-tail-compress = компрес із драконячого хвоста
 stack-gauze = бинти
 stack-brutepack = пакет від синців
 stack-bloodpack = пакет крові

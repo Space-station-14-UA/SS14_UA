@@ -1,0 +1,31 @@
+- type: !PartialOnly entityTable
+  id: AllPlushiesTable
+  table: !type:GroupSelector
+    children:
+    # Видаляємо ванільний запис, щоб міль не дублювалася поза категорією
+    - !Remove
+      id: PlushieMoth
+
+    # Додаємо кастомні плюші Січі та Мрії
+    - id: SichPlushieN1
+    - id: SichPlushieError
+    - id: MRplushieDragon
+    - id: MRplushieShrimp
+    - id: MRplushieTeri
+    - id: MRplushieSenseiCar
+    - id: MRplushieLizardRanquill
+
+    # Додаємо групу молей
+    - !type:GroupSelector # пищитьпищитьпищить
+      children:
+      - id: PlushieMoth
+        weight: 81
+      - id: SichPlushieMoffMiriadeya
+      - id: SichPlushieMoffMiriadeyaBar
+      - id: SichPlushieMoffMiriadeyaScience
+      - id: SichPlushieMoffMirka
+      - id: SichPlushieMoffMirkaBar
+      - id: SichPlushieMoffMirkaService
+      - id: SichPlushieMoffRanch
+      - id: SichPlushieMoffRanchBar
+      - id: SichPlushieMoffRanchBotanic

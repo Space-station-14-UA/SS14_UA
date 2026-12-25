@@ -451,3 +451,7 @@
     accent-italian-words-47: accent-italian-words-replace-47
     accent-italian-words-48: accent-italian-words-replace-48
     accent-italian-words-49: accent-italian-words-replace-49
+
+# used to give speech back to caks
+- type: accent
+  id: noreplacement

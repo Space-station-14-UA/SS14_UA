@@ -54,3 +54,9 @@ gun-speedloader-empty = Швидкозарядник пустий
 # GunSpreadModifier
 examine-gun-spread-modifier-reduction = Розкид було зменшено на [color=yellow]{$percentage}%[/color].  
 examine-gun-spread-modifier-increase = Розкид було збільшено на [color=yellow]{$percentage}%[/color].
+
+gun-access-locked = {$target} заблоковано за доступом!
+gun-toggle-on = {$target} вмикається.
+gun-toggle-off = {$target} вимикається.
+gun-not-anchored = {$target} не закріплено на землі!
+gun-network-ammo-examine = Поточний тип снаряда: [color=yellow]{$ammo}[/color].

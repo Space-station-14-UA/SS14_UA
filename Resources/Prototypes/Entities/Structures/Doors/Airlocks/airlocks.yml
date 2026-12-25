@@ -1,7 +1,17 @@
 - type: entity
   parent: Airlock
+  id: AirlockService
+  suffix: Service
+  components:
+  - type: Wires
+    layoutId: AirlockService
+  - type: Sprite
+    sprite: Structures/Doors/Airlocks/Standard/service-base.rsi
+
+- type: entity
+  parent: Airlock
   id: AirlockFreezer
-  suffix: Морозильник
+  suffix: Freezer
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/service-freezer.rsi
@@ -48,7 +58,7 @@
 - type: entity
   parent: Airlock
   id: AirlockEngineering
-  suffix: Інженерний
+  suffix: Engineering
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/engineering-base.rsi
@@ -58,7 +68,7 @@
 - type: entity
   parent: AirlockEngineering
   id: AirlockAtmospherics
-  suffix: Атмос
+  suffix: Atmospherics
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/engineering-atmos.rsi
@@ -66,7 +76,7 @@
 - type: entity
   parent: Airlock
   id: AirlockCargo
-  suffix: Карго
+  suffix: Cargo
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/cargo-base.rsi
@@ -96,7 +106,7 @@
 - type: entity
   parent: Airlock
   id: AirlockMedical
-  suffix: Медичний
+  suffix: Medical
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/medical-base.rsi
@@ -106,7 +116,7 @@
 - type: entity
   parent: AirlockMedical
   id: AirlockVirology
-  suffix: Вірусологія
+  suffix: Virology
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/medical-viro.rsi
@@ -114,7 +124,7 @@
 - type: entity
   parent: AirlockMedical
   id: AirlockChemistry
-  suffix: Хімія
+  suffix: Chemistry
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/medical-chem.rsi
@@ -122,7 +132,7 @@
 - type: entity
   parent: Airlock
   id: AirlockScience
-  suffix: Науковий
+  suffix: Science
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/science-base.rsi
@@ -132,7 +142,7 @@
 - type: entity
   parent: Airlock
   id: AirlockCommand
-  suffix: Командування
+  suffix: Command
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/command-base.rsi
@@ -144,7 +154,7 @@
 - type: entity
   parent: Airlock
   id: AirlockSecurity
-  suffix: Служба безпеки
+  suffix: Security
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/security-base.rsi
@@ -154,7 +164,7 @@
 - type: entity
   parent: Airlock
   id: AirlockMaint
-  name: технічне обслуговування
+  suffix: Maintenance
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/airlock-maints.rsi
@@ -162,7 +172,7 @@
 - type: entity
   parent: AirlockSecurity # if you get syndie door somehow it counts as sec
   id: AirlockSyndicate
-  suffix: синдикат
+  suffix: Syndicate
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/syndicate-base.rsi
@@ -170,7 +180,7 @@
 - type: entity
   parent: AirlockCargo
   id: AirlockMining
-  suffix: Шахтарський(Порятунок)
+  suffix: Mining
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/cargo-mining.rsi
@@ -182,7 +192,7 @@
 - type: entity
   parent: AirlockCommand # if you get centcom door somehow it counts as command, also inherit panel
   id: AirlockCentralCommand
-  suffix: Центральне Командування
+  suffix: Central Command
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/centcomm-base.rsi
@@ -190,7 +200,7 @@
 - type: entity
   parent: Airlock
   id: AirlockHatch
-  name: герметичний люк
+  name: airtight hatch # unique airlock that opens in 4 directions
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/airlock-hatch.rsi
@@ -200,7 +210,8 @@
 - type: entity
   parent: Airlock
   id: AirlockXenoborg
-  name: mechadermis airlock
+  name: mechadermis airlock # unique airlock you can't make
+  suffix: Xenoborg
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/exo-xenoborg.rsi
@@ -245,9 +256,9 @@
     group: null
 
 - type: entity
-  parent: Airlock
+  parent: AirlockHatch # parenting to hatch for the name
   id: AirlockHatchMaintenance
-  name: люк технічного обслуговування
+  suffix: Maintenance
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/airlock-hatch-maints.rsi
@@ -255,9 +266,8 @@
     group: null
 
 - type: entity
-  parent: Airlock
+  parent: AirlockHatch
   id: AirlockHatchSyndicate
-  name: airtight hatch
   suffix: Syndicate
   components:
   - type: Sprite
@@ -267,7 +277,7 @@
 - type: entity
   parent: AirlockGlass
   id: AirlockEngineeringGlass
-  suffix: Інженерний
+  suffix: Engineering
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Glass/engineering-base.rsi
@@ -277,7 +287,7 @@
 - type: entity
   parent: AirlockGlass
   id: AirlockMaintGlass
-  suffix: Технічне обслуговування
+  suffix: Maintenance
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Glass/airlock-maints.rsi
@@ -285,7 +295,7 @@
 - type: entity
   parent: AirlockEngineeringGlass
   id: AirlockAtmosphericsGlass
-  suffix: Атмос
+  suffix: Atmospherics
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Glass/engineering-atmos.rsi
@@ -293,7 +303,7 @@
 - type: entity
   parent: AirlockGlass
   id: AirlockCargoGlass
-  suffix: Карго
+  suffix: Cargo
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Glass/cargo-base.rsi
@@ -323,7 +333,7 @@
 - type: entity
   parent: AirlockGlass
   id: AirlockMedicalGlass
-  suffix: Медичний
+  suffix: Medical
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Glass/medical-base.rsi
@@ -341,7 +351,7 @@
 - type: entity
   parent: AirlockMedicalGlass
   id: AirlockVirologyGlass
-  suffix: Вірусологія
+  suffix: Virology
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Glass/medical-viro.rsi
@@ -349,7 +359,7 @@
 - type: entity
   parent: AirlockGlass
   id: AirlockScienceGlass
-  suffix: Науковий
+  suffix: Science
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Glass/science-base.rsi
@@ -359,7 +369,7 @@
 - type: entity
   parent: AirlockGlass
   id: AirlockCommandGlass
-  suffix: Командування
+  suffix: Command
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Glass/command-base.rsi
@@ -371,7 +381,7 @@
 - type: entity
   parent: AirlockGlass
   id: AirlockSecurityGlass
-  suffix: Служба безпеки
+  suffix: Security
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Glass/security-base.rsi
@@ -381,7 +391,7 @@
 - type: entity
   parent: AirlockSecurityGlass # see standard
   id: AirlockSyndicateGlass
-  suffix: Синдикат
+  suffix: Syndicate
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Glass/syndicate-base.rsi
@@ -389,7 +399,7 @@
 - type: entity
   parent: AirlockCargoGlass
   id: AirlockMiningGlass
-  suffix: Шахтарський(Порятунок)
+  suffix: Mining
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Glass/cargo-mining.rsi
@@ -399,24 +409,16 @@
 - type: entity
   parent: AirlockCommandGlass # see standard
   id: AirlockCentralCommandGlass
-  suffix: Центральне Командування
+  suffix: CentralCommand
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Glass/centcomm-base.rsi
 
 - type: entity
-  parent: AirlockGlass
-  id: AirlockStandardGlass
-  suffix: Service
-  components:
-  - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/airlock-base.rsi
-
-- type: entity
   parent: Airlock
   id: AirlockXeno
   suffix: Exo
-  name: exodermis airlock
+  name: exodermis airlock # unique airlock you can't make
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/exo-base.rsi

@@ -7,3 +7,12 @@
   - Cold
   - Shock
   - Structural
+  
+- type: damageContainer
+  id: IPC
+  supportedGroups:
+    - Brute
+    - Burn
+  supportedTypes:
+    - Radiation
+    
