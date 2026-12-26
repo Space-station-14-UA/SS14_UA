@@ -669,4 +669,65 @@ public sealed class MRStationScoreTest : GameTest
             Assert.That(_sScore.IsScoredGrid(station, trade), Is.False);
         });
     }
+
+    [Test]
+    [Description("Hint tasks 'room + equipment': a beacon room remembers what stands in it; a stack counts as its amount.")]
+    public async Task BeaconRoomEquipment()
+    {
+        EntityUid station = default;
+        EntityUid grid = default;
+
+        await Server.WaitPost(() =>
+        {
+            _sMap.CreateMap(out var mapId);
+            var gridEnt = _sMap.CreateGridEntity(mapId);
+            grid = gridEnt;
+            var steel = new Tile(_sTileDef["FloorSteel"].TileId);
+
+            for (var x = 0; x <= 4; x++)
+            for (var y = 0; y <= 4; y++)
+            {
+                _sMap.SetTile(gridEnt, new Vector2i(x, y), steel);
+                if (x == 0 || y == 0 || x == 4 || y == 4)
+                    _sEntMan.SpawnEntity("WallSolid", new EntityCoordinates(gridEnt, x + 0.5f, y + 0.5f));
+            }
+
+            station = _sEntMan.SpawnEntity("MRTestBeaconStation", MapCoordinates.Nullspace);
+            _sStation.AddGridToStation(station, gridEnt);
+        });
+
+        await RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            var comp = _sEntMan.GetComponent<MRStationScoreComponent>(station);
+            var tables = new Content.Shared._Mriya.StationScore.MRRoomEquipmentEntry
+            {
+                Name = "mr-hint-item-table",
+                Prototypes = [ "TableBase" ],
+            };
+            var gold = new Content.Shared._Mriya.StationScore.MRRoomEquipmentEntry
+            {
+                Name = "mr-hint-item-gold",
+                Prototypes = [ "IngotGold" ],
+            };
+
+            // MR. Tables without a beacon: no beacon room.
+            _sEntMan.SpawnEntity("TableWood", new EntityCoordinates(grid, 1.5f, 1.5f));
+            _sEntMan.SpawnEntity("TableWood", new EntityCoordinates(grid, 2.5f, 1.5f));
+            var ingot = _sEntMan.SpawnEntity("IngotGold1", new EntityCoordinates(grid, 3.5f, 1.5f));
+            _sEntMan.System<Content.Shared.Stacks.SharedStackSystem>().SetCount(ingot, 5);
+            _sScore.Recalculate((station, comp));
+            Assert.That(comp.RoomSnapshots, Is.Empty);
+
+            // MR. The beacon names the room: its equipment is counted.
+            _sEntMan.SpawnEntity("MRTestBeaconStoreText", new EntityCoordinates(grid, 2.5f, 2.5f));
+            _sScore.Recalculate((station, comp));
+            Assert.That(comp.RoomSnapshots, Has.Count.EqualTo(1));
+            var room = comp.RoomSnapshots[0];
+            Assert.That(room.RoomType.Id, Is.EqualTo("MRTestBeaconStore"));
+            Assert.That(_sScore.CountEquipment(room.Entities, tables), Is.EqualTo(2));
+            Assert.That(_sScore.CountEquipment(room.Entities, gold), Is.EqualTo(5));
+        });
+    }
 }

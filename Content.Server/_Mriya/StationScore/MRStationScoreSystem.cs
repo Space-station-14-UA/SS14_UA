@@ -11,6 +11,7 @@ using Content.Shared.Fluids.Components;
 using Content.Shared.Light.Components;
 using Content.Shared.Maps;
 using Content.Shared.Pinpointer;
+using Content.Shared.Stacks;
 using Content.Shared.Station.Components;
 using Content.Shared.Whitelist;
 using Robust.Server.GameObjects;
@@ -252,6 +253,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         var total = 0f;
         var enclosedTiles = new Dictionary<string, int>();
         var enclosedNow = new Dictionary<EntityUid, HashSet<Vector2i>>();
+        var snapshots = new List<MRRoomSnapshot>();
 
         foreach (var grid in grids)
         {
@@ -327,6 +329,13 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                 result.TrashCount += room.TrashCount;
                 result.PuddleCount += room.PuddleCount;
                 FillRoomFacts(ent.Comp, config, grid, region, enclosedNow);
+                if (room.TypeSource == MRRoomTypeSource.Beacon && region.RoomTypeId is { } beaconType)
+                {
+                    var snapshot = new MRRoomSnapshot { RoomType = beaconType, Lights = room.Lights };
+                    snapshot.Entities.AddRange(region.Entities);
+                    snapshots.Add(snapshot);
+                }
+
                 foreach (var pos in region.Tiles)
                 {
                     var type = grid.Tiles[pos];
@@ -391,6 +400,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
 
         ent.Comp.Score = total;
         ent.Comp.LastResult = result;
+        ent.Comp.RoomSnapshots = snapshots;
 
         var ev = new MRStationScoreCalculatedEvent(total);
         RaiseLocalEvent(ent, ref ev);
@@ -1283,6 +1293,35 @@ public sealed partial class MRStationScoreSystem : EntitySystem
     }
 
     #endregion
+
+    /// <summary>
+    /// MR. How much of this equipment stands among the entities (hint tasks): powered if it needs power,
+    /// fixed if it must be; a stack counts as its amount.
+    /// </summary>
+    public int CountEquipment(IEnumerable<EntityUid> entities, MRRoomEquipmentEntry entry)
+    {
+        var count = 0;
+        foreach (var uid in entities)
+        {
+            if (TerminatingOrDeleted(uid))
+                continue;
+
+            if (entry.RequireAnchored && !Transform(uid).Anchored)
+                continue;
+
+            if (!Matches(uid, entry))
+                continue;
+
+            if (entry.RequirePower
+                && TryComp<ApcPowerReceiverComponent>(uid, out var power)
+                && !power.Powered)
+                continue;
+
+            count += TryComp<StackComponent>(uid, out var stack) ? stack.Count : 1;
+        }
+
+        return count;
+    }
 
     private bool Matches(EntityUid uid, MRRoomEquipmentEntry entry)
     {

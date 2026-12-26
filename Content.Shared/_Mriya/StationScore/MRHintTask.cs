@@ -110,6 +110,32 @@ public sealed partial class MRHintEntitiesCondition : MRHintCondition
     /// </summary>
     [DataField]
     public float RewardRadius = 3f;
+
+    /// <summary>
+    /// MR. Count only fixed (anchored) things: machines that are set up, not lying around.
+    /// </summary>
+    [DataField]
+    public bool Anchored;
+}
+
+/// <summary>
+/// MR. A room of a type, named by a station beacon (DESIGN.md 4.3) and fitted with the listed equipment.
+/// A beacon alone is not enough when equipment is listed. The lines show the best such room: the beacon,
+/// then each piece of equipment found in it. A stack (5 gold ingots) counts as its amount.
+/// </summary>
+public sealed partial class MRHintRoomCondition : MRHintCondition
+{
+    [DataField(required: true)]
+    public ProtoId<MRRoomTypePrototype> RoomType;
+
+    [DataField]
+    public List<MRRoomEquipmentEntry> Equipment = new();
+
+    /// <summary>
+    /// MR. Working lamps the room needs (lamps on its walls count too). 0: no lamp line.
+    /// </summary>
+    [DataField]
+    public int Lights;
 }
 
 /// <summary>

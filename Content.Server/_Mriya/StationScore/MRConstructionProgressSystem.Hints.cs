@@ -52,7 +52,11 @@ public sealed partial class MRConstructionProgressSystem
 
             for (var i = 0; i < tasks.Count; i++)
             {
-                AddHint(ent, state, tasks[i], $"reward:{id}:{i}", room, true);
+                // MR. A "room + equipment" task names its room type.
+                var taskRoom = tasks[i].Conditions.OfType<MRHintRoomCondition>().FirstOrDefault() is { } roomCondition
+                    ? _proto.Index(roomCondition.RoomType).Name.Id
+                    : room;
+                AddHint(ent, state, tasks[i], $"reward:{id}:{i}", taskRoom, true);
             }
         }
     }
@@ -137,7 +141,7 @@ public sealed partial class MRConstructionProgressSystem
             Name = "mr-hint-build-room",
             Description = "mr-hint-build-room-desc",
         };
-        task.Conditions.Add(new MRHintRoomsCondition { RoomTypes = [roomType], NewOnly = false });
+        task.Conditions.Add(new MRHintRoomCondition { RoomType = roomType });
         return task;
     }
 
@@ -172,6 +176,9 @@ public sealed partial class MRConstructionProgressSystem
             }
             case MRHintRoomsCondition rooms:
                 AddRoomLines(state, rooms, lines);
+                break;
+            case MRHintRoomCondition room:
+                AddRoomEquipmentLines(ent, room, lines);
                 break;
             case MRHintEntitiesCondition entities:
             {
@@ -266,6 +273,67 @@ public sealed partial class MRConstructionProgressSystem
             lines.Add(Count("mr-hint-line-rooms-power", big.Count(r => r.Powered), condition.Count, minTiles));
     }
 
+    /// <summary>
+    /// MR. "Room + equipment": the beacon, then each piece of equipment in the best room with that beacon
+    /// (the one with the most equipment complete).
+    /// </summary>
+    private void AddRoomEquipmentLines(EntityUid station, MRHintRoomCondition condition, List<MRHintLineData> lines)
+    {
+        var score = EntityManager.System<MRStationScoreSystem>();
+        var rooms = TryComp<MRStationScoreComponent>(station, out var scoreComp)
+            ? scoreComp.RoomSnapshots.Where(r => r.RoomType == condition.RoomType).ToList()
+            : new List<MRRoomSnapshot>();
+
+        int[]? best = null;
+        var bestLights = 0;
+        var bestMet = -1;
+        foreach (var room in rooms)
+        {
+            var counts = condition.Equipment.Select(e => score.CountEquipment(room.Entities, e)).ToArray();
+            var met = counts.Where((c, i) => c >= condition.Equipment[i].Count).Count()
+                      + (room.Lights >= condition.Lights ? 1 : 0);
+            if (met <= bestMet)
+                continue;
+
+            bestMet = met;
+            best = counts;
+            bestLights = room.Lights;
+        }
+
+        lines.Add(new MRHintLineData
+        {
+            Text = "mr-hint-line-room-beacon",
+            Name = _proto.Index(condition.RoomType).Name,
+            YesNo = true,
+            Done = rooms.Count > 0,
+        });
+
+        for (var i = 0; i < condition.Equipment.Count; i++)
+        {
+            var entry = condition.Equipment[i];
+            var found = best?[i] ?? 0;
+            lines.Add(new MRHintLineData
+            {
+                Text = "mr-hint-line-items",
+                Name = entry.Name,
+                Current = Math.Min(found, entry.Count),
+                Needed = entry.Count,
+                Done = found >= entry.Count,
+            });
+        }
+
+        if (condition.Lights > 0)
+        {
+            lines.Add(new MRHintLineData
+            {
+                Text = "mr-hint-line-room-lights",
+                Current = Math.Min(bestLights, condition.Lights),
+                Needed = condition.Lights,
+                Done = bestLights >= condition.Lights,
+            });
+        }
+    }
+
     private static MRHintLineData YesNo(string text, bool done)
     {
         return new MRHintLineData { Text = text, YesNo = true, Done = done };
@@ -318,6 +386,9 @@ public sealed partial class MRConstructionProgressSystem
                 || xform.GridUid is not { } grid
                 || _station.GetOwningStation(grid) != station
                 || !IsScoredGridCached(station, grid))
+                continue;
+
+            if (condition.Anchored && !xform.Anchored)
                 continue;
 
             if (condition.Placed)

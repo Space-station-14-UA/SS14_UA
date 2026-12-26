@@ -13,10 +13,10 @@ using Robust.Shared.Utility;
 namespace Content.Client._Mriya.StationScore;
 
 /// <summary>
-/// MR. Window of the construction terminal (DESIGN.md 5.3). Three tabs on the left:
+/// MR. Window of the construction terminal (DESIGN.md 5.3). Four tabs on the left:
 /// 1) current: goal, score, call to choose, hint tasks (expandable), what gives points, how to play;
 /// 2) choice: reward and direction cards with their contents, or a dimmed preview of the next milestone;
-/// 3) rooms and log: rooms the score sees and the history of choices.
+/// 3) rooms: rooms the score sees; 4) log: the history of choices.
 /// Every page scrolls; texts wrap, nothing is cut.
 /// </summary>
 public sealed partial class MRStationScoreWindow : FancyWindow
@@ -138,9 +138,12 @@ public sealed partial class MRStationScoreWindow : FancyWindow
         _history = VBox(6);
         historyBox.AddChild(_history);
 
-        var rooms = Page(roomSection, historySection);
+        var rooms = Page(roomSection);
 
-        _pages = [current, choice, rooms];
+        // MR. Tab 4.
+        var log = Page(historySection);
+
+        _pages = [current, choice, rooms, log];
 
         // MR. Tabs on the left, the refresh button under them.
         var tabColumn = new BoxContainer
@@ -152,7 +155,7 @@ public sealed partial class MRStationScoreWindow : FancyWindow
         };
 
         var group = new ButtonGroup();
-        string[] names = ["mr-station-score-tab-current", "mr-station-score-tab-choice", "mr-station-score-tab-rooms"];
+        string[] names = ["mr-station-score-tab-current", "mr-station-score-tab-choice", "mr-station-score-tab-rooms", "mr-station-score-tab-log"];
         _tabs = new Button[names.Length];
         for (var i = 0; i < names.Length; i++)
         {

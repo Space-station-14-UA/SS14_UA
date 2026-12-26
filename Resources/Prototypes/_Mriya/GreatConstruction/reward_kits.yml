@@ -984,3 +984,21 @@
     - id: ClothingMaskMime
     - id: ClothingHeadHatMimesoft
     - id: ClothingBackpackMime
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackArtifactAnalyzer # MR. Science kit: the artifact scanner of the task.
+  name: пакунок сканер артефактів
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: MachineArtifactAnalyzer
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackComputerSolarControl # MR. Solar panels: the control console of the task.
+  name: пакунок пульт керування сонячними панелями
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: ComputerSolarControl

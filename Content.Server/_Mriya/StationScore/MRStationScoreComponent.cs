@@ -58,6 +58,12 @@ public sealed partial class MRStationScoreComponent : Component
     [ViewVariables]
     public Dictionary<EntityUid, HashSet<Vector2i>>? StartEnclosed;
 
+    /// <summary>
+    /// MR. Rooms named by a beacon at the last calculation, with what stands in them (hint tasks "room + equipment").
+    /// </summary>
+    [ViewVariables]
+    public List<MRRoomSnapshot> RoomSnapshots = new();
+
     [ViewVariables]
     public TimeSpan NextUpdate;
 
@@ -96,3 +102,13 @@ public record struct MRStationScoreBonusEvent(
 /// </summary>
 [ByRefEvent]
 public readonly record struct MRStationScoreUiStateEvent(MRStationScoreBoundUserInterfaceState State);
+
+/// <summary>
+/// MR. A room named by a station beacon: its type and the entities on its tiles.
+/// </summary>
+public sealed class MRRoomSnapshot
+{
+    public ProtoId<MRRoomTypePrototype> RoomType;
+    public readonly List<EntityUid> Entities = new();
+    public int Lights;
+}
