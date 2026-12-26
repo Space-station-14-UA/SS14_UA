@@ -6,6 +6,7 @@ using Content.Server._Mriya.StationScore;
 using Content.Server.Station.Systems;
 using Content.Shared._Mriya.StationScore;
 using Content.Shared.Atmos;
+using Content.Shared.Cargo.Components;
 using Content.Shared.Maps;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -53,6 +54,22 @@ public sealed class MRStationScoreTest : GameTest
   maxDarkPenalty: 0
   subtractStartScore: true
   startScoreDelay: 0
+
+- type: mrStationScoreConfig
+  id: MRTestIgnoreScore
+  defaultTilePrice: 1
+  openFactor: 1
+  maxDecorBonus: 0
+  maxDarkPenalty: 0
+  ignoreGrids:
+    components: [ TradeStation ]
+
+- type: entity
+  id: MRTestIgnoreStation
+  parent: BaseStation
+  components:
+  - type: MRStationScore
+    config: MRTestIgnoreScore
 
 - type: mrStationScoreConfig
   id: MRTestNegativeScore
@@ -620,6 +637,36 @@ public sealed class MRStationScoreTest : GameTest
             var plasma = Air(o2, n2);
             plasma.AdjustMoles(Gas.Plasma, 1f);
             Assert.That(MRStationScoreSystem.IsBreathable(plasma, config), Is.False, "Plasma in the air.");
+        });
+    }
+
+    [Test]
+    [Description("Grids the game adds to the station (trading outpost) do not count for the score.")]
+    public async Task IgnoredGridsDoNotCount()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            _sMap.CreateMap(out var mapId);
+            var steel = new Tile(_sTileDef["FloorSteel"].TileId);
+            var station = _sEntMan.SpawnEntity("MRTestIgnoreStation", MapCoordinates.Nullspace);
+
+            // MR. Our grid: 4 open tiles. The trading outpost: 10 tiles far away.
+            var ours = _sMap.CreateGridEntity(mapId);
+            for (var x = 0; x < 4; x++)
+                _sMap.SetTile(ours, new Vector2i(x, 0), steel);
+            _sStation.AddGridToStation(station, ours);
+
+            var trade = _sMap.CreateGridEntity(mapId);
+            _sEntMan.GetComponent<TransformComponent>(trade).LocalPosition = new System.Numerics.Vector2(100, 100);
+            for (var x = 0; x < 10; x++)
+                _sMap.SetTile(trade, new Vector2i(x, 0), steel);
+            _sEntMan.AddComponent<TradeStationComponent>(trade);
+            _sStation.AddGridToStation(station, trade);
+
+            var comp = _sEntMan.GetComponent<MRStationScoreComponent>(station);
+            _sScore.Recalculate((station, comp));
+            Assert.That(_sScore.GetScore(station), Is.EqualTo(4f).Within(0.01f));
+            Assert.That(_sScore.IsScoredGrid(station, trade), Is.False);
         });
     }
 }

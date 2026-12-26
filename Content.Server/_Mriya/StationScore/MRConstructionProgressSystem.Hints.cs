@@ -308,6 +308,7 @@ public sealed partial class MRConstructionProgressSystem
     /// </summary>
     private int CountEntities(EntityUid station, MRHintEntitiesCondition condition)
     {
+        _scoredGridCache.Clear();
         var rewardPoint = condition.Placed ? GetRewardCoordinates(station) : EntityCoordinates.Invalid;
         var count = 0;
         var query = EntityQueryEnumerator<MetaDataComponent, TransformComponent>();
@@ -315,7 +316,8 @@ public sealed partial class MRConstructionProgressSystem
         {
             if (meta.EntityPrototype is not { } proto
                 || xform.GridUid is not { } grid
-                || _station.GetOwningStation(grid) != station)
+                || _station.GetOwningStation(grid) != station
+                || !IsScoredGridCached(station, grid))
                 continue;
 
             if (condition.Placed)
@@ -340,6 +342,15 @@ public sealed partial class MRConstructionProgressSystem
         }
 
         return count;
+    }
+
+    private readonly Dictionary<EntityUid, bool> _scoredGridCache = new();
+
+    private bool IsScoredGridCached(EntityUid station, EntityUid grid)
+    {
+        if (!_scoredGridCache.TryGetValue(grid, out var scored))
+            _scoredGridCache[grid] = scored = EntityManager.System<MRStationScoreSystem>().IsScoredGrid(station, grid);
+        return scored;
     }
 
     private bool HintMatches(EntityPrototype proto, EntProtoId want)

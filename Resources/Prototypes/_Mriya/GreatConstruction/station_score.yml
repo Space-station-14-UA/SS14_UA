@@ -1,6 +1,11 @@
 # MR. Station score of the "Great Construction" mode. All values are for balancing.
 - type: mrStationScoreConfig
   id: MRGreatConstructionScore
+  ignoreGrids: # MR. Grids the game adds to the station that are not ours to build: trading outpost, cargo shuttle.
+    components:
+    - TradeStation
+    - CargoShuttle
+    - ProtectedGrid
   subtractStartScore: true # MR. Score counts from the station as it was at round start.
   startScoreDelay: 30 # MR. Seconds after round start, when lights and power have settled. Until then the score is 0.
   # MR. Starting value of the outpost (DESIGN.md 4.1), measured with mrstationvalue at 30 s (dirty station, +35%).
@@ -88,6 +93,17 @@
   - MRRoomTelecom
   - MRRoomSalvage
   - MRRoomWarehouse
+  - MRRoomBridge
+  - MRRoomOffice
+  - MRRoomSecurity
+  - MRRoomBrig
+  - MRRoomCourtroom
+  - MRRoomMorgue
+  - MRRoomSurgery
+  - MRRoomCryo
+  - MRRoomRobotics
+  - MRRoomAI
+  - MRRoomDocking
   - MRRoomCafe
   - MRRoomCasino
   - MRRoomNightclub
@@ -218,6 +234,8 @@
   - "power"
   - "smes"
   - "substation"
+  - "панелі"
+  - "сонячні панелі"
   equipment:
   - name: mr-room-equipment-smes
     prototypes: [ SMESBasic, SMESAdvanced ]
@@ -288,6 +306,9 @@
   - "research and development"
   - "R&D"
   - "RnD"
+  - "сервер"
+  - "артефакт"
+  - "аномалістика"
   equipment:
   - name: mr-room-equipment-protolathe
     prototypes: [ Protolathe ]
@@ -371,6 +392,7 @@
   - "автономне виробництво"
   - "workshop"
   - "production"
+  - "інструменти"
   equipment:
   - name: mr-room-equipment-autolathe
     prototypes: [ Autolathe ]
@@ -616,6 +638,8 @@
   - "складське приміщення"
   - "warehouse"
   - "storage"
+  - "технічне сховище"
+  - "технічне cховище"
 
 - type: mrRoomType
   id: MRRoomCafe
@@ -759,6 +783,12 @@
   - "AME"
   - "TEG"
   - "TEG control room"
+  - "інженерія"
+  - "інженерний відділ"
+  - "грав генератор"
+  - "гравітаційний генератор"
+  - "консоль керування пч"
+  - "якір"
 
 - type: mrRoomType
   id: MRRoomArmory
@@ -917,3 +947,165 @@
   - "biofab"
   - "biofabricator"
 
+- type: mrRoomType
+  id: MRRoomBridge # MR. Standard station beacon room: recognized by beacon only.
+  name: mr-room-type-bridge
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "місток"
+  - "командування"
+  - "командний пункт"
+  - "bridge"
+  - "command"
+
+- type: mrRoomType
+  id: MRRoomOffice # MR. Standard station beacon room: recognized by beacon only.
+  name: mr-room-type-office
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "кабінет"
+  - "офіс"
+  - "капітан"
+  - "гп"
+  - "гб"
+  - "гсб"
+  - "гл"
+  - "днв"
+  - "нв"
+  - "км"
+  - "гі"
+  - "сі"
+  - "наглядач"
+  - "детектив"
+  - "адвокатське бюро"
+  - "адвокат"
+  - "кабінет психолога"
+  - "психолог"
+  - "captain"
+  - "hop"
+  - "hos"
+  - "cmo"
+  - "rd"
+  - "qm"
+  - "ce"
+  - "warden"
+  - "detective"
+  - "lawyer"
+  - "psychologist"
+
+- type: mrRoomType
+  id: MRRoomSecurity # MR. Standard station beacon room: recognized by beacon only.
+  name: mr-room-type-security
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "охорона"
+  - "служба безпеки"
+  - "сб"
+  - "контрольний пункт"
+  - "пост охорони"
+  - "security"
+  - "checkpoint"
+
+- type: mrRoomType
+  id: MRRoomBrig # MR. Standard station beacon room: recognized by beacon only.
+  name: mr-room-type-brig
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "бріг"
+  - "пермабріг"
+  - "бріг мед"
+  - "в'язниця"
+  - "камера"
+  - "brig"
+  - "permabrig"
+  - "prison"
+
+- type: mrRoomType
+  id: MRRoomCourtroom # MR. Standard station beacon room: recognized by beacon only.
+  name: mr-room-type-courtroom
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "зала суду"
+  - "суд"
+  - "courtroom"
+  - "court"
+
+- type: mrRoomType
+  id: MRRoomMorgue # MR. Standard station beacon room: recognized by beacon only.
+  name: mr-room-type-morgue
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "морг"
+  - "morgue"
+
+- type: mrRoomType
+  id: MRRoomSurgery # MR. Standard station beacon room: recognized by beacon only.
+  name: mr-room-type-surgery
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "операційна"
+  - "хірургія"
+  - "surgery"
+  - "operating room"
+
+- type: mrRoomType
+  id: MRRoomCryo # MR. Standard station beacon room: recognized by beacon only.
+  name: mr-room-type-cryo
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "кріоподи"
+  - "кріосон"
+  - "кріо"
+  - "кріокамера"
+  - "cryo"
+  - "cryosleep"
+  - "cryonics"
+
+- type: mrRoomType
+  id: MRRoomRobotics # MR. Standard station beacon room: recognized by beacon only.
+  name: mr-room-type-robotics
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "робототехніка"
+  - "robotics"
+
+- type: mrRoomType
+  id: MRRoomAI # MR. Standard station beacon room: recognized by beacon only.
+  name: mr-room-type-ai
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "ші"
+  - "ядро ші"
+  - "супутник ші"
+  - "завантаження ші"
+  - "живлення ші"
+  - "штучний інтелект"
+  - "ai"
+  - "ai core"
+  - "ai sat"
+
+- type: mrRoomType
+  id: MRRoomDocking # MR. Standard station beacon room: recognized by beacon only.
+  name: mr-room-type-docking
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "шлюз"
+  - "евак"
+  - "евакуація"
+  - "стикувальний кронштейн"
+  - "стикувальний відсік"
+  - "рятівна капсула"
+  - "evac"
+  - "escape pod"
+  - "docking arm"

@@ -15,6 +15,13 @@ public sealed partial class MRStationScoreConfigPrototype : IPrototype
     public string ID { get; private set; } = default!;
 
     /// <summary>
+    /// MR. Grids of the station that are not part of the score: the trading outpost, the cargo shuttle and other
+    /// grids the game adds to the station.
+    /// </summary>
+    [DataField]
+    public EntityWhitelist? IgnoreGrids;
+
+    /// <summary>
     /// MR. Price of a tile that is not listed in <see cref="TilePrices"/>.
     /// </summary>
     [DataField]

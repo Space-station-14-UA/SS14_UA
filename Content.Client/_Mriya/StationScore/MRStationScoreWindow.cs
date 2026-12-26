@@ -666,7 +666,7 @@ public sealed partial class MRStationScoreWindow : FancyWindow
             var text = Line(Loc.GetString("mr-station-score-room-row",
                 ("name", FormattedMessage.EscapeText(name)),
                 ("score", MRNumberFormat.Format(room.Score)),
-                ("multiplier", MathF.Round(room.Multiplier, 2))));
+                ("multiplier", room.Multiplier.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))));
             text.HorizontalExpand = true;
             text.VerticalAlignment = VAlignment.Center;
             row.AddChild(text);
