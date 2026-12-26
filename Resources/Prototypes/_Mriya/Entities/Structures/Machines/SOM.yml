@@ -36,7 +36,7 @@
       fix1:
         shape:
           !type:PhysShapeAabb
-          bounds: "-1.4,-0.2,1.2,0.3"
+          bounds: "-1.3,-0.1,1.3,0.4"
         density: 50
         mask:
         - LargeMobMask
@@ -45,7 +45,7 @@
       fix2:
         shape:
           !type:PhysShapeAabb
-          bounds: "0.4,-0.7,1.2,-0.2"
+          bounds: "0.4,-0.7,1.3,-0.1"
         density: 50
         mask:
         - LargeMobMask
@@ -54,7 +54,7 @@
       fix3:
         shape:
           !type:PhysShapeAabb
-          bounds: "-1.2,-0.7,-0.4,-0.2"
+          bounds: "-1.3,-0.7,-0.4,-0.1"
         density: 50
         mask:
         - LargeMobMask
