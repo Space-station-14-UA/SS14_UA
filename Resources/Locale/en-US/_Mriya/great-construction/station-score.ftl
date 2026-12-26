@@ -6,6 +6,12 @@ mr-station-score-tab-current = Поточне
 mr-station-score-tab-choice = Вибір
 mr-station-score-tab-rooms = Кімнати
 mr-station-score-tab-log = Журнал
+mr-station-score-tab-help = Довідка
+mr-station-score-page-title = [font size=16][bold]{$title}[/bold][/font]
+mr-station-score-side-score = [color=gray]Бал станції[/color]
+    [font size=18][bold]{$score}[/bold][/font]
+mr-station-score-side-next = [color=gray]наступна сходинка: {$milestone}[/color]
+mr-station-score-side-done = [color=gray]усі сходинки пройдено[/color]
 
 ## MR. Tab "current".
 mr-station-score-call-choice = [font size=14][bold][color=gold]Доступний вибір нагороди![/color][/bold][/font] Відкрийте вкладку «Вибір».

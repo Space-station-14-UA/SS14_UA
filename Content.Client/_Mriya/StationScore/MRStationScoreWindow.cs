@@ -16,7 +16,7 @@ namespace Content.Client._Mriya.StationScore;
 /// MR. Window of the construction terminal (DESIGN.md 5.3). Four tabs on the left:
 /// 1) current: goal, score, call to choose, hint tasks (expandable), what gives points, how to play;
 /// 2) choice: reward and direction cards with their contents, or a dimmed preview of the next milestone;
-/// 3) rooms: rooms the score sees; 4) log: the history of choices.
+/// 3) rooms: rooms the score sees; 4) log: the history of choices. Help opens from the «?» button.
 /// Every page scrolls; texts wrap, nothing is cut.
 /// </summary>
 public sealed partial class MRStationScoreWindow : FancyWindow
@@ -43,7 +43,23 @@ public sealed partial class MRStationScoreWindow : FancyWindow
     private const int ChoiceTab = 1;
 
     private readonly Control[] _pages;
-    private readonly Button[] _tabs;
+    private readonly MRSideTab[] _tabs;
+
+    // MR. Sidebar like a browser: a small score card on top, tabs with icons and counters, tools at the bottom.
+    private static readonly Color SidebarColor = Color.FromHex("#0A0C11");
+    private static readonly Color DividerColor = Color.FromHex("#2A2F3B");
+    private readonly RichTextLabel _sideScore = new();
+    private readonly ProgressBar _sideProgress;
+    private readonly RichTextLabel _sideNext = new();
+    private readonly Button _helpButton;
+    private const int HelpPage = 4;
+
+    private static readonly SpriteSpecifier TasksTabIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Objects/Misc/clipboard.rsi"), "clipboard");
+    private static readonly SpriteSpecifier ChoiceTabIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Objects/Decoration/present.rsi"), "present");
+    private static readonly SpriteSpecifier RoomsTabIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Objects/Devices/station_beacon.rsi"), "icon");
+    private static readonly SpriteSpecifier LogTabIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Objects/Misc/bureaucracy.rsi"), "paper");
+    private static readonly SpriteSpecifier RefreshIcon = new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/VerbIcons/refresh.svg.192dpi.png"));
+    private static readonly SpriteSpecifier HelpIcon = new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/VerbIcons/information.svg.192dpi.png"));
 
     // MR. Tab 1: current.
     private readonly PanelContainer _call;
@@ -121,7 +137,7 @@ public sealed partial class MRStationScoreWindow : FancyWindow
         helpBox.AddChild(Line(Loc.GetString("mr-station-score-help-header")));
         helpBox.AddChild(Line(Loc.GetString("mr-station-score-help-text")));
 
-        var current = Page(_call, header, taskSection, _bonusSection, pointsSection, helpSection);
+        var current = Page(_call, header, taskSection, _bonusSection);
 
         // MR. Tab 2.
         _choice = VBox(8);
@@ -143,51 +159,93 @@ public sealed partial class MRStationScoreWindow : FancyWindow
         // MR. Tab 4.
         var log = Page(historySection);
 
-        _pages = [current, choice, rooms, log];
+        // MR. Help: opened by the «?» button at the bottom of the sidebar, like browser settings.
+        var help = Page(pointsSection, helpSection);
 
-        // MR. Tabs on the left, the refresh button under them.
-        var tabColumn = new BoxContainer
+        _pages = [current, choice, rooms, log, help];
+        string[] titles = ["mr-station-score-tab-current", "mr-station-score-tab-choice", "mr-station-score-tab-rooms", "mr-station-score-tab-log", "mr-station-score-tab-help"];
+        SpriteSpecifier[] icons = [TasksTabIcon, ChoiceTabIcon, RoomsTabIcon, LogTabIcon, HelpIcon];
+
+        // MR. Sidebar.
+        var sidebar = VBox(2);
+        sidebar.MinWidth = 200;
+        sidebar.Margin = new Thickness(6, 6, 6, 6);
+
+        // MR. Score card on top: always visible, whatever tab is open.
+        _sideProgress = new ProgressBar
         {
-            Orientation = BoxContainer.LayoutOrientation.Vertical,
-            MinWidth = 140,
-            Margin = new Thickness(8, 8, 0, 8),
-            SeparationOverride = 4,
+            MinHeight = 6,
+            Margin = new Thickness(0, 2, 0, 0),
+            BackgroundStyleBoxOverride = new StyleBoxFlat { BackgroundColor = BarBack },
+            ForegroundStyleBoxOverride = new StyleBoxFlat { BackgroundColor = Gold },
         };
+        var card = Section(SectionColor, out var cardBox);
+        cardBox.AddChild(_sideScore);
+        cardBox.AddChild(_sideProgress);
+        cardBox.AddChild(_sideNext);
+        card.Margin = new Thickness(0, 0, 0, 8);
+        sidebar.AddChild(card);
 
-        var group = new ButtonGroup();
-        string[] names = ["mr-station-score-tab-current", "mr-station-score-tab-choice", "mr-station-score-tab-rooms", "mr-station-score-tab-log"];
-        _tabs = new Button[names.Length];
-        for (var i = 0; i < names.Length; i++)
+        _tabs = new MRSideTab[4];
+        for (var i = 0; i < _tabs.Length; i++)
         {
             var index = i;
-            var tab = new Button
-            {
-                Text = Loc.GetString(names[i]),
-                ToggleMode = true,
-                Group = group,
-                MinHeight = 40,
-                StyleClasses = { StyleClass.ButtonOpenRight },
-            };
+            var tab = new MRSideTab(_entMan.System<SpriteSystem>().Frame0(icons[i]), Loc.GetString(titles[i]));
             tab.OnPressed += _ => ShowPage(index);
             _tabs[i] = tab;
-            tabColumn.AddChild(tab);
+            sidebar.AddChild(tab);
         }
 
         _callButton.OnPressed += _ => ShowPage(ChoiceTab);
 
-        tabColumn.AddChild(new Control { VerticalExpand = true });
-        var refresh = new Button { Text = Loc.GetString("mr-station-score-refresh") };
-        refresh.OnPressed += _ => RefreshPressed?.Invoke();
-        tabColumn.AddChild(refresh);
+        sidebar.AddChild(new Control { VerticalExpand = true });
+        sidebar.AddChild(Divider(false));
 
-        var pages = new PanelContainer { HorizontalExpand = true, VerticalExpand = true };
-        foreach (var page in _pages)
+        // MR. Tools at the bottom, like the icons under browser tabs.
+        var tools = new BoxContainer
         {
-            pages.AddChild(page);
+            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            SeparationOverride = 4,
+            Margin = new Thickness(0, 6, 0, 0),
+        };
+        var refresh = ToolButton(RefreshIcon, Loc.GetString("mr-station-score-refresh"));
+        refresh.HorizontalExpand = true;
+        refresh.OnPressed += _ => RefreshPressed?.Invoke();
+        _helpButton = ToolButton(HelpIcon, null);
+        _helpButton.ToolTip = Loc.GetString("mr-station-score-tab-help");
+        _helpButton.ToggleMode = true;
+        _helpButton.OnPressed += _ => ShowPage(HelpPage);
+        tools.AddChild(refresh);
+        tools.AddChild(_helpButton);
+        sidebar.AddChild(tools);
+
+        var sidePanel = new PanelContainer { PanelOverride = new StyleBoxFlat { BackgroundColor = SidebarColor } };
+        sidePanel.AddChild(sidebar);
+
+        // MR. Each page gets a title bar on top, like the page heading in a browser.
+        var pages = new PanelContainer { HorizontalExpand = true, VerticalExpand = true };
+        for (var i = 0; i < _pages.Length; i++)
+        {
+            var titleBar = new BoxContainer
+            {
+                Orientation = BoxContainer.LayoutOrientation.Horizontal,
+                SeparationOverride = 8,
+                Margin = new Thickness(10, 8, 10, 6),
+            };
+            titleBar.AddChild(Icon(icons[i], 1.5f, 32));
+            titleBar.AddChild(Line(Loc.GetString("mr-station-score-page-title", ("title", Loc.GetString(titles[i])))));
+
+            var wrap = VBox(0);
+            wrap.AddChild(titleBar);
+            wrap.AddChild(Divider(false));
+            wrap.AddChild(_pages[i]);
+            _pages[i] = wrap;
+            pages.AddChild(wrap);
         }
 
         var root = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
-        root.AddChild(tabColumn);
+        root.AddChild(sidePanel);
+        root.AddChild(Divider(true));
         root.AddChild(pages);
         ContentsContainer.AddChild(root);
 
@@ -199,7 +257,148 @@ public sealed partial class MRStationScoreWindow : FancyWindow
         for (var i = 0; i < _pages.Length; i++)
         {
             _pages[i].Visible = i == index;
+        }
+
+        for (var i = 0; i < _tabs.Length; i++)
+        {
             _tabs[i].Pressed = i == index;
+        }
+
+        _helpButton.Pressed = index == HelpPage;
+    }
+
+    /// <summary>
+    /// MR. Score card and tab counters, updated with every state.
+    /// </summary>
+    private void UpdateSidebar(MRStationScoreBoundUserInterfaceState state)
+    {
+        _sideScore.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("mr-station-score-side-score",
+            ("score", MRNumberFormat.Format(state.Score)))));
+        if (state.NextMilestone is { } next)
+        {
+            _sideProgress.Visible = true;
+            _sideProgress.MinValue = state.PreviousMilestone;
+            _sideProgress.MaxValue = next;
+            _sideProgress.Value = Math.Clamp(state.Score, state.PreviousMilestone, next);
+            _sideNext.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("mr-station-score-side-next",
+                ("milestone", MRNumberFormat.Format(next)))));
+        }
+        else
+        {
+            _sideProgress.Visible = false;
+            _sideNext.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("mr-station-score-side-done")));
+        }
+
+        var open = state.Hints.Count(h => !h.Done && !h.Advice);
+        _tabs[0].SetBadge(open > 0 ? open.ToString() : null, false);
+        var choice = state.OptionChoices.Count > 0 || state.DirectionChoices.Count > 0 || state.RewardCount > 0;
+        _tabs[ChoiceTab].SetBadge(choice ? "!" : null, true);
+        _tabs[2].SetBadge(state.Rooms.Count > 0 ? state.Rooms.Count.ToString() : null, false);
+        _tabs[3].SetBadge(state.History.Count > 0 ? state.History.Count.ToString() : null, false);
+    }
+
+    private Button ToolButton(SpriteSpecifier icon, string? text)
+    {
+        var button = new Button { MinHeight = 30, StyleClasses = { StyleClass.ButtonSquare } };
+        var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
+        row.AddChild(new TextureRect
+        {
+            Texture = _entMan.System<SpriteSystem>().Frame0(icon),
+            TextureScale = new Vector2(0.4f, 0.4f),
+            Stretch = TextureRect.StretchMode.KeepCentered,
+            MinSize = new Vector2(20, 20),
+        });
+        if (text != null)
+            row.AddChild(new Label { Text = text, VAlign = Label.VAlignMode.Center });
+        button.AddChild(row);
+        return button;
+    }
+
+    private static PanelContainer Divider(bool vertical)
+    {
+        return new PanelContainer
+        {
+            MinSize = vertical ? new Vector2(1, 0) : new Vector2(0, 1),
+            PanelOverride = new StyleBoxFlat { BackgroundColor = DividerColor },
+        };
+    }
+
+    /// <summary>
+    /// MR. A sidebar tab: icon, name and a counter on the right. The open tab is highlighted with a gold strip.
+    /// </summary>
+    private sealed class MRSideTab : ContainerButton
+    {
+        private static readonly Color HoverColor = Color.FromHex("#1B202B");
+        private static readonly Color ActiveColor = Color.FromHex("#26314A");
+
+        private readonly StyleBoxFlat? _box;
+        private readonly PanelContainer? _strip;
+        private readonly PanelContainer _badge;
+        private readonly StyleBoxFlat _badgeBox = new();
+        private readonly Label _badgeText = new() { Align = Label.AlignMode.Center };
+
+        public MRSideTab(Texture icon, string text)
+        {
+            ToggleMode = true;
+            MinHeight = 40;
+            _box = new StyleBoxFlat();
+            StyleBoxOverride = _box;
+
+            var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8 };
+            _strip = new PanelContainer
+            {
+                MinWidth = 3,
+                PanelOverride = new StyleBoxFlat { BackgroundColor = Gold },
+            };
+            row.AddChild(_strip);
+            row.AddChild(new TextureRect
+            {
+                Texture = icon,
+                TextureScale = new Vector2(1.5f, 1.5f),
+                Stretch = TextureRect.StretchMode.KeepCentered,
+                MinSize = new Vector2(32, 32),
+                VerticalAlignment = VAlignment.Center,
+            });
+            row.AddChild(new Label { Text = text, HorizontalExpand = true, VAlign = Label.VAlignMode.Center });
+
+            _badgeBox.SetContentMarginOverride(StyleBox.Margin.Horizontal, 6);
+            _badge = new PanelContainer
+            {
+                PanelOverride = _badgeBox,
+                MinWidth = 22,
+                VerticalAlignment = VAlignment.Center,
+                Margin = new Thickness(0, 0, 8, 0),
+                Visible = false,
+            };
+            _badge.AddChild(_badgeText);
+            row.AddChild(_badge);
+            AddChild(row);
+            DrawModeChanged();
+        }
+
+        /// <summary>
+        /// MR. Counter on the right of the tab; null hides it. Urgent counters are gold.
+        /// </summary>
+        public void SetBadge(string? text, bool urgent)
+        {
+            _badge.Visible = text != null;
+            _badgeText.Text = text ?? string.Empty;
+            _badgeBox.BackgroundColor = urgent ? Gold : Color.FromHex("#3A4152");
+            _badgeText.FontColorOverride = urgent ? Color.Black : Color.White;
+        }
+
+        protected override void DrawModeChanged()
+        {
+            base.DrawModeChanged();
+
+            // MR. Called by the base constructor before the fields exist.
+            if (_box == null || _strip == null)
+                return;
+
+            _box.BackgroundColor = Pressed
+                ? ActiveColor
+                : DrawMode == DrawModeEnum.Hover ? HoverColor : Color.Transparent;
+            _strip.Modulate = Pressed ? Color.White : Color.Transparent;
         }
     }
 
@@ -214,6 +413,7 @@ public sealed partial class MRStationScoreWindow : FancyWindow
         }
 
         UpdateCall(state);
+        UpdateSidebar(state);
         UpdateHeader(state);
         UpdateTasks(state);
         UpdateBonuses(state);
