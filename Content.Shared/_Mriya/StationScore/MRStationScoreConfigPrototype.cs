@@ -112,6 +112,15 @@ public sealed partial class MRStationScoreConfigPrototype : IPrototype
     public float MaxDarkPenalty = 0.3f;
 
     /// <summary>
+    /// MR. A bright room (at least <see cref="BrightFactor"/> times the lamps it needs) gets this bonus (0.05 = +5%).
+    /// </summary>
+    [DataField]
+    public float BrightBonus;
+
+    [DataField]
+    public float BrightFactor = 2f;
+
+    /// <summary>
     /// MR. Breathable air (DESIGN.md 4, stage 2): bonus for a room where every tile has good air (0.2 = +20%).
     /// A room with good air on half of its tiles gets half the bonus. 0 turns it off.
     /// </summary>

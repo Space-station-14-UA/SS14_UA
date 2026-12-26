@@ -127,6 +127,13 @@ public sealed class MRStationScoreBoundUserInterfaceState : BoundUserInterfaceSt
     /// MR. Bonus for a room fully filled with good air, 0 if the air check is off.
     /// </summary>
     public float AirBonus;
+
+    /// <summary>
+    /// MR. For the room icons: the full fill bonus, the bright room bonus and how many times the lamps it takes.
+    /// </summary>
+    public float MaxDecorBonus;
+    public float BrightBonus;
+    public float BrightFactor;
     public List<MRRoomScoreData> Rooms = new();
 
     // MR. Progression (milestones and direction).
@@ -361,6 +368,27 @@ public sealed class MRRoomScoreData
     /// </summary>
     public int AirTiles;
     public float AirBonus;
+
+    /// <summary>
+    /// MR. Lamps the room needs, and the bonus of a bright room.
+    /// </summary>
+    public int LightsNeeded;
+    public float LightBonus;
+
+    /// <summary>
+    /// MR. Fill: varied things counted and how many give the full bonus.
+    /// </summary>
+    public int DecorThings;
+    public int DecorNeeded;
+
+    /// <summary>
+    /// MR. Size: tiles above <see cref="MaxTiles"/> count only partly; a room type that has its equipment
+    /// but too few tiles (its name and minimum).
+    /// </summary>
+    public bool Oversize;
+    public int MaxTiles;
+    public string? TooSmallType;
+    public int TooSmallMin;
 }
 
 [Serializable, NetSerializable]

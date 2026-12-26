@@ -171,6 +171,29 @@ mr-station-score-room-puddles = [color=#E07A5F]калюжі −{$percent}%[/colo
 mr-station-score-room-dark = [color=#E07A5F]темно −{$percent}%[/color]
 mr-station-score-room-air = [color=#7FD17F]повітря +{$percent}%[/color]
 mr-station-score-room-bad-air = [color=#E07A5F]повітря непридатне: немає бонусу[/color]
+mr-station-score-room-row = [bold]{$name}[/bold] [color=gray]{$score} балів · ×{$multiplier}[/color]
+mr-room-legend-header = [color=gray]Наведіть мишу на іконку біля кімнати, щоб побачити, скільки вона додає чи забирає.[/color]
+mr-room-legend-light = світло
+mr-room-legend-dirt = бруд
+mr-room-legend-fill = заповненість
+mr-room-legend-size = розмір
+mr-room-legend-air = повітря
+mr-room-legend-type = як упізнано
+mr-room-legend-hint = [color=gray]Червоне забирає бали, помаранчеве можна покращити, зелене й жовте додає.[/color]
+mr-room-icon-light-verydark = Дуже темно: жодної лампи, потрібно {$needed}. Кімната втрачає {$percent}% балів.
+mr-room-icon-light-dark = Темно: ламп {$lights} з {$needed} потрібних. Кімната втрачає {$percent}% балів.
+mr-room-icon-light-normal = Світла достатньо: ламп {$lights} з {$needed}. Поставте {$bright} ламп, і кімната отримає +{$bonus}%.
+mr-room-icon-light-bright = Яскраво освітлено: ламп {$lights}. Кімната отримує +{$percent}%.
+mr-room-icon-dirt = Брудно. Сміття: {$trash} шт., −{$trashPercent}%. Калюжі: {$puddles}, −{$puddlePercent}%.
+mr-room-icon-fill-empty = Порожньо: різних речей немає. Поставте хоча б {$needed} різних речей (меблі, автомати, інструменти), і кімната отримає до +{$max}%.
+mr-room-icon-fill-partial = Заповнено частково: різних речей {$things} з {$needed}. Зараз +{$percent}%, можна до +{$max}%.
+mr-room-icon-fill-full = Заповнено: кімната отримує +{$percent}%.
+mr-room-icon-size-big = Завелика кімната: {$tiles} плиток. Плитки понад {$max} майже не дають балів, краще розділіть її стінами.
+mr-room-icon-size-small = Замала для кімнати «{$type}»: {$tiles} з {$min} плиток. Бонус кімнати не діє, поки її не розширите.
+mr-room-icon-air-good = Придатне повітря: кімната отримує +{$percent}%.
+mr-room-icon-air-bad = Повітря непридатне для дихання: бонус +{$max}% не діє. Перевірте тиск, кисень і температуру.
+mr-room-icon-type-beacon = Кімнату впізнано за маячком: «{$text}».
+mr-room-icon-type-equipment = Кімнату впізнано за обладнанням.
 mr-station-score-history-header = [bold]Журнал виборів[/bold]
 mr-station-score-history-empty = [color=gray]Ще нічого не обрано.[/color]
 mr-station-score-history-row-head = [color=gray]{$time} · {$kind} · {$threshold} балів[/color]

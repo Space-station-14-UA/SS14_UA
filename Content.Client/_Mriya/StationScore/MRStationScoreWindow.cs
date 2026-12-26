@@ -588,63 +588,174 @@ public sealed partial class MRStationScoreWindow : FancyWindow
         return panel;
     }
 
+    // MR. Room icons: sprites of the game, tinted by state.
+    private static readonly SpriteSpecifier LightIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Objects/Power/light_bulb.rsi"), "normal");
+    private static readonly SpriteSpecifier DirtIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Objects/Specific/Janitorial/trashbag.rsi"), "icon-3");
+    private static readonly SpriteSpecifier FillIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Structures/Storage/Crates/generic.rsi"), "icon");
+    private static readonly SpriteSpecifier SizeIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Objects/Tiles/tile.rsi"), "dark");
+    private static readonly SpriteSpecifier AirIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Objects/Tanks/oxygen.rsi"), "icon");
+    private static readonly SpriteSpecifier BeaconIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Objects/Devices/station_beacon.rsi"), "icon");
+    private static readonly SpriteSpecifier EquipmentIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Objects/Tools/wrench.rsi"), "icon");
+
+    private static readonly Color Bad = Color.FromHex("#E05A4F");
+    private static readonly Color Warn = Color.FromHex("#E8A23A");
+    private static readonly Color Good = Color.FromHex("#7FD17F");
+    private static readonly Color Grey = Color.FromHex("#8A8A8A");
+    private static readonly Color Bright = Color.FromHex("#FFE45C");
+
+    /// <summary>
+    /// MR. Legend above the room list: what each icon means.
+    /// </summary>
+    private Control RoomLegend()
+    {
+        var box = VBox(2);
+        box.AddChild(Line(Loc.GetString("mr-room-legend-header")));
+        var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
+        void Add(SpriteSpecifier icon, Color color, string text)
+        {
+            row.AddChild(RoomIcon(icon, color, null));
+            row.AddChild(Line(Loc.GetString(text)));
+        }
+
+        Add(LightIcon, Color.White, "mr-room-legend-light");
+        Add(DirtIcon, Warn, "mr-room-legend-dirt");
+        Add(FillIcon, Good, "mr-room-legend-fill");
+        Add(SizeIcon, Warn, "mr-room-legend-size");
+        Add(AirIcon, Good, "mr-room-legend-air");
+        Add(BeaconIcon, Color.White, "mr-room-legend-type");
+        box.AddChild(row);
+        box.AddChild(Line(Loc.GetString("mr-room-legend-hint")));
+        return box;
+    }
+
+    private TextureRect RoomIcon(SpriteSpecifier icon, Color color, string? tooltip)
+    {
+        var rect = Icon(icon, 1f, 32);
+        rect.VerticalAlignment = VAlignment.Center;
+        rect.ModulateSelfOverride = color;
+        if (tooltip != null)
+        {
+            rect.ToolTip = tooltip;
+            rect.MouseFilter = MouseFilterMode.Stop;
+        }
+
+        return rect;
+    }
+
     private void UpdateRooms(MRStationScoreBoundUserInterfaceState state)
     {
         _rooms.RemoveAllChildren();
+        _rooms.AddChild(RoomLegend());
 
         var shown = 0;
         foreach (var room in state.Rooms)
         {
-            // MR. Rooms the score named (a built room type or a room recognized by content),
-            // and unnamed rooms that lose points, so the crew sees what to fix.
             var typeWins = room.RoomType != null && room.TypeMultiplier >= room.CategoryMultiplier;
             var name = typeWins
                 ? Loc.GetString(room.RoomType!)
                 : room.CategoryRecognized && room.Category != null ? Loc.GetString(room.Category) : null;
-            var badAir = state.AirBonus > 0 && room.AirTiles * 2 < room.Tiles;
-            var losing = room.TrashPenalty + room.PuddlePenalty + room.DarkPenalty > 0 || badAir;
-            if (name == null && !losing && room.BeaconProblem == null)
+
+            // MR. Tiny closets clutter the list; a named room or a beacon problem is always shown.
+            if (name == null && room.BeaconProblem == null && room.Tiles < 4)
                 continue;
 
             name ??= Loc.GetString("mr-station-score-room-unnamed", ("tiles", room.Tiles));
             shown++;
-            var source = typeWins ? room.TypeSource : MRRoomTypeSource.None;
-            _rooms.AddChild(Line(Loc.GetString("mr-station-score-room",
+
+            var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
+            var text = Line(Loc.GetString("mr-station-score-room-row",
                 ("name", FormattedMessage.EscapeText(name)),
                 ("score", MRNumberFormat.Format(room.Score)),
-                ("multiplier", MathF.Round(room.Multiplier, 2)),
-                ("source", source switch
-                {
-                    MRRoomTypeSource.Beacon => Loc.GetString("mr-station-score-room-by-beacon"),
-                    MRRoomTypeSource.Equipment => Loc.GetString("mr-station-score-room-by-equipment"),
-                    _ => string.Empty,
-                }))));
+                ("multiplier", MathF.Round(room.Multiplier, 2))));
+            text.HorizontalExpand = true;
+            text.VerticalAlignment = VAlignment.Center;
+            row.AddChild(text);
 
-            // MR. A beacon that gave no type: say why, so the crew can fix the text or the room.
-            if (room.BeaconProblem is { } problem)
-                _rooms.AddChild(Line("    " + Loc.GetString(problem,
-                    ("text", FormattedMessage.EscapeText(room.BeaconText ?? string.Empty)),
-                    ("min", room.BeaconMinTiles))));
+            foreach (var icon in RoomIcons(state, room, typeWins))
+            {
+                row.AddChild(icon);
+            }
 
-            var effects = new List<string>();
-            if (room.DecorBonus >= 0.01f)
-                effects.Add(Loc.GetString("mr-station-score-room-decor", ("percent", Percent(room.DecorBonus))));
-            if (room.TrashPenalty > 0)
-                effects.Add(Loc.GetString("mr-station-score-room-trash", ("percent", Percent(room.TrashPenalty))));
-            if (room.PuddlePenalty > 0)
-                effects.Add(Loc.GetString("mr-station-score-room-puddles", ("percent", Percent(room.PuddlePenalty))));
-            if (room.DarkPenalty >= 0.01f)
-                effects.Add(Loc.GetString("mr-station-score-room-dark", ("percent", Percent(room.DarkPenalty))));
-            if (room.AirBonus >= 0.01f)
-                effects.Add(Loc.GetString("mr-station-score-room-air", ("percent", Percent(room.AirBonus))));
-            if (badAir)
-                effects.Add(Loc.GetString("mr-station-score-room-bad-air"));
-            if (effects.Count > 0)
-                _rooms.AddChild(Line("    " + string.Join("  ", effects)));
+            var box = new StyleBoxFlat { BackgroundColor = TaskColor };
+            box.SetContentMarginOverride(StyleBox.Margin.All, 3);
+            var panel = new PanelContainer { PanelOverride = box };
+            panel.AddChild(row);
+            _rooms.AddChild(panel);
         }
 
         if (shown == 0)
             _rooms.AddChild(Line(Loc.GetString("mr-station-score-rooms-none")));
+    }
+
+    /// <summary>
+    /// MR. Icons of one room: light, dirt, fill, size, air and how its type was found. Numbers only in tooltips.
+    /// </summary>
+    private List<Control> RoomIcons(MRStationScoreBoundUserInterfaceState state, MRRoomScoreData room, bool typeWins)
+    {
+        var icons = new List<Control>();
+
+        // MR. Light: very dark, dark, normal, bright.
+        var bright = (int) MathF.Ceiling(room.LightsNeeded * state.BrightFactor);
+        if (room.Lights == 0 && room.LightsNeeded > 0)
+            icons.Add(RoomIcon(LightIcon, Bad, Loc.GetString("mr-room-icon-light-verydark",
+                ("needed", room.LightsNeeded), ("percent", Percent(room.DarkPenalty)))));
+        else if (room.DarkPenalty >= 0.01f)
+            icons.Add(RoomIcon(LightIcon, Warn, Loc.GetString("mr-room-icon-light-dark",
+                ("lights", room.Lights), ("needed", room.LightsNeeded), ("percent", Percent(room.DarkPenalty)))));
+        else if (room.LightBonus > 0f)
+            icons.Add(RoomIcon(LightIcon, Bright, Loc.GetString("mr-room-icon-light-bright",
+                ("lights", room.Lights), ("percent", Percent(room.LightBonus)))));
+        else
+            icons.Add(RoomIcon(LightIcon, Color.White, Loc.GetString("mr-room-icon-light-normal",
+                ("lights", room.Lights), ("needed", room.LightsNeeded), ("bright", bright), ("bonus", Percent(state.BrightBonus)))));
+
+        // MR. Dirt: only when there is some.
+        if (room.TrashCount > 0 || room.PuddleCount > 0)
+            icons.Add(RoomIcon(DirtIcon, Warn, Loc.GetString("mr-room-icon-dirt",
+                ("trash", room.TrashCount), ("trashPercent", Percent(room.TrashPenalty)),
+                ("puddles", room.PuddleCount), ("puddlePercent", Percent(room.PuddlePenalty)))));
+
+        // MR. Fill: empty, partly filled, filled.
+        if (room.DecorThings == 0)
+            icons.Add(RoomIcon(FillIcon, Grey, Loc.GetString("mr-room-icon-fill-empty",
+                ("needed", room.DecorNeeded), ("max", Percent(state.MaxDecorBonus)))));
+        else if (room.DecorThings < room.DecorNeeded)
+            icons.Add(RoomIcon(FillIcon, Warn, Loc.GetString("mr-room-icon-fill-partial",
+                ("things", room.DecorThings), ("needed", room.DecorNeeded),
+                ("percent", Percent(room.DecorBonus)), ("max", Percent(state.MaxDecorBonus)))));
+        else
+            icons.Add(RoomIcon(FillIcon, Good, Loc.GetString("mr-room-icon-fill-full",
+                ("percent", Percent(room.DecorBonus)))));
+
+        // MR. Size: too big, or too small for a room type it has the equipment for.
+        if (room.Oversize)
+            icons.Add(RoomIcon(SizeIcon, Bad, Loc.GetString("mr-room-icon-size-big",
+                ("tiles", room.Tiles), ("max", room.MaxTiles))));
+        else if (!typeWins && room.TooSmallType is { } smallType)
+            icons.Add(RoomIcon(SizeIcon, Warn, Loc.GetString("mr-room-icon-size-small",
+                ("type", Loc.GetString(smallType)), ("tiles", room.Tiles), ("min", room.TooSmallMin))));
+
+        // MR. Air.
+        if (state.AirBonus > 0f)
+        {
+            icons.Add(room.AirBonus >= 0.01f
+                ? RoomIcon(AirIcon, Good, Loc.GetString("mr-room-icon-air-good",
+                    ("percent", Percent(room.AirBonus)), ("good", room.AirTiles), ("tiles", room.Tiles)))
+                : RoomIcon(AirIcon, Bad, Loc.GetString("mr-room-icon-air-bad",
+                    ("max", Percent(state.AirBonus)))));
+        }
+
+        // MR. How the type was found, or why the beacon did not work.
+        if (room.BeaconProblem is { } problem)
+            icons.Add(RoomIcon(BeaconIcon, Bad, FormattedMessage.RemoveMarkupPermissive(Loc.GetString(problem,
+                ("text", room.BeaconText ?? string.Empty), ("min", room.BeaconMinTiles)))));
+        else if (typeWins && room.TypeSource == MRRoomTypeSource.Beacon)
+            icons.Add(RoomIcon(BeaconIcon, Color.White, Loc.GetString("mr-room-icon-type-beacon",
+                ("text", room.BeaconText ?? string.Empty))));
+        else if (typeWins && room.TypeSource == MRRoomTypeSource.Equipment)
+            icons.Add(RoomIcon(EquipmentIcon, Color.White, Loc.GetString("mr-room-icon-type-equipment")));
+
+        return icons;
     }
 
     #endregion

@@ -211,6 +211,9 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             AdjacencyMinCompleteness = config.AdjacencyMinCompleteness,
             MaxAdjacencyBonus = config.MaxAdjacencyBonus,
             AirBonus = config.AirBonus,
+            MaxDecorBonus = config.MaxDecorBonus,
+            BrightBonus = config.BrightBonus,
+            BrightFactor = config.BrightFactor,
         };
 
         var grids = new List<GridData>();
@@ -283,6 +286,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                                       * (1f + room.ComplexBonus)
                                       * (1f + room.DecorBonus)
                                       * (1f + room.AirBonus)
+                                      * (1f + room.LightBonus)
                                       * (1f - penalty);
                 }
 
@@ -584,6 +588,8 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         }
 
         var things = decor.Values.Sum(n => Math.Min(n, config.DecorPerPrototype));
+        room.DecorThings = things;
+        room.DecorNeeded = (int) MathF.Ceiling(tiles * config.DecorFullDensity);
         if (config.DecorFullDensity > 0)
             room.DecorBonus = config.MaxDecorBonus * MathF.Min(1f, things / (float) tiles / config.DecorFullDensity);
 
@@ -608,10 +614,18 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         EvaluateAir(grid, region, config);
 
         room.Lights = lit.Count;
+        room.LightBonus = 0f;
+        room.MaxTiles = config.MaxRoomTiles;
+        room.Oversize = tiles > config.MaxRoomTiles;
         if (config.TilesPerLight > 0)
         {
             var needed = (int) MathF.Ceiling(tiles / (float) config.TilesPerLight);
+            room.LightsNeeded = needed;
             room.DarkPenalty = config.MaxDarkPenalty * (1f - MathF.Min(1f, lit.Count / (float) needed));
+
+            // MR. A bright room: plenty of lamps give a small bonus.
+            if (lit.Count >= needed * config.BrightFactor)
+                room.LightBonus = config.BrightBonus;
         }
     }
 
@@ -715,6 +729,14 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             }
 
             var tooSmall = region.Tiles.Count < type.MinTiles;
+
+            // MR. Everything is there but the room is too small: say so on the terminal.
+            if (missing.Count == 0 && tooSmall && room.TooSmallType == null)
+            {
+                room.TooSmallType = type.Name;
+                room.TooSmallMin = type.MinTiles;
+            }
+
             if (missing.Count == 0 && !tooSmall)
             {
                 // MR. Room tasks of the chosen directions get their direction factor on top.
