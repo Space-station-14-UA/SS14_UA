@@ -258,6 +258,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         float threshold)
     {
         ent.Comp.Taken.Add(reward.ID);
+        ent.Comp.TakenOrder.Add(reward.ID);
         GiveReward(ent, reward.Money, reward.Spawns);
         OfferRooms(ent.Comp, reward.Rooms);
 

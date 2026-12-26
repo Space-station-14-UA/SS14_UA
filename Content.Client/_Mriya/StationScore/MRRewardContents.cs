@@ -38,6 +38,10 @@ public static class MRRewardContents
                 count *= Math.Max(1, stack.Count);
             }
 
+            // MR. Items with no Ukrainian name in the game (or a spawner name) get one from options.ftl.
+            if (Loc.TryGetString($"mr-reward-item-{id}", out var custom))
+                name = custom;
+
             for (var i = 0; i < result.Count; i++)
             {
                 if (result[i].Name != name)

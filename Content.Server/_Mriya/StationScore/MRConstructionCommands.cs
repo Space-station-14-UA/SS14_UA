@@ -48,7 +48,7 @@ public sealed partial class MRSetScoreCommand : LocalizedCommands
             system.SetAdminOverride((uid, comp), score);
             shell.WriteLine(Loc.GetString("cmd-mrsetscore-done",
                 ("station", _entMan.ToPrettyString(uid)),
-                ("score", MathF.Round(comp.Score))));
+                ("score", (MathF.Round(comp.Score) + 0f))));
         }
 
         if (!found)
@@ -96,7 +96,7 @@ public sealed partial class MRConstructionLogCommand : LocalizedCommands
             shell.WriteLine(Loc.GetString("cmd-mrconstructionlog-snapshots"));
             foreach (var snapshot in progress.GetSnapshots(uid))
             {
-                shell.WriteLine($"[{snapshot.Time:hh\\:mm\\:ss}] {MathF.Round(snapshot.Score)}");
+                shell.WriteLine($"[{snapshot.Time:hh\\:mm\\:ss}] {(MathF.Round(snapshot.Score) + 0f)}");
             }
         }
 
@@ -141,7 +141,7 @@ public sealed partial class MRSetMilestoneCommand : LocalizedCommands
             system.SetAdminOverride((uid, score), milestones[number - 1].Threshold);
             shell.WriteLine(Loc.GetString("cmd-mrsetscore-done",
                 ("station", _entMan.ToPrettyString(uid)),
-                ("score", MathF.Round(score.Score) + 0f)));
+                ("score", (MathF.Round(score.Score) + 0f))));
         }
 
         if (!found)
@@ -305,7 +305,7 @@ public sealed partial class MRNextMilestoneCommand : LocalizedCommands
             scores.SetAdminOverride((uid, score), next);
             shell.WriteLine(Loc.GetString("cmd-mrsetscore-done",
                 ("station", _entMan.ToPrettyString(uid)),
-                ("score", MathF.Round(score.Score))));
+                ("score", (MathF.Round(score.Score) + 0f))));
         }
 
         if (!found)
@@ -404,7 +404,7 @@ public sealed partial class MRScoreRoomsCommand : LocalizedCommands
             found = true;
             shell.WriteLine(Loc.GetString("cmd-mrscorerooms-station",
                 ("station", _entMan.ToPrettyString(uid)),
-                ("score", MathF.Round(score.Score)),
+                ("score", (MathF.Round(score.Score) + 0f)),
                 ("start", MathF.Round(score.StartScore ?? 0f))));
 
             if (score.LastResult == null)
@@ -416,7 +416,7 @@ public sealed partial class MRScoreRoomsCommand : LocalizedCommands
                     ("x", room.Center.X),
                     ("y", room.Center.Y),
                     ("tiles", room.Tiles),
-                    ("score", MathF.Round(room.Score)),
+                    ("score", (MathF.Round(room.Score) + 0f)),
                     ("type", room.RoomType == null ? "-" : Loc.GetString(room.RoomType)),
                     ("source", room.TypeSource.ToString()),
                     ("beacon", room.BeaconProblem == null
@@ -460,7 +460,7 @@ public sealed partial class MRHintsCommand : LocalizedCommands
 
             shell.WriteLine(Loc.GetString("cmd-mrhints-header",
                 ("station", _entMan.ToPrettyString(uid)),
-                ("score", MathF.Round(state.Score)),
+                ("score", (MathF.Round(state.Score) + 0f)),
                 ("milestone", state.NextMilestoneName == null ? "-" : Loc.GetString(state.NextMilestoneName)),
                 ("trash", state.TrashCount),
                 ("start", state.StartTrash)));
@@ -510,7 +510,7 @@ public sealed partial class MRStationValueCommand : LocalizedCommands
                 ("station", _entMan.ToPrettyString(uid)),
                 ("value", MathF.Round(score.RawScore)),
                 ("constant", config.StartScore is { } constant ? MathF.Round(constant).ToString(CultureInfo.InvariantCulture) : "-"),
-                ("score", MathF.Round(score.Score))));
+                ("score", (MathF.Round(score.Score) + 0f))));
         }
 
         if (!found)
@@ -539,7 +539,7 @@ public sealed partial class MRInspectionCommand : LocalizedCommands
             found = true;
             shell.WriteLine(Loc.GetString("cmd-mrinspection-line",
                 ("station", _entMan.ToPrettyString(uid)),
-                ("score", MathF.Round(score.Score)),
+                ("score", (MathF.Round(score.Score) + 0f)),
                 ("negative", comp.NegativeSince is { } since ? (int) (now - since).TotalMinutes : -1),
                 ("due", comp.InspectionDue is { } due ? (int) Math.Ceiling((due - now).TotalMinutes) : -1),
                 ("came", comp.InspectionCame ? 1 : 0)));

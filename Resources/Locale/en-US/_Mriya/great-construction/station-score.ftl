@@ -18,9 +18,9 @@ mr-station-score-next-milestone = До {$milestone} балів залишило�
 mr-station-score-all-milestones = [color=gold]Усі сходинки пройдено![/color]
 mr-station-score-direction = Напрямок: [bold]{$direction}[/bold]
 mr-station-score-no-direction = [color=gray]Напрямок ще не обрано.[/color]
-mr-station-score-tasks-header = [bold]Завдання до сходинки «{$name}»[/bold] [color=gray](натисніть на завдання, щоб побачити умови)[/color]
+mr-station-score-tasks-header = [bold]Завдання[/bold] [color=gray](натисніть на завдання, щоб побачити умови)[/color]
 mr-station-score-tasks-header-done = [bold]Завдання[/bold]
-mr-station-score-tasks-none = [color=gray]Окремих завдань для цієї мети немає: будуйте й облаштовуйте закриті кімнати.[/color]
+mr-station-score-tasks-none = [color=gray]Зараз завдань немає. Нові з'являться разом із нагородою, яку обере командування. А поки набирайте бали до наступної сходинки.[/color]
 mr-station-score-mark-done = [color=#4CAF50]■[/color]
 mr-station-score-mark-todo = [color=#9A9A9A]□[/color]
 mr-station-score-mark-advice = [color=#4FB7E0]●[/color]
@@ -51,8 +51,8 @@ mr-station-score-help-text = 1. Будуйте й прибирайте стан�
     5. Нагороди з'являються біля зеленої точки нагород, гроші йдуть на рахунок карго.
 
 ## MR. Hint tasks: names, descriptions (DESIGN.md 5.3).
-mr-hint-clean = Приберіть сміття й калюжі на станції
-mr-hint-clean-desc = Сміття й калюжі забирають бали в кімнат. Викиньте сміття в смітник чи утилізатор, витріть калюжі шваброю.
+mr-hint-clean = Приберіть сміття, щоб досягти першої сходинки
+mr-hint-clean-desc = Сміття й калюжі забирають бали в кімнат, тож прибирання саме по собі веде до першої сходинки. Викиньте сміття в смітник чи утилізатор, витріть калюжі шваброю.
 mr-hint-first-room = Збудуйте першу нову закриту кімнату
 mr-hint-first-room-desc = Збудуйте закриту кімнату хоча б із 12 плиток: підлога, стіни й двері. Проведіть світло й живлення, щоб вона давала більше балів.
 mr-hint-three-rooms = Збудуйте 3 нові закриті кімнати

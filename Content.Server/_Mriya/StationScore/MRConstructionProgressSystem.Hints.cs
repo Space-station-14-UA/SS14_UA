@@ -5,8 +5,8 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._Mriya.StationScore;
 
 /// <summary>
-/// MR. Hint tasks of the next milestone (DESIGN.md 5.3): what to do, with measurable conditions.
-/// Milestones open by score only; tasks only show the way to the points.
+/// MR. Hint tasks (DESIGN.md 5.3): "clean up" until the first milestone, then the tasks of every reward
+/// and direction command chose, each until it is done. Milestones open by score only; tasks show the way.
 /// </summary>
 public sealed partial class MRConstructionProgressSystem
 {
@@ -17,34 +17,78 @@ public sealed partial class MRConstructionProgressSystem
         MRStationScoreBoundUserInterfaceState state)
     {
         state.Hints.Clear();
-        if (state.NextMilestone is not { } next || FindNextMilestone(ent, progression, next) is not { } milestone)
-            return;
 
-        var tasks = milestone.Tasks.Select(t => (t, (string?) null)).ToList();
-        if (tasks.Count == 0)
-            tasks = RoomTasks(ent.Comp, milestone);
-
-        for (var i = 0; i < tasks.Count; i++)
+        // MR. Tasks of the next base milestone (only the first one has them: "clean up"). They go once it is reached.
+        if (state.NextMilestone is { } next && FindNextMilestone(ent, progression, next) is { } milestone)
         {
-            var (task, room) = tasks[i];
-            var data = new MRHintTaskData
+            for (var i = 0; i < milestone.Tasks.Count; i++)
             {
-                Key = $"{MathF.Round(next)}:{i}",
-                Name = task.Name,
-                Description = task.Description?.Id,
-                Advice = task.Conditions.Count == 0,
-            };
+                AddHint(ent, state, milestone.Tasks[i], $"{MathF.Round(next)}:{i}", null, false);
+            }
+        }
 
-            data.Room = room;
-
-            foreach (var condition in task.Conditions)
+        // MR. Tasks of what command chose: they stay until done, then go for good.
+        foreach (var id in ent.Comp.Chosen)
+        {
+            var direction = _proto.Index(id);
+            for (var i = 0; i < direction.Tasks.Count; i++)
             {
-                AddLines(ent, state, condition, data.Lines);
+                AddHint(ent, state, direction.Tasks[i], $"direction:{id}:{i}", direction.Name.Id, true);
+            }
+        }
+
+        foreach (var id in ent.Comp.TakenOrder)
+        {
+            var reward = _proto.Index(id);
+            // MR. $room in task texts: the reward name, or the room type for "build the room".
+            var tasks = reward.Tasks;
+            var room = reward.Name.Id;
+            if (tasks.Count == 0 && RoomTask(reward) is { } roomTask)
+            {
+                tasks = [roomTask];
+                room = _proto.Index(reward.RoomType!.Value).Name.Id;
             }
 
-            data.Done = !data.Advice && data.Lines.All(l => l.Done);
-            state.Hints.Add(data);
+            for (var i = 0; i < tasks.Count; i++)
+            {
+                AddHint(ent, state, tasks[i], $"reward:{id}:{i}", room, true);
+            }
         }
+    }
+
+    /// <summary>
+    /// MR. One task with its condition lines. A task of a choice that is done is remembered and
+    /// shown done this one time; after that it is gone, even if the condition breaks later.
+    /// </summary>
+    private void AddHint(Entity<MRConstructionProgressComponent> ent,
+        MRStationScoreBoundUserInterfaceState state,
+        MRHintTask task,
+        string key,
+        string? room,
+        bool persistent)
+    {
+        if (persistent && ent.Comp.HintsDone.Contains(key))
+            return;
+
+        var data = new MRHintTaskData
+        {
+            Key = key,
+            Name = task.Name,
+            Description = task.Description?.Id,
+            Advice = task.Conditions.Count == 0,
+            Room = room,
+        };
+
+        foreach (var condition in task.Conditions)
+        {
+            AddLines(ent, state, condition, data.Lines);
+        }
+
+        data.Done = !data.Advice && data.Lines.All(l => l.Done);
+        if (persistent && data.Done)
+            ent.Comp.HintsDone.Add(key);
+
+        state.Hints.Add(data);
     }
 
     /// <summary>
@@ -80,31 +124,20 @@ public sealed partial class MRConstructionProgressSystem
     }
 
     /// <summary>
-    /// MR. A branch milestone without its own tasks: "build the room" for every reward offered there.
-    /// The room is checked by its room type; a reward without one gives advice.
+    /// MR. A taken reward without its own tasks: "build the room", checked by its room type.
     /// </summary>
-    private List<(MRHintTask, string?)> RoomTasks(MRConstructionProgressComponent comp, MRConstructionMilestone milestone)
+    private static MRHintTask? RoomTask(MRConstructionRewardPrototype reward)
     {
-        var tasks = new List<(MRHintTask, string?)>();
-        foreach (var id in milestone.Offer)
+        if (reward.RoomType is not { } roomType)
+            return null;
+
+        var task = new MRHintTask
         {
-            if (!IsAvailable(comp, id))
-                continue;
-
-            var reward = _proto.Index(id);
-            var task = new MRHintTask
-            {
-                Name = "mr-hint-build-room",
-                Description = reward.RoomType != null ? "mr-hint-build-room-desc" : "mr-hint-build-room-advice",
-            };
-
-            if (reward.RoomType is { } roomType)
-                task.Conditions.Add(new MRHintRoomsCondition { RoomTypes = [roomType], NewOnly = false });
-
-            tasks.Add((task, reward.Name.Id));
-        }
-
-        return tasks;
+            Name = "mr-hint-build-room",
+            Description = "mr-hint-build-room-desc",
+        };
+        task.Conditions.Add(new MRHintRoomsCondition { RoomTypes = [roomType], NewOnly = false });
+        return task;
     }
 
     private void AddLines(Entity<MRConstructionProgressComponent> ent,

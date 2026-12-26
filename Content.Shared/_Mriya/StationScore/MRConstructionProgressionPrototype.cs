@@ -231,6 +231,13 @@ public sealed partial class MRConstructionRewardPrototype : IPrototype
     /// </summary>
     [DataField]
     public ProtoId<MRRoomTypePrototype>? RoomType;
+
+    /// <summary>
+    /// MR. Hint tasks this reward adds once taken. They stay on the terminal until done.
+    /// Empty: "build the room" by <see cref="RoomType"/>, or no task without a room type.
+    /// </summary>
+    [DataField]
+    public List<MRHintTask> Tasks = new();
 }
 
 /// <summary>
@@ -263,6 +270,12 @@ public sealed partial class MRConstructionDirectionPrototype : IPrototype
 
     [DataField(required: true)]
     public LocId Description;
+
+    /// <summary>
+    /// MR. Hint tasks the direction adds once chosen. They stay on the terminal until done.
+    /// </summary>
+    [DataField]
+    public List<MRHintTask> Tasks = new();
 
     /// <summary>
     /// MR. Colour of the underline of the direction button on the terminal.

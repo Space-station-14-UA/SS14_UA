@@ -114,6 +114,18 @@ public sealed partial class MRConstructionProgressComponent : Component
     public HashSet<ProtoId<MRConstructionRewardPrototype>> Taken = new();
 
     /// <summary>
+    /// MR. Rewards in the order they were taken: their hint tasks are shown in this order.
+    /// </summary>
+    [ViewVariables]
+    public List<ProtoId<MRConstructionRewardPrototype>> TakenOrder = new();
+
+    /// <summary>
+    /// MR. Hint tasks of taken rewards and chosen directions that are done: they are not shown again.
+    /// </summary>
+    [ViewVariables]
+    public HashSet<string> HintsDone = new();
+
+    /// <summary>
     /// MR. Directions closed by a final fork (the agrarian path not chosen).
     /// </summary>
     [ViewVariables]

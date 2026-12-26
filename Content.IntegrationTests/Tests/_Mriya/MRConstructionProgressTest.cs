@@ -5,6 +5,7 @@ using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server._Mriya.StationScore;
 using Content.Server.Station.Systems;
+using Content.Shared._Mriya.StationScore;
 using Content.Shared.Cargo.Components;
 using Content.Shared.GameTicking;
 using Content.Shared.Maps;
@@ -147,6 +148,50 @@ public sealed class MRConstructionProgressTest : GameTest
     config: MRTestProgressScore
   - type: MRConstructionProgress
     progression: MRTestProgression
+
+- type: mrConstructionReward
+  id: MRTestHintRoomReward
+  name: mr-reward-bar
+  description: mr-reward-bar-desc
+  roomType: MRTestProgressRoom
+
+- type: mrConstructionReward
+  id: MRTestHintPlainReward
+  name: mr-reward-cafe
+  description: mr-reward-cafe-desc
+
+- type: mrConstructionReward
+  id: MRTestHintTaskReward
+  name: mr-reward-theatre
+  description: mr-reward-theatre-desc
+  tasks:
+  - name: mr-hint-choose-direction
+    conditions:
+    - !type:MRHintDirectionCondition
+
+- type: mrConstructionProgression
+  id: MRTestHintProgression
+  directions: [ MRTestDirectionB ]
+  milestones:
+  - threshold: 5
+    tasks:
+    - name: mr-hint-clean
+      conditions:
+      - !type:MRHintCleanCondition
+    offer: [ MRTestHintRoomReward, MRTestHintPlainReward ]
+  - threshold: 10
+    offer: [ MRTestHintTaskReward ]
+  - threshold: 20
+    chooseDirection: true
+
+- type: entity
+  id: MRTestHintStation
+  parent: BaseStation
+  components:
+  - type: MRStationScore
+    config: MRTestProgressScore
+  - type: MRConstructionProgress
+    progression: MRTestHintProgression
 
 - type: mrConstructionDirection
   id: MRTestColdDirection
@@ -408,6 +453,48 @@ public sealed class MRConstructionProgressTest : GameTest
             _sProgress.Fine(station, 300, "test");
             _sProgress.GiveAid(station, 100, new());
             Assert.That(bank.Accounts[bank.PrimaryAccount] - start, Is.EqualTo(-200));
+        });
+    }
+
+    [Test]
+    [Description("Hint tasks: clean up until the first milestone; then only the tasks of chosen rewards, each until it is done.")]
+    public async Task HintTasksFromChoices()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var station = _sEntMan.SpawnEntity("MRTestHintStation", MapCoordinates.Nullspace);
+            var score = _sEntMan.GetComponent<MRStationScoreComponent>(station);
+            var progress = _sEntMan.GetComponent<MRConstructionProgressComponent>(station);
+
+            string[] Hints()
+            {
+                var state = new MRStationScoreBoundUserInterfaceState { HasStation = true, Score = score.Score };
+                var ev = new MRStationScoreUiStateEvent(state);
+                _sEntMan.EventBus.RaiseLocalEvent(station, ref ev);
+                return state.Hints.Select(h => h.Key).ToArray();
+            }
+
+            // MR. Before the first milestone: only "clean up".
+            _sScore.SetAdminOverride((station, score), 1);
+            Assert.That(Hints(), Is.EqualTo(new[] { "5:0" }));
+
+            // MR. Milestone reached: "clean up" is gone; offered rewards give no tasks until one is picked.
+            _sScore.SetAdminOverride((station, score), 5);
+            Assert.That(Hints(), Is.Empty);
+            Assert.That(_sProgress.PickOption((station, progress), "MRTestHintRoomReward", "test"));
+            Assert.That(Hints(), Is.EqualTo(new[] { "reward:MRTestHintRoomReward:0" }), "Build the room of the picked reward.");
+
+            // MR. Tasks add up with every pick and stay until done.
+            _sScore.SetAdminOverride((station, score), 10);
+            Assert.That(_sProgress.PickOption((station, progress), "MRTestHintTaskReward", "test"));
+            Assert.That(Hints(), Is.EqualTo(new[] { "reward:MRTestHintRoomReward:0", "reward:MRTestHintTaskReward:0" }));
+
+            // MR. Its condition met: shown done once, then gone for good.
+            _sScore.SetAdminOverride((station, score), 20);
+            Assert.That(_sProgress.ChooseDirection((station, progress), "MRTestDirectionB", "test"));
+            Assert.That(Hints(), Is.EqualTo(new[] { "reward:MRTestHintRoomReward:0", "reward:MRTestHintTaskReward:0" }));
+            Assert.That(Hints(), Is.EqualTo(new[] { "reward:MRTestHintRoomReward:0" }));
+            Assert.That(Hints(), Does.Not.Contain("reward:MRTestHintPlainReward:0"));
         });
     }
 }
