@@ -27,6 +27,7 @@ cmd-vote-on-execute-error-invalid-vote-id = Недійсний ID голосув
 cmd-vote-on-execute-error-invalid-vote-options = Недійсні варіанти для голосування
 cmd-vote-on-execute-error-invalid-vote = Недійсне голосування
 cmd-vote-on-execute-error-invalid-option = Недійсний варіант
+cmd-vote-on-execute-error-ineligible = Ви не маєте права брати участь у цьому голосуванні
 
 ## 'listvotes' command
 
