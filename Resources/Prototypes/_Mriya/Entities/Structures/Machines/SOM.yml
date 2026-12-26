@@ -116,23 +116,18 @@
     workingPowerDraw: 100000
     ensureApc: false
   - type: Emitter
-    onState: firing
-    boltType: MRRandomCrypto
-    underpoweredState: underpowered
-    selectableTypes:
-    - MRRandomCrypto
-    fireBurstSize: 0
-    fireBurstDelayMin: 60 # стриляє раз на хвилину
-    fireBurstDelayMax: 60
+  - type: AutoShootGun
   - type: Gun
-    projectileSpeed: 10
-    fireRate: 10
     showExamineText: false
+    projectileSpeed: 10
+    fireRate: 0.01666666666666666666666666666667 #once in a minute
     selectedMode: SemiAuto
     availableModes:
       - SemiAuto
     soundGunshot:
       path: /Audio/Machines/twobeep.ogg
+  - type: NetworkPoweredAmmoProvider
+    prototype: MRRandomCrypto
   - type: PowerConsumer
     voltage: High
     drawRate: 100
@@ -159,6 +154,13 @@
     locTurnedOff: som-turn-off-broadcast
     radioChannel: Engineering
     requirePowered: true
+  - type: WirelessNetwork
+    range: 200
+  - type: DeviceLinkSink
+    ports:
+      - On
+      - Off
+      - Toggle
 
 
 - type: entity
@@ -190,14 +192,14 @@
     idlePowerDraw: 100
     workingPowerDraw: 120000
     ensureApc: false
-  - type: Emitter
-    onState: firing
-    boltType: MRRandomCrypto
-    underpoweredState: underpowered
-    selectableTypes:
-    - MRRandomCrypto
-    fireBurstSize: 1
-    fireBurstDelayMin: 60 # стриляє раз на хвилину
-    fireBurstDelayMax: 60
   - type: Machine
     board: MRSOMSuperComputingBlockUpgraded
+  - type: Gun
+    showExamineText: false
+    burstCooldown: 90
+    burstFireRate: 1
+    selectedMode: Burst
+    availableModes:
+      - Burst
+    soundGunshot:
+      path: /Audio/Machines/twobeep.ogg
