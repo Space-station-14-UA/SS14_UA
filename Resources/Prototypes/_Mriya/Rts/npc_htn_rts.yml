@@ -1,0 +1,377 @@
+- type: htnCompound
+  id: RtsUnitCompound
+  branches:
+    # 1. Explicit Attack order (Melee fallback)
+    - preconditions:
+        - !type:RtsHasOrderPrecondition
+          order: Attack
+        - !type:KeyExistsPrecondition
+          key: RtsAttackTarget
+        - !type:KeyExistsPrecondition
+          key: RtsTargetCoordinates
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            shutdownState: TaskFinished
+            pathfindInPlanning: false
+            removeKeyOnFinish: false
+            targetKey: RtsTargetCoordinates
+            pathfindKey: TargetPathfind
+            rangeKey: MeleeRange
+          preconditions:
+            - !type:KeyExistsPrecondition
+              key: RtsTargetCoordinates
+        - !type:HTNPrimitiveTask
+          operator: !type:MeleeOperator
+            targetKey: RtsAttackTarget
+          preconditions:
+            - !type:KeyExistsPrecondition
+              key: RtsAttackTarget
+            - !type:TargetInRangePrecondition
+              targetKey: RtsAttackTarget
+              rangeKey: MeleeRange
+        - !type:HTNPrimitiveTask
+          operator: !type:RtsClearOrderOperator
+            targetKey: RtsAttackTarget
+
+    # 2. Explicit Move order
+    - preconditions:
+        - !type:RtsHasOrderPrecondition
+          order: Move
+        - !type:KeyExistsPrecondition
+          key: RtsTargetCoordinates
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            shutdownState: TaskFinished
+            pathfindInPlanning: false
+            removeKeyOnFinish: false
+            targetKey: RtsTargetCoordinates
+            pathfindKey: TargetPathfind
+          preconditions:
+            - !type:KeyExistsPrecondition
+              key: RtsTargetCoordinates
+        - !type:HTNPrimitiveTask
+          operator: !type:RtsClearOrderOperator
+            targetKey: RtsTargetCoordinates
+
+    # 3. Hold position (wait until another order arrives)
+    - preconditions:
+        - !type:RtsHasOrderPrecondition
+          order: Hold
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:WaitOperator
+            key: IdleTime
+
+    # 4. Return to standard mob AI behavior
+    - preconditions:
+        - !type:RtsHasOrderPrecondition
+          order: Idle
+      tasks:
+        - !type:HTNCompoundTask
+          task: IdleCompound
+
+    # 5. Fallback (stay put after finishing queued orders)
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:WaitOperator
+            key: IdleTime
+
+
+
+
+- type: htnCompound
+  id: MedibotRtsCompound
+  branches:
+  # 1. Наказ RTS: підійти і вколоти конкретну ціль
+  - preconditions:
+    - !type:RtsHasOrderPrecondition
+      order: Heal
+    - !type:KeyExistsPrecondition
+      key: RtsHealTarget
+    - !type:KeyExistsPrecondition
+      key: RtsTargetCoordinates
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        shutdownState: TaskFinished
+        pathfindInPlanning: false
+        removeKeyOnFinish: false
+        targetKey: RtsTargetCoordinates
+        pathfindKey: TargetPathfind
+        rangeKey: InteractRange
+      preconditions:
+      - !type:KeyExistsPrecondition
+        key: RtsTargetCoordinates
+    - !type:HTNPrimitiveTask
+      operator: !type:InteractWithOperator
+        expectDoAfter: true
+        targetKey: RtsHealTarget
+      preconditions:
+      - !type:KeyExistsPrecondition
+        key: RtsHealTarget
+      - !type:TargetInRangePrecondition
+        targetKey: RtsHealTarget
+        rangeKey: InteractRange
+    - !type:HTNPrimitiveTask
+      operator: !type:EnsureComponentOperator
+        targetKey: RtsHealTarget
+        components:
+        - type: NPCRecentlyInjected
+    - !type:HTNPrimitiveTask
+      operator: !type:SpeakOperator
+        speech: !type:SingleSpeakOperatorSpeech
+          line: medibot-finish-inject
+        hidden: true
+        cooldownID: medibot-finish-inject
+        cooldown: 5
+    - !type:HTNPrimitiveTask
+      operator: !type:RtsClearOrderOperator
+        targetKey: RtsHealTarget
+
+  # 2. Автономна ванільна поведінка в режимі Idle
+  - preconditions:
+    - !type:RtsHasOrderPrecondition
+      order: Idle
+    tasks:
+    - !type:HTNCompoundTask
+      task: MedibotCompound
+
+  # 3. Загальні накази RTS (Move / Hold / Attack тощо)
+  - tasks:
+    - !type:HTNCompoundTask
+      task: RtsUnitCompound
+
+- type: htnCompound
+  id: FirebotRtsCompound
+  branches:
+  # 1. Наказ RTS: підійти і загасити ціль
+  - preconditions:
+    - !type:RtsHasOrderPrecondition
+      order: Extinguish
+    - !type:KeyExistsPrecondition
+      key: RtsExtinguishTarget
+    - !type:KeyExistsPrecondition
+      key: RtsTargetCoordinates
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:SpeakOperator
+        speech: !type:SingleSpeakOperatorSpeech
+          line: firebot-fire-detected
+        hidden: true
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        shutdownState: TaskFinished
+        pathfindInPlanning: false
+        removeKeyOnFinish: false
+        targetKey: RtsTargetCoordinates
+        pathfindKey: TargetPathfind
+        rangeKey: InteractRange
+      preconditions:
+      - !type:KeyExistsPrecondition
+        key: RtsTargetCoordinates
+    - !type:HTNPrimitiveTask
+      operator: !type:InteractWithOperator
+        targetKey: RtsExtinguishTarget
+      preconditions:
+      - !type:KeyExistsPrecondition
+        key: RtsExtinguishTarget
+      - !type:TargetInRangePrecondition
+        targetKey: RtsExtinguishTarget
+        rangeKey: InteractRange
+    - !type:HTNPrimitiveTask
+      operator: !type:RtsClearOrderOperator
+        targetKey: RtsExtinguishTarget
+
+  # 2. Автономна ванільна поведінка в режимі Idle
+  - preconditions:
+    - !type:RtsHasOrderPrecondition
+      order: Idle
+    tasks:
+    - !type:HTNCompoundTask
+      task: FirebotCompound
+
+  # 3. Загальні накази RTS (Move / Hold / Attack тощо)
+  - tasks:
+    - !type:HTNCompoundTask
+      task: RtsUnitCompound
+
+
+- type: htnCompound
+  id: CleanbotRtsCompound
+  branches:
+  # 1. Наказ RTS: підійти і прибрати калюжу/бруд
+  - preconditions:
+    - !type:RtsHasOrderPrecondition
+      order: Clean
+    - !type:KeyExistsPrecondition
+      key: RtsCleanTarget
+    - !type:KeyExistsPrecondition
+      key: RtsTargetCoordinates
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        shutdownState: TaskFinished
+        pathfindInPlanning: false
+        removeKeyOnFinish: false
+        targetKey: RtsTargetCoordinates
+        pathfindKey: TargetPathfind
+        rangeKey: MeleeRange
+      preconditions:
+      - !type:KeyExistsPrecondition
+        key: RtsTargetCoordinates
+    - !type:HTNPrimitiveTask
+      operator: !type:InteractWithOperator
+        targetKey: RtsCleanTarget
+      preconditions:
+      - !type:KeyExistsPrecondition
+        key: RtsCleanTarget
+      - !type:TargetInRangePrecondition
+        targetKey: RtsCleanTarget
+        rangeKey: InteractRange
+    - !type:HTNPrimitiveTask
+      operator: !type:RtsClearOrderOperator
+        targetKey: RtsCleanTarget
+
+  # 2. Автономна ванільна поведінка в режимі Idle
+  - preconditions:
+    - !type:RtsHasOrderPrecondition
+      order: Idle
+    tasks:
+    - !type:HTNCompoundTask
+      task: CleanbotCompound
+
+  # 3. Загальні накази RTS (Move / Hold / Attack тощо)
+  - tasks:
+    - !type:HTNCompoundTask
+      task: RtsUnitCompound
+
+
+- type: htnCompound
+  id: HugBotRtsCompound
+  branches:
+  # 1. Наказ RTS: підійти і обійняти (або вдарити, якщо emagged)
+  - preconditions:
+    - !type:RtsHasOrderPrecondition
+      order: Hug
+    - !type:KeyExistsPrecondition
+      key: RtsHugTarget
+    - !type:KeyExistsPrecondition
+      key: RtsTargetCoordinates
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:SpeakOperator
+        speech: !type:LocalizedSetSpeakOperatorSpeech
+          lineSet: HugBotStarts
+        hidden: true
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        shutdownState: TaskFinished
+        pathfindInPlanning: false
+        removeKeyOnFinish: false
+        targetKey: RtsTargetCoordinates
+        pathfindKey: TargetPathfind
+        rangeKey: MeleeRange
+      preconditions:
+      - !type:KeyExistsPrecondition
+        key: RtsTargetCoordinates
+    - !type:HTNPrimitiveTask
+      operator: !type:InteractWithOperator
+        targetKey: RtsHugTarget
+      preconditions:
+      - !type:KeyExistsPrecondition
+        key: RtsHugTarget
+      - !type:TargetInRangePrecondition
+        targetKey: RtsHugTarget
+        rangeKey: InteractRange
+    - !type:HTNPrimitiveTask
+      operator: !type:RaiseEventForOwnerOperator
+        args: !type:HugBotDidHugEvent
+        targetKey: RtsHugTarget
+    - !type:HTNCompoundTask
+      task: HugBotFinishSpeakCompound
+    - !type:HTNPrimitiveTask
+      operator: !type:RtsClearOrderOperator
+        targetKey: RtsHugTarget
+
+  # 2. Автономна ванільна поведінка в режимі Idle
+  - preconditions:
+    - !type:RtsHasOrderPrecondition
+      order: Idle
+    tasks:
+    - !type:HTNCompoundTask
+      task: HugBotCompound
+
+  # 3. Загальні накази RTS (Move / Hold / Attack тощо)
+  - tasks:
+    - !type:HTNCompoundTask
+      task: RtsUnitCompound
+
+
+- type: htnCompound
+  id: HonkbotRtsCompound
+  branches:
+  # 1. Автономна ванільна поведінка в режимі Idle
+  - preconditions:
+    - !type:RtsHasOrderPrecondition
+      order: Idle
+    tasks:
+    - !type:HTNCompoundTask
+      task: HonkbotCompound
+
+  # 2. Загальні накази RTS (Move / Hold / Attack тощо)
+  - tasks:
+    - !type:HTNCompoundTask
+      task: RtsUnitCompound
+
+- type: htnCompound
+  id: SupplybotRtsCompound
+  branches:
+  # 1. Наказ RTS: підійти і схопити ціль
+  - preconditions:
+    - !type:RtsHasOrderPrecondition
+      order: Pull
+    - !type:KeyExistsPrecondition
+      key: RtsPullTarget
+    - !type:KeyExistsPrecondition
+      key: RtsTargetCoordinates
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        shutdownState: TaskFinished
+        pathfindInPlanning: false
+        removeKeyOnFinish: false
+        targetKey: RtsTargetCoordinates
+        pathfindKey: TargetPathfind
+        rangeKey: InteractRange
+      preconditions:
+      - !type:KeyExistsPrecondition
+        key: RtsTargetCoordinates
+    - !type:HTNPrimitiveTask
+      operator: !type:RtsPullOperator
+        targetKey: RtsPullTarget
+      preconditions:
+      - !type:KeyExistsPrecondition
+        key: RtsPullTarget
+      - !type:TargetInRangePrecondition
+        targetKey: RtsPullTarget
+        rangeKey: InteractRange
+    - !type:HTNPrimitiveTask
+      operator: !type:RtsClearOrderOperator
+        targetKey: RtsPullTarget
+
+  # 2. Наказ RTS: відпустити все, що тягне
+  - preconditions:
+    - !type:RtsHasOrderPrecondition
+      order: Release
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:RtsReleasePullOperator
+    - !type:HTNPrimitiveTask
+      operator: !type:RtsClearOrderOperator
+
+  # 3. Загальні накази RTS (Move / Hold / Idle)
+  - tasks:
+    - !type:HTNCompoundTask
+      task: RtsUnitCompound

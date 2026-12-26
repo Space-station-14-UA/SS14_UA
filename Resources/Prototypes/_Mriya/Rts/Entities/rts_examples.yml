@@ -1,0 +1,26 @@
+- type: entity
+  id: MobRtsUnitTest
+  parent: MobCorgiMouse
+  name: RTS Test Units
+  components:
+    - type: RtsControllable
+      faction: Mriya
+      allowedCommands:
+        - Move
+        - Attack
+        - Hold
+        - Idle
+      selectionRadius: 0.45
+    - type: HTN
+      rootTask:
+        task: RtsUnitCompound
+
+- type: entity
+  id: MobRtsCommanderTest
+  parent: MobHuman
+  name: RTS Test Commander
+  components:
+    - type: RtsCommander
+      faction: Mriya
+      isActive: true
+      visionRange: 25

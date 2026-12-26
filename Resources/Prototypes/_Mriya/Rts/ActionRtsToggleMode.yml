@@ -1,0 +1,13 @@
+- type: entity
+  id: ActionRtsToggleMode
+  name: RTS режим
+  description: Увімкнути або вимкнути режим керування юнітами.
+  components:
+    - type: Sprite
+      sprite: Interface/Actions/actions_borg.rsi
+      state: state-laws
+      map: ["enum.ActionVisuals.Icon"]
+    - type: Action
+      useDelay: 0.25
+    - type: InstantAction
+      event: !type:RtsToggleModeActionEvent

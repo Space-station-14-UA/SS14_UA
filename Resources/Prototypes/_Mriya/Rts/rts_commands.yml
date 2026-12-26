@@ -1,0 +1,73 @@
+- type: rtsCommand
+  id: Move
+  name: rts-command-move
+  targetType: Coordinates
+  htnKey: RtsMoveTarget
+  allowFriendlyTarget: true
+  allowEnemyTarget: true
+
+- type: rtsCommand
+  id: Attack
+  name: rts-command-attack
+  targetType: Entity
+  htnKey: RtsAttackTarget
+  allowFriendlyTarget: false
+  allowEnemyTarget: true
+
+- type: rtsCommand
+  id: Hold
+  name: rts-command-hold
+  targetType: None
+  clearsOrders: true
+  htnKey: RtsHoldPosition
+
+- type: rtsCommand
+  id: Idle
+  name: rts-command-idle
+  targetType: None
+  clearsOrders: true
+
+- type: rtsCommand
+  id: Heal
+  name: Лікувати
+  targetType: Entity
+  allowFriendlyTarget: true
+  allowEnemyTarget: true
+  htnKey: RtsHealTarget
+
+- type: rtsCommand
+  id: Extinguish
+  name: Гасити
+  targetType: Both
+  allowFriendlyTarget: true
+  allowEnemyTarget: true
+  htnKey: RtsExtinguishTarget
+
+- type: rtsCommand
+  id: Clean
+  name: Прибрати
+  targetType: Both
+  allowFriendlyTarget: true
+  allowEnemyTarget: true
+  htnKey: RtsCleanTarget
+
+- type: rtsCommand
+  id: Hug
+  name: Обійняти
+  targetType: Entity
+  allowFriendlyTarget: true
+  allowEnemyTarget: true
+  htnKey: RtsHugTarget
+
+- type: rtsCommand
+  id: Pull
+  name: Тягнути
+  targetType: Entity
+  allowFriendlyTarget: true
+  allowEnemyTarget: true
+  htnKey: RtsPullTarget
+
+- type: rtsCommand
+  id: Release
+  name: Відпустити
+  targetType: None

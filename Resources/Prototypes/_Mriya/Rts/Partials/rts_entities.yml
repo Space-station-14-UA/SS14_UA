@@ -1,0 +1,132 @@
+- type: !PartialOnly entity
+  id: MobMedibot
+  components:
+  - type: HTN
+    rootTask:
+      task: MedibotRtsCompound
+  - type: RtsControllable
+    faction: NanoTrasen # фракція, що збігається з RtsCommander у ШІ станції
+    selectionRadius: 0.45
+    allowedCommands:
+    - Move
+    - Hold
+    - Heal
+    - Idle
+
+- type: !PartialOnly entity
+  id: AiHeld
+  components:
+  - type: RtsCommander
+    faction: NanoTrasen # має збігатися з RtsControllable на MobMedibot
+    toggleAction: ActionRtsToggleMode
+
+- type: !PartialOnly entity
+  id: MobFireBot
+  components:
+  - type: HTN
+    rootTask:
+      task: FirebotRtsCompound
+  - type: RtsControllable
+    faction: NanoTrasen
+    selectionRadius: 0.45
+    defaultOrder: Idle
+    allowedCommands:
+    - Move
+    - Hold
+    - Extinguish
+    - Idle
+
+- type: !PartialOnly entity
+  id: MobCleanBot
+  components:
+  - type: HTN
+    rootTask:
+      task: CleanbotRtsCompound
+  - type: RtsControllable
+    faction: NanoTrasen
+    selectionRadius: 0.45
+    defaultOrder: Idle
+    allowedCommands:
+    - Move
+    - Hold
+    - Clean
+    - Idle
+
+- type: !PartialOnly entity
+  id: MobHugBot
+  components:
+  - type: HTN
+    rootTask:
+      task: HugBotRtsCompound
+  - type: RtsControllable
+    faction: NanoTrasen
+    selectionRadius: 0.45
+    defaultOrder: Idle
+    allowedCommands:
+    - Move
+    - Hold
+    - Attack
+    - Hug
+    - Idle
+
+- type: !PartialOnly entity
+  id: MobHonkBot
+  components:
+  - type: HTN
+    rootTask:
+      task: HonkbotRtsCompound
+  - type: RtsControllable
+    faction: NanoTrasen
+    selectionRadius: 0.45
+    defaultOrder: Idle
+    allowedCommands:
+    - Move
+    - Hold
+    - Idle
+
+- type: !PartialOnly entity
+  id: MobJonkBot
+  components:
+  - type: HTN
+    rootTask:
+      task: HonkbotRtsCompound
+  - type: RtsControllable
+    faction: NanoTrasen
+    selectionRadius: 0.45
+    defaultOrder: Idle
+    allowedCommands:
+    - Move
+    - Hold
+    - Idle
+
+- type: !PartialOnly entity
+  id: MobMimeBot
+  components:
+  - type: HTN
+    rootTask:
+      task: RtsUnitCompound
+  - type: RtsControllable
+    faction: NanoTrasen
+    selectionRadius: 0.45
+    defaultOrder: Hold
+    allowedCommands:
+    - Move
+    - Hold
+    - Idle
+
+- type: !PartialOnly entity
+  id: MobSupplyBot
+  components:
+  - type: HTN
+    rootTask:
+      task: SupplybotRtsCompound
+  - type: RtsControllable
+    faction: NanoTrasen
+    selectionRadius: 0.5
+    defaultOrder: Hold
+    allowedCommands:
+    - Move
+    - Hold
+    - Pull
+    - Release
+    - Idle
