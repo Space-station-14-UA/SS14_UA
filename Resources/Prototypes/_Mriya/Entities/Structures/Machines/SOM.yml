@@ -196,7 +196,6 @@
     underpoweredState: underpowered
     selectableTypes:
     - MRRandomCrypto
-    - MRRandomDisk
     fireBurstSize: 1
     fireBurstDelayMin: 60 # стриляє раз на хвилину
     fireBurstDelayMax: 60
