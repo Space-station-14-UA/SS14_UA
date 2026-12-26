@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Text;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.Chat.Managers;
 using Content.Server.Power.Components;
 using Content.Server.Station.Systems;
 using Content.Shared._Mriya.StationScore;
@@ -36,6 +37,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private MRConstructionProgressSystem _progress = default!;
+    [Dependency] private IChatManager _chatManager = default!;
 
     private static readonly AtmosDirection[] Cardinals =
         [AtmosDirection.North, AtmosDirection.South, AtmosDirection.East, AtmosDirection.West];
@@ -337,7 +339,19 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                 ent.Comp.StartScore = config.StartScore ?? total;
                 ent.Comp.StartTrash = result.TrashCount;
                 ent.Comp.StartEnclosed = enclosedNow;
-                Log.Info($"{ToPrettyString(ent)}: station value now {MathF.Round(total)}, starting value {MathF.Round(ent.Comp.StartScore.Value)} is subtracted from the score.");
+                var gridNames = string.Join(", ", grids.Select(g => $"{ToPrettyString(g.Grid.Owner)} ({g.Tiles.Count})"));
+                Log.Info($"{ToPrettyString(ent)}: station value now {MathF.Round(total)}, starting value {MathF.Round(ent.Comp.StartScore.Value)} is subtracted from the score. Grids: {gridNames}");
+
+                // MR. The constant no longer matches the station (map, prices or something else changed): tell admins.
+                if (config.StartScore is { } constant
+                    && constant > 0
+                    && MathF.Abs(total - constant) > constant * config.StartScoreWarning)
+                {
+                    _chatManager.SendAdminAlert(Loc.GetString("mr-station-score-start-mismatch",
+                        ("value", MRNumberFormat.Format(total)),
+                        ("constant", MRNumberFormat.Format(constant)),
+                        ("grids", gridNames)));
+                }
             }
 
             result.StartScore = ent.Comp.StartScore ?? config.StartScore ?? total;

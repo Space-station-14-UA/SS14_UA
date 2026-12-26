@@ -226,6 +226,12 @@ public sealed partial class MRStationScoreConfigPrototype : IPrototype
     public float? StartScore;
 
     /// <summary>
+    /// MR. Admins are told when the station value at round start differs from <see cref="StartScore"/> by more than this share.
+    /// </summary>
+    [DataField]
+    public float StartScoreWarning = 0.1f;
+
+    /// <summary>
     /// MR. The score may go below zero when the crew breaks what the station had at round start (DESIGN.md 4.1).
     /// </summary>
     [DataField]

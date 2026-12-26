@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared._Mriya.StationScore;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mriya.StationScore;
@@ -79,9 +80,9 @@ public sealed partial class MRConstructionProgressSystem
             Room = room,
         };
 
-        foreach (var condition in task.Conditions)
+        for (var i = 0; i < task.Conditions.Count; i++)
         {
-            AddLines(ent, state, condition, data.Lines);
+            AddLines(ent, state, task.Conditions[i], data.Lines, $"{key}:{i}");
         }
 
         data.Done = !data.Advice && data.Lines.All(l => l.Done);
@@ -143,7 +144,8 @@ public sealed partial class MRConstructionProgressSystem
     private void AddLines(Entity<MRConstructionProgressComponent> ent,
         MRStationScoreBoundUserInterfaceState state,
         MRHintCondition condition,
-        List<MRHintLineData> lines)
+        List<MRHintLineData> lines,
+        string? key = null)
     {
         switch (condition)
         {
@@ -173,7 +175,9 @@ public sealed partial class MRConstructionProgressSystem
                 break;
             case MRHintEntitiesCondition entities:
             {
-                var found = CountEntities(ent, entities.Prototypes);
+                var found = CountEntities(ent, entities);
+                if (entities.NewOnly && key != null)
+                    found -= ent.Comp.HintBaselines.GetValueOrDefault(key);
                 lines.Add(new MRHintLineData
                 {
                     Text = "mr-hint-line-items",
@@ -280,10 +284,31 @@ public sealed partial class MRConstructionProgressSystem
     }
 
     /// <summary>
-    /// MR. Entities of these prototypes (or their children) on the station grids.
+    /// MR. When a reward or direction is chosen: how many things its item conditions already find,
+    /// so only what is added later counts.
     /// </summary>
-    private int CountEntities(EntityUid station, List<EntProtoId> prototypes)
+    private void RecordBaselines(EntityUid station, List<MRHintTask> tasks, string prefix)
     {
+        if (!TryComp<MRConstructionProgressComponent>(station, out var comp))
+            return;
+
+        for (var t = 0; t < tasks.Count; t++)
+        {
+            for (var c = 0; c < tasks[t].Conditions.Count; c++)
+            {
+                if (tasks[t].Conditions[c] is MRHintEntitiesCondition { NewOnly: true } entities)
+                    comp.HintBaselines[$"{prefix}:{t}:{c}"] = CountEntities(station, entities);
+            }
+        }
+    }
+
+    /// <summary>
+    /// MR. Entities of these prototypes (or their children) on the station grids. Placed: standing on the floor,
+    /// away from the reward point.
+    /// </summary>
+    private int CountEntities(EntityUid station, MRHintEntitiesCondition condition)
+    {
+        var rewardPoint = condition.Placed ? GetRewardCoordinates(station) : EntityCoordinates.Invalid;
         var count = 0;
         var query = EntityQueryEnumerator<MetaDataComponent, TransformComponent>();
         while (query.MoveNext(out _, out var meta, out var xform))
@@ -293,7 +318,18 @@ public sealed partial class MRConstructionProgressSystem
                 || _station.GetOwningStation(grid) != station)
                 continue;
 
-            foreach (var want in prototypes)
+            if (condition.Placed)
+            {
+                if (xform.ParentUid != grid)
+                    continue;
+
+                if (rewardPoint.IsValid(EntityManager)
+                    && rewardPoint.EntityId == grid
+                    && (xform.Coordinates.Position - rewardPoint.Position).Length() < condition.RewardRadius)
+                    continue;
+            }
+
+            foreach (var want in condition.Prototypes)
             {
                 if (HintMatches(proto, want))
                 {

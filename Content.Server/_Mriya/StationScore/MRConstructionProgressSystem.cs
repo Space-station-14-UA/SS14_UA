@@ -259,6 +259,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     {
         ent.Comp.Taken.Add(reward.ID);
         ent.Comp.TakenOrder.Add(reward.ID);
+        RecordBaselines(ent, reward.Tasks, $"reward:{reward.ID}");
         GiveReward(ent, reward.Money, reward.Spawns);
         OfferRooms(ent.Comp, reward.Rooms);
 
@@ -333,6 +334,7 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         }
 
         comp.Chosen.Add(proto.ID);
+        RecordBaselines(ent, proto.Tasks, $"direction:{proto.ID}");
         comp.Active = proto.ID;
         comp.ActiveReached.Clear();
         comp.PendingChoices.Clear();

@@ -126,6 +126,12 @@ public sealed partial class MRConstructionProgressComponent : Component
     public HashSet<string> HintsDone = new();
 
     /// <summary>
+    /// MR. Things counted by an item condition when its reward was chosen (task key and condition number).
+    /// </summary>
+    [ViewVariables]
+    public Dictionary<string, int> HintBaselines = new();
+
+    /// <summary>
     /// MR. Directions closed by a final fork (the agrarian path not chosen).
     /// </summary>
     [ViewVariables]

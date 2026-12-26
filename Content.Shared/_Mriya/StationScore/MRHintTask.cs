@@ -91,6 +91,25 @@ public sealed partial class MRHintEntitiesCondition : MRHintCondition
 
     [DataField]
     public int Count = 1;
+
+    /// <summary>
+    /// MR. Count only what was added after the reward (or direction) was chosen: things already on the map do not count.
+    /// </summary>
+    [DataField]
+    public bool NewOnly = true;
+
+    /// <summary>
+    /// MR. Count only things standing on the station floor (not in crates or hands) and not next to the reward point,
+    /// so a reward that just arrived does not finish the task by itself.
+    /// </summary>
+    [DataField]
+    public bool Placed = true;
+
+    /// <summary>
+    /// MR. With <see cref="Placed"/>: things this close to the reward point (in tiles) do not count.
+    /// </summary>
+    [DataField]
+    public float RewardRadius = 3f;
 }
 
 /// <summary>

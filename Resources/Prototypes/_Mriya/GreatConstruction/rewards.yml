@@ -21,6 +21,14 @@
   id: MRRewardDecorWorkshop # MR. 100 (2)
   name: mr-reward-decor-workshop
   description: mr-reward-decor-workshop-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-cutter
+    description: mr-hint-task-cutter-desc
+    conditions:
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-cutter
+      prototypes: [ CutterMachine ]
+      count: 1
   color: "#4FB7E0"
   icon:
     entity: SprayPainter
@@ -34,6 +42,14 @@
   id: MRRewardRareMaterials # MR. 100 (3)
   name: mr-reward-rare-materials
   description: mr-reward-rare-materials-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-reinforced
+    description: mr-hint-task-reinforced-desc
+    conditions:
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-wall-reinforced
+      prototypes: [ WallReinforced ]
+      count: 20
   color: "#E8C547"
   icon:
     entity: IngotGold
@@ -98,6 +114,14 @@
   id: MRRewardKnowledge # MR. 750 (1)
   name: mr-reward-knowledge
   description: mr-reward-knowledge-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-bookshelves
+    description: mr-hint-task-bookshelves-desc
+    conditions:
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-bookshelf
+      prototypes: [ Bookshelf ]
+      count: 2
   color: "#4FB7E0"
   icon:
     entity: BookSpaceEncyclopedia
@@ -130,6 +154,13 @@
   id: MRRewardKnowledgeLarge # MR. 2750 (1)
   name: mr-reward-knowledge-large
   description: mr-reward-knowledge-large-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-library
+    description: mr-hint-task-library-desc
+    conditions:
+    - !type:MRHintRoomsCondition
+      newOnly: false
+      roomTypes: [ MRRoomLibrary ]
   color: "#4FB7E0"
   icon:
     entity: BookSpaceEncyclopedia
@@ -142,6 +173,18 @@
   id: MRRewardCorridorsLarge # MR. 2750 (2)
   name: mr-reward-corridors-large
   description: mr-reward-corridors-large-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-corridors-large
+    description: mr-hint-task-corridors-large-desc
+    conditions:
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-vending
+      prototypes: [ VendingMachine ]
+      count: 7
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-plant
+      prototypes: [ PottedPlantBase ]
+      count: 4
   color: "#5DBB4A"
   icon:
     entity: VendingMachineCola
@@ -161,6 +204,13 @@
   id: MRRewardMaterials # MR. 4200 (1)
   name: mr-reward-materials
   description: mr-reward-materials-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-two-rooms
+    description: mr-hint-task-two-rooms-desc
+    conditions:
+    - !type:MRHintRoomsCondition
+      count: 2
+      minTiles: 9
   color: "#E8C547"
   icon:
     entity: CrateMaterialWood
@@ -175,6 +225,18 @@
   id: MRRewardCorridors # MR. 4200 (2)
   name: mr-reward-corridors
   description: mr-reward-corridors-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-corridors
+    description: mr-hint-task-corridors-desc
+    conditions:
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-vending
+      prototypes: [ VendingMachine ]
+      count: 5
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-plant
+      prototypes: [ PottedPlantBase ]
+      count: 3
   color: "#5DBB4A"
   icon:
     entity: VendingMachineSnack
@@ -280,6 +342,13 @@
   id: MRRewardService
   name: mr-reward-service
   description: mr-reward-service-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-theatre
+    description: mr-hint-task-theatre-desc
+    conditions:
+    - !type:MRHintRoomsCondition
+      newOnly: false
+      roomTypes: [ MRRoomTheater ]
   color: "#4FB7E0"
   icon:
     entity: ClothingMaskMime
@@ -475,6 +544,13 @@
   id: MRRewardRepair
   name: mr-reward-repair
   description: mr-reward-repair-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-workshop
+    description: mr-hint-task-workshop-desc
+    conditions:
+    - !type:MRHintRoomsCondition
+      newOnly: false
+      roomTypes: [ MRRoomWorkshop ]
   color: "#5DBB4A"
   icon:
     entity: Welder
@@ -487,6 +563,18 @@
   id: MRRewardEmergency
   name: mr-reward-emergency
   description: mr-reward-emergency-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-emergency
+    description: mr-hint-task-emergency-desc
+    conditions:
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-extinguisher
+      prototypes: [ FireExtinguisher, ExtinguisherCabinet ]
+      count: 4
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-emergency-light
+      prototypes: [ EmergencyLight ]
+      count: 4
   color: "#D9534F"
   icon:
     entity: FireExtinguisher
@@ -588,6 +676,14 @@
   id: MRRewardFortify
   name: mr-reward-fortify
   description: mr-reward-fortify-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-fortify
+    description: mr-hint-task-fortify-desc
+    conditions:
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-wall-reinforced
+      prototypes: [ WallReinforced ]
+      count: 30
   color: "#D9534F"
   icon:
     entity: SheetPlasteel
@@ -659,6 +755,14 @@
   id: MRRewardAirlocks
   name: mr-reward-airlocks
   description: mr-reward-airlocks-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-firelocks
+    description: mr-hint-task-firelocks-desc
+    conditions:
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-firelock
+      prototypes: [ Firelock ]
+      count: 4
   color: "#D9534F"
   icon:
     entity: FirelockGlass
@@ -674,6 +778,14 @@
   id: MRRewardAnchor
   name: mr-reward-anchor
   description: mr-reward-anchor-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-anchor
+    description: mr-hint-task-anchor-desc
+    conditions:
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-anchor
+      prototypes: [ StationAnchor ]
+      count: 1
   color: "#E8C547"
   icon:
     entity: StationAnchor
@@ -829,6 +941,18 @@
   id: MRRewardWatering
   name: mr-reward-watering
   description: mr-reward-watering-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-watering
+    description: mr-hint-task-watering-desc
+    conditions:
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-water-tank
+      prototypes: [ WaterTankHighCapacity ]
+      count: 1
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-nutri
+      prototypes: [ VendingMachineNutri ]
+      count: 1
   color: "#5DBB4A"
   icon:
     entity: VendingMachineNutri
