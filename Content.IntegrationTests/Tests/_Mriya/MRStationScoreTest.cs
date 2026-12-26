@@ -178,7 +178,28 @@ public sealed class MRStationScoreTest : GameTest
   maxDecorBonus: 0
   maxDarkPenalty: 0
   roomMultiplierScale: 1.5
-  roomTypes: [ MRTestBeaconStore, MRTestBeaconPowered, MRTestBeaconCargo ]
+  roomTypes: [ MRTestBeaconStore, MRTestBeaconPowered, MRTestBeaconCargo, MRTestBeaconBar ]
+
+# MR. A beacon type with its own equipment: the beacon alone gives no bonus.
+- type: mrRoomType
+  id: MRTestBeaconBar
+  name: mr-room-type-bar
+  multiplier: 2
+  minTiles: 4
+  requirePower: false
+  beaconAliases: [ ""тестбар"" ]
+  equipment:
+  - name: mr-hint-item-table
+    prototypes: [ TableBase ]
+    count: 2
+    requirePower: false
+
+- type: entity
+  id: MRTestBeaconBarText
+  parent: DefaultStationBeacon
+  components:
+  - type: NavMapBeacon
+    text: ""Тестбар""
 
 - type: mrRoomType
   id: MRTestBeaconStore
@@ -728,6 +749,58 @@ public sealed class MRStationScoreTest : GameTest
             Assert.That(room.RoomType.Id, Is.EqualTo("MRTestBeaconStore"));
             Assert.That(_sScore.CountEquipment(room.Entities, tables), Is.EqualTo(2));
             Assert.That(_sScore.CountEquipment(room.Entities, gold), Is.EqualTo(5));
+        });
+    }
+
+    [Test]
+    [Description("A beacon of a room type with equipment gives the bonus only when the equipment is there; the beacon still names the room for tasks.")]
+    public async Task BeaconNeedsEquipment()
+    {
+        EntityUid station = default;
+        EntityUid grid = default;
+
+        await Server.WaitPost(() =>
+        {
+            _sMap.CreateMap(out var mapId);
+            var gridEnt = _sMap.CreateGridEntity(mapId);
+            grid = gridEnt;
+            var steel = new Tile(_sTileDef["FloorSteel"].TileId);
+
+            for (var x = 0; x <= 4; x++)
+            for (var y = 0; y <= 4; y++)
+            {
+                _sMap.SetTile(gridEnt, new Vector2i(x, y), steel);
+                if (x == 0 || y == 0 || x == 4 || y == 4)
+                    _sEntMan.SpawnEntity("WallSolid", new EntityCoordinates(gridEnt, x + 0.5f, y + 0.5f));
+            }
+
+            station = _sEntMan.SpawnEntity("MRTestBeaconStation", MapCoordinates.Nullspace);
+            _sStation.AddGridToStation(station, gridEnt);
+        });
+
+        await RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            var comp = _sEntMan.GetComponent<MRStationScoreComponent>(station);
+
+            // MR. Beacon alone: no room type, a hint what is missing, but the task still sees the beacon room.
+            _sEntMan.SpawnEntity("MRTestBeaconBarText", new EntityCoordinates(grid, 2.5f, 2.5f));
+            _sEntMan.SpawnEntity("TableWood", new EntityCoordinates(grid, 1.5f, 1.5f));
+            _sScore.Recalculate((station, comp));
+            var room = comp.LastResult!.Rooms[0];
+            Assert.That(room.RoomTypeId, Is.Null);
+            Assert.That(room.BeaconProblem, Is.EqualTo("mr-station-score-beacon-equipment"));
+            Assert.That(room.BeaconMissing, Does.Contain("1"));
+            Assert.That(comp.RoomSnapshots, Has.Count.EqualTo(1));
+
+            // MR. With both tables the beacon gives the type.
+            _sEntMan.SpawnEntity("TableWood", new EntityCoordinates(grid, 3.5f, 1.5f));
+            _sScore.Recalculate((station, comp));
+            room = comp.LastResult!.Rooms[0];
+            Assert.That(room.RoomTypeId, Is.EqualTo("MRTestBeaconBar"));
+            Assert.That(room.TypeSource, Is.EqualTo(Content.Shared._Mriya.StationScore.MRRoomTypeSource.Beacon));
+            Assert.That(room.BeaconProblem, Is.Null);
         });
     }
 }

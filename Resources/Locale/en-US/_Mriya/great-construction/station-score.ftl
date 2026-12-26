@@ -238,6 +238,9 @@ mr-station-score-beacon-loose = [color=#E07A5F]Маячок «{$text}» не з�
 mr-station-score-beacon-conflict = [color=#E07A5F]Маячки називають різні кімнати ({$text}): не рахується жодна. Залиште один.[/color]
 mr-station-score-beacon-small = [color=#E07A5F]Маячок «{$text}»: кімната замала, потрібно хоча б {$min} плиток.[/color]
 mr-station-score-beacon-power = [color=#E07A5F]Маячок «{$text}»: у кімнаті немає живлення (світла чи увімкненої машини).[/color]
+mr-station-score-beacon-equipment = [color=#E07A5F]Маячок «{$text}»: самого маячка мало, бонус кімнати буде, коли поставите обладнання. Бракує: {$missing}.[/color]
+mr-station-score-beacon-missing-item = {$name} ({$have} з {$need})
+mr-station-score-beacon-missing-lights = ламп, що світять ({$have} з {$need})
 mr-station-score-room-unnamed = Приміщення ({$tiles} плиток)
 mr-station-score-room-decor = [color=#7FD17F]предмети +{$percent}%[/color]
 mr-station-score-room-trash = [color=#E07A5F]сміття −{$percent}%[/color]

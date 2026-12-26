@@ -293,6 +293,11 @@ public sealed class MRRoomScoreData
     public string? BeaconProblem;
     public string? BeaconText;
     public int BeaconMinTiles;
+
+    /// <summary>
+    /// MR. What a beacon room still lacks for its bonus.
+    /// </summary>
+    public string? BeaconMissing;
     public bool HasDoor;
     public int Lights;
     public int TrashCount;

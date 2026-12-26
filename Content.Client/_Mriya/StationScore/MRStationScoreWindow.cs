@@ -751,7 +751,8 @@ public sealed partial class MRStationScoreWindow : FancyWindow
         // MR. How the type was found, or why the beacon did not work.
         if (room.BeaconProblem is { } problem)
             icons.Add(RoomIcon(BeaconIcon, Bad, FormattedMessage.RemoveMarkupPermissive(Loc.GetString(problem,
-                ("text", room.BeaconText ?? string.Empty), ("min", room.BeaconMinTiles)))));
+                ("text", room.BeaconText ?? string.Empty), ("min", room.BeaconMinTiles),
+                ("missing", room.BeaconMissing ?? string.Empty)))));
         else if (typeWins && room.TypeSource == MRRoomTypeSource.Beacon)
             icons.Add(RoomIcon(BeaconIcon, Color.White, Loc.GetString("mr-room-icon-type-beacon",
                 ("text", room.BeaconText ?? string.Empty))));

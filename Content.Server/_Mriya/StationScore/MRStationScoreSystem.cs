@@ -45,6 +45,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
 
     // MR. Cache of "does this prototype match the equipment entry" for one calculation.
     private readonly Dictionary<(string Proto, EntProtoId Wanted), bool> _parentCache = new();
+    private Dictionary<string, List<(List<MRRoomEquipmentEntry>, int)>>? _beaconRequirements;
 
     // MR. Room categories: item prototype -> (category, item) it is listed as, and the same for
     // entity prototypes with their parents. Rebuilt for every calculation.
@@ -55,6 +56,8 @@ public sealed partial class MRStationScoreSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+
+        SubscribeLocalEvent<PrototypesReloadedEventArgs>(_ => _beaconRequirements = null);
 
         Subs.BuiEvents<MRStationScoreConsoleComponent>(MRStationScoreUiKey.Key,
             subs =>
@@ -340,7 +343,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                 result.TrashCount += room.TrashCount;
                 result.PuddleCount += room.PuddleCount;
                 FillRoomFacts(ent.Comp, config, grid, region, enclosedNow);
-                if (room.TypeSource == MRRoomTypeSource.Beacon && region.RoomTypeId is { } beaconType)
+                if (region.BeaconTypeId is { } beaconType)
                 {
                     var snapshot = new MRRoomSnapshot { RoomType = beaconType, Lights = room.Lights };
                     snapshot.Entities.AddRange(region.Entities);
@@ -636,22 +639,9 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         room.TrashPenalty = MathF.Min(config.MaxTrashPenalty, trash * config.TrashPenalty);
         room.PuddlePenalty = MathF.Min(config.MaxPuddlePenalty, puddles * config.PuddlePenalty);
 
-        // MR. Lamps inside the room or on its walls.
-        var lit = new HashSet<EntityUid>();
-        foreach (var pos in region.Tiles)
-        {
-            AddLights(grid, pos, lit);
-            foreach (var dir in Cardinals)
-            {
-                var next = pos + dir.CardinalToIntVec();
-                if (!region.Contains(next))
-                    AddLights(grid, next, lit);
-            }
-        }
-
         EvaluateAir(grid, region, config);
 
-        room.Lights = lit.Count;
+        room.Lights = CountLights(grid, region);
         room.LightBonus = 0f;
         room.MaxTiles = config.MaxRoomTiles;
         room.Oversize = tiles > config.MaxRoomTiles;
@@ -659,10 +649,10 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         {
             var needed = (int) MathF.Ceiling(tiles / (float) config.TilesPerLight);
             room.LightsNeeded = needed;
-            room.DarkPenalty = config.MaxDarkPenalty * (1f - MathF.Min(1f, lit.Count / (float) needed));
+            room.DarkPenalty = config.MaxDarkPenalty * (1f - MathF.Min(1f, room.Lights / (float) needed));
 
             // MR. A bright room: plenty of lamps give a small bonus.
-            if (lit.Count >= needed * config.BrightFactor)
+            if (room.Lights >= needed * config.BrightFactor)
                 room.LightBonus = config.BrightBonus;
         }
     }
@@ -965,12 +955,123 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             return false;
         }
 
+        // MR. The beacon names the room for tasks, but the bonus needs the room's equipment too.
+        region.BeaconTypeId = match.ID;
+        if (FindMissingEquipment(grid, region, match) is { } missing)
+        {
+            SetBeaconProblem(room, "mr-station-score-beacon-equipment", Loc.GetString(match.Name));
+            room.BeaconMissing = missing;
+            return false;
+        }
+
         room.TypeMultiplier = match.Multiplier * _progress.GetRoomFactor(station, match.ID);
         room.RoomType = match.Name;
         room.TypeSource = MRRoomTypeSource.Beacon;
         room.BeaconText = Loc.GetString(match.Name);
         region.RoomTypeId = match.ID;
         return true;
+    }
+
+    /// <summary>
+    /// MR. Lamps inside the room or on its walls.
+    /// </summary>
+    private int CountLights(GridData grid, Region region)
+    {
+        var lit = new HashSet<EntityUid>();
+        foreach (var pos in region.Tiles)
+        {
+            AddLights(grid, pos, lit);
+            foreach (var dir in Cardinals)
+            {
+                var next = pos + dir.CardinalToIntVec();
+                if (!region.Contains(next))
+                    AddLights(grid, next, lit);
+            }
+        }
+
+        return lit.Count;
+    }
+
+    /// <summary>
+    /// MR. Equipment sets a beacon room needs for its bonus: the sets of the room tasks of rewards
+    /// (any one of them is enough), or, if no task names this room type, the type's own equipment list.
+    /// An empty result means the beacon alone is enough (standard station rooms: bridge, brig...).
+    /// </summary>
+    private List<(List<MRRoomEquipmentEntry> Equipment, int Lights)> GetBeaconRequirements(MRRoomTypePrototype type)
+    {
+        if (_beaconRequirements == null)
+        {
+            _beaconRequirements = new Dictionary<string, List<(List<MRRoomEquipmentEntry>, int)>>();
+            var tasks = _proto.EnumeratePrototypes<MRConstructionRewardPrototype>().SelectMany(r => r.Tasks)
+                .Concat(_proto.EnumeratePrototypes<MRConstructionDirectionPrototype>().SelectMany(d => d.Tasks))
+                .Concat(_proto.EnumeratePrototypes<MRConstructionDirectionPrototype>()
+                    .SelectMany(d => d.Milestones).SelectMany(m => m.Tasks))
+                .Concat(_proto.EnumeratePrototypes<MRConstructionProgressionPrototype>()
+                    .SelectMany(p => p.Milestones).SelectMany(m => m.Tasks));
+            foreach (var condition in tasks.SelectMany(t => t.Conditions).OfType<MRHintRoomCondition>())
+            {
+                if (condition.Equipment.Count == 0 && condition.Lights <= 0)
+                    continue;
+
+                if (!_beaconRequirements.TryGetValue(condition.RoomType.Id, out var sets))
+                    _beaconRequirements[condition.RoomType.Id] = sets = new();
+
+                sets.Add((condition.Equipment, condition.Lights));
+            }
+        }
+
+        if (_beaconRequirements.TryGetValue(type.ID, out var found))
+            return found;
+
+        return type.Equipment.Count > 0
+            ? [(type.Equipment, 0)]
+            : [];
+    }
+
+    /// <summary>
+    /// MR. What the beacon room still lacks for the closest equipment set, or null if one set is complete.
+    /// </summary>
+    private string? FindMissingEquipment(GridData grid, Region region, MRRoomTypePrototype type)
+    {
+        var sets = GetBeaconRequirements(type);
+        if (sets.Count == 0)
+            return null;
+
+        var lights = -1;
+        string? closest = null;
+        var closestCount = int.MaxValue;
+        foreach (var (equipment, neededLights) in sets)
+        {
+            var missing = new List<string>();
+            foreach (var entry in equipment)
+            {
+                var have = CountEquipment(region.Entities, entry);
+                if (have < entry.Count)
+                    missing.Add(Loc.GetString("mr-station-score-beacon-missing-item",
+                        ("name", Loc.GetString(entry.Name)), ("have", have), ("need", entry.Count)));
+            }
+
+            if (neededLights > 0)
+            {
+                if (lights < 0)
+                    lights = CountLights(grid, region);
+
+                if (lights < neededLights)
+                    missing.Add(Loc.GetString("mr-station-score-beacon-missing-lights",
+                        ("have", lights), ("need", neededLights)));
+            }
+
+            if (missing.Count == 0)
+                return null;
+
+            if (missing.Count < closestCount)
+            {
+                closestCount = missing.Count;
+                closest = string.Join(", ", missing);
+            }
+        }
+
+        return closest;
     }
 
     private static void SetBeaconProblem(MRRoomScoreData room, string problem, string text)
@@ -1402,6 +1503,11 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         /// MR. Finished strict room type with the best multiplier, null if none.
         /// </summary>
         public ProtoId<MRRoomTypePrototype>? RoomTypeId;
+
+        /// <summary>
+        /// MR. Room type named by a working beacon, even when the room still lacks its equipment (for room tasks).
+        /// </summary>
+        public ProtoId<MRRoomTypePrototype>? BeaconTypeId;
     }
 
     #endregion
