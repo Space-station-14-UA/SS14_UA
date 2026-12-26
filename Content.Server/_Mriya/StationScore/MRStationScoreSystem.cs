@@ -123,21 +123,32 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             return;
 
         if (_progress.TryChooseDirection(station, args.Actor, ent, args.Direction))
-            RefreshConsoles(station);
+            RecalculateAndRefresh(station);
     }
 
     private void OnClaimReward(Entity<MRStationScoreConsoleComponent> ent, ref MRConstructionClaimRewardMessage args)
     {
         if (_station.GetOwningStation(ent) is { } station
             && _progress.TryClaimRewards(station, args.Actor, ent))
-            RefreshConsoles(station);
+            RecalculateAndRefresh(station);
     }
 
     private void OnPickOption(Entity<MRStationScoreConsoleComponent> ent, ref MRConstructionPickOptionMessage args)
     {
         if (_station.GetOwningStation(ent) is { } station
             && _progress.TryPickOption(station, args.Actor, ent, args.Option))
-            RefreshConsoles(station);
+            RecalculateAndRefresh(station);
+    }
+
+    /// <summary>
+    /// MR. After any console button the score and tasks are recalculated at once, so the crew sees the result without pressing «Перерахувати».
+    /// </summary>
+    private void RecalculateAndRefresh(EntityUid station)
+    {
+        if (TryComp<MRStationScoreComponent>(station, out var comp))
+            Recalculate((station, comp));
+
+        RefreshConsoles(station);
     }
 
     private void OnConsoleOpened(Entity<MRStationScoreConsoleComponent> ent, ref BoundUIOpenedEvent args)
