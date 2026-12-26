@@ -18,7 +18,7 @@
     - state: firing
       shader: unshaded
       visible: false
-      map: ["enum.EmitterVisualLayers.Lights"]
+      map: ["enum.PowerStateDeviceVisualLayers.Lights"]
     - state: locked
       shader: unshaded
       visible: false
@@ -181,7 +181,7 @@
     - state: firing
       shader: unshaded
       visible: false
-      map: ["enum.EmitterVisualLayers.Lights"]
+      map: ["enum.PowerStateDeviceVisualLayers.Lights"]
     - state: locked
       shader: unshaded
       visible: false
