@@ -28,6 +28,7 @@ public sealed class MRStationScoreWindowTest : GameTest
                 RewardCount = 1,
             };
             state.Hints.Add(new MRHintTaskData { Key = "test", Name = "mr-station-score-tab-current" });
+            state.Rooms.Add(new MRRoomScoreData { Tiles = 12, Score = 40, Multiplier = 1.5f, LightsNeeded = 2 });
             window.UpdateState(state);
             window.OpenCentered();
             window.Close();

@@ -1,6 +1,6 @@
 ## MR. Construction terminal window (DESIGN.md 5.3).
 mr-station-score-window-title = Термінал будівництва
-mr-station-score-refresh = Перерахувати
+mr-station-score-refresh = Оновити
 mr-station-score-no-station = Термінал не підключений до станції з підрахунком балів.
 mr-station-score-tab-current = Поточне
 mr-station-score-tab-choice = Вибір

@@ -95,7 +95,7 @@ public sealed partial class MRStationScoreWindow : FancyWindow
 
         Title = Loc.GetString("mr-station-score-window-title");
         MinSize = new Vector2(560, 420);
-        SetSize = new Vector2(820, 700);
+        SetSize = new Vector2(900, 700);
 
         // MR. Tab 1.
         _call = Section(CallColor, out var callBox, Gold);
@@ -404,6 +404,10 @@ public sealed partial class MRStationScoreWindow : FancyWindow
 
     public void UpdateState(MRStationScoreBoundUserInterfaceState state)
     {
+        // MR. The same state applied again changes nothing.
+        if (ReferenceEquals(state, _state))
+            return;
+
         _state = state;
         if (!state.HasStation)
         {
@@ -813,11 +817,13 @@ public sealed partial class MRStationScoreWindow : FancyWindow
     {
         var box = VBox(2);
         box.AddChild(Line(Loc.GetString("mr-room-legend-header")));
-        var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
+        // MR. Three icons per line with plain labels: one long line of wrapping texts was wider than the page
+        // and made the whole list jump every frame.
+        var row = new GridContainer { Columns = 6, HSeparationOverride = 6, VSeparationOverride = 2 };
         void Add(SpriteSpecifier icon, Color color, string text)
         {
             row.AddChild(RoomIcon(icon, color, null));
-            row.AddChild(Line(Loc.GetString(text)));
+            row.AddChild(new Label { Text = Loc.GetString(text), MinWidth = 110, VAlign = Label.VAlignMode.Center });
         }
 
         Add(LightIcon, Color.White, "mr-room-legend-light");
@@ -845,11 +851,16 @@ public sealed partial class MRStationScoreWindow : FancyWindow
         return rect;
     }
 
+    /// <summary>
+    /// MR. What the room list showed last time. The game can resend the same state every frame:
+    /// rebuilding the list each time made it flicker, so it is rebuilt only when something changed.
+    /// </summary>
+    private string? _roomsShown;
+
     private void UpdateRooms(MRStationScoreBoundUserInterfaceState state)
     {
-        _rooms.RemoveAllChildren();
-        _rooms.AddChild(RoomLegend());
-
+        var rows = new List<Control>();
+        var shownText = new System.Text.StringBuilder();
         var shown = 0;
         foreach (var room in state.Rooms)
         {
@@ -866,24 +877,41 @@ public sealed partial class MRStationScoreWindow : FancyWindow
             shown++;
 
             var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
-            var text = Line(Loc.GetString("mr-station-score-room-row",
+            var markup = Loc.GetString("mr-station-score-room-row",
                 ("name", FormattedMessage.EscapeText(name)),
                 ("score", MRNumberFormat.Format(room.Score)),
-                ("multiplier", room.Multiplier.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))));
+                ("multiplier", room.Multiplier.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)));
+            var text = Line(markup);
             text.HorizontalExpand = true;
             text.VerticalAlignment = VAlignment.Center;
             row.AddChild(text);
+            shownText.Append(markup).Append('|');
 
             foreach (var icon in RoomIcons(state, room, typeWins))
             {
                 row.AddChild(icon);
+                shownText.Append(icon.ToolTip).Append(icon.ModulateSelfOverride).Append('|');
             }
+
+            shownText.Append('\n');
 
             var box = new StyleBoxFlat { BackgroundColor = TaskColor };
             box.SetContentMarginOverride(StyleBox.Margin.All, 3);
             var panel = new PanelContainer { PanelOverride = box };
             panel.AddChild(row);
-            _rooms.AddChild(panel);
+            rows.Add(panel);
+        }
+
+        var signature = shownText.ToString();
+        if (signature == _roomsShown)
+            return;
+
+        _roomsShown = signature;
+        _rooms.RemoveAllChildren();
+        _rooms.AddChild(RoomLegend());
+        foreach (var row in rows)
+        {
+            _rooms.AddChild(row);
         }
 
         if (shown == 0)
