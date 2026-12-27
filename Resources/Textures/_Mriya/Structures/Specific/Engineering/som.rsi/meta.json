@@ -10,6 +10,9 @@
     {
       "name": "base"
     },
+	{
+      "name": "frame"
+    },
     {
       "name": "firing",
 	  "delays": [
