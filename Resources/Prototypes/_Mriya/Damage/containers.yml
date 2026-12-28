@@ -1,4 +1,14 @@
 - type: damageContainer
+  id: MRSOMDamageContainer
+  supportedGroups:
+  - Brute
+  supportedTypes:
+  - Heat
+  - Cold
+  - Shock
+  - Structural
+  
+- type: damageContainer
   id: IPC
   supportedGroups:
     - Brute

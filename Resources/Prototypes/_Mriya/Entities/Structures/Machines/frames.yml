@@ -1,0 +1,72 @@
+- type: entity
+  parent: StructureHealthMachine
+  id: MRSOMFrame
+  name: рама С.О.М
+  description: С.О.М на стадії будівництва. Потрібно більше деталей.
+  suffix: Незавершене
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.3,-0.1,1.3,0.4"
+        density: 50
+        mask:
+        - LargeMobMask
+        layer:
+        - WallLayer
+      fix2:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "0.4,-0.7,1.3,-0.1"
+        density: 50
+        mask:
+        - LargeMobMask
+        layer:
+        - WallLayer
+      fix3:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.3,-0.7,-0.4,-0.1"
+        density: 50
+        mask:
+        - LargeMobMask
+        layer:
+        - WallLayer
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Anchorable
+  - type: Rotatable
+  - type: Pullable
+  - type: Construction
+    graph: MRSOMFrameGraph
+    node: machineFrame
+  - type: ContainerContainer
+    containers:
+      machine_board: !type:Container
+      machine_parts: !type:Container
+  - type: Damageable
+    damageModifierSet: SteelMod
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:ChangeConstructionNodeBehavior
+        node: start
+  - type: Sprite
+    noRot: true
+    sprite: _Mriya/Structures/Specific/Engineering/som.rsi
+    drawdepth: Mobs
+    state: frame
