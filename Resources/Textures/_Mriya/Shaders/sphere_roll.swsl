@@ -1,0 +1,81 @@
+uniform highp vec4 rotQuat;
+uniform highp vec3 lightDir;
+uniform highp vec4 ballColor;
+uniform highp float isStripe;
+uniform highp float ballNumber; // 0 = без номера
+
+highp vec3 rotateByQuat(highp vec3 v, highp vec4 q) {
+    highp vec3 t = 2.0 * cross(q.xyz, v);
+    return v + q.w * t + cross(q.xyz, t);
+}
+
+highp float digitCode(highp float d) {
+    if (d < 0.5) return 31599.0;
+    if (d < 1.5) return 29850.0;
+    if (d < 2.5) return 29671.0;
+    if (d < 3.5) return 31207.0;
+    if (d < 4.5) return 18925.0;
+    if (d < 5.5) return 31183.0;
+    if (d < 6.5) return 31695.0;
+    if (d < 7.5) return 18727.0;
+    if (d < 8.5) return 31727.0;
+    return 31215.0;
+}
+
+highp float numberMask(highp vec2 p, highp float num) {
+    highp float width = num > 9.5 ? 7.0 : 3.0;
+    highp float x = floor(p.x / 0.1 + width * 0.5);
+    highp float y = floor(2.5 - p.y / 0.1);
+
+    if (x < 0.0 || x >= width || y < 0.0 || y > 4.0) return 0.0;
+
+    highp float d = mod(num, 10.0);
+    if (num > 9.5) {
+        if (x > 2.5 && x < 3.5) return 0.0; // проміжок між цифрами
+        if (x < 3.0) d = floor(num / 10.0);
+        else x -= 4.0;
+    }
+
+    highp float bit = floor(pow(2.0, x + y * 3.0) + 0.5);
+    return mod(floor((digitCode(d) + 0.5) / bit), 2.0);
+}
+
+void fragment() {
+    const highp float PIXELS = 20.0; // менше = крупніші пікселі
+    highp vec2 uv = (floor(UV2 * PIXELS) + 0.5) / PIXELS;
+    highp vec2 p = (uv * 2.0 - 1.0) * 1.25; // запас по краях для тіні
+    highp float distSq = dot(p, p);
+
+    if (distSq > 1.0) {
+        if (length(p - vec2(0.22, -0.22)) > 1.0) {
+            discard;
+        }
+        COLOR = vec4(0.0, 0.0, 0.0, 0.35 * ballColor.a);
+    } else {
+        highp vec3 normal = vec3(p, sqrt(1.0 - distSq));
+        highp vec3 rNorm = rotateByQuat(normal, vec4(-rotQuat.xyz, rotQuat.w));
+
+        highp vec3 baseColor = ballColor.rgb;
+        if (isStripe > 0.5) {
+            baseColor = mix(vec3(0.9), ballColor.rgb, step(abs(rNorm.y), 0.45));
+        }
+
+        if (ballNumber > 0.5 && rNorm.z > 0.0 && length(rNorm.xy) < 0.5) {
+            baseColor = mix(vec3(0.95), vec3(0.02), numberMask(rNorm.xy, ballNumber));
+        }
+
+        // Освітлення сходинками та жорсткий блік
+        highp float diff = max(dot(normal, normalize(lightDir)), 0.0);
+        highp float shade = 0.35 + 0.65 * floor(diff * 3.0 + 0.5) / 3.0;
+        highp vec3 rgb = baseColor * shade;
+
+        if (length(p - vec2(-0.35, 0.42)) < 0.18) {
+            rgb = vec3(1.0);
+        }
+        if (distSq > 0.78) {
+            rgb *= 0.55; // темний контур
+        }
+
+        COLOR = vec4(rgb, ballColor.a);
+    }
+}

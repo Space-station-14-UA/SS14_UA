@@ -12,23 +12,28 @@ public sealed partial class BilliardBallVisualsSystem : VisualizerSystem<Billiar
     {
         base.OnAppearanceChange(uid, component, ref args);
 
-        if (!TryComp<SpriteComponent>(uid, out var sprite))
+        if (args.Sprite is not { } sprite)
             return;
 
-        if (AppearanceSystem.TryGetData<Color>(uid, BilliardVisuals.Color, out var color, args.Component))
+        var hasBase = _spriteSystem.LayerMapTryGet((uid, sprite), BilliardVisualLayers.Base, out var baseLayer, false);
+
+        if (hasBase
+            && AppearanceSystem.TryGetData<Color>(uid, BilliardVisuals.Color, out var color, args.Component))
         {
-            if (_spriteSystem.LayerMapTryGet((uid, sprite), BilliardVisualLayers.Base, out var baseLayer, false))
-            {
-                _spriteSystem.LayerSetColor((uid, sprite), baseLayer, color);
-            }
+            _spriteSystem.LayerSetColor((uid, sprite), baseLayer, color);
         }
 
-        if (AppearanceSystem.TryGetData<bool>(uid, BilliardVisuals.Stripe, out var hasStripe, args.Component))
+        if (AppearanceSystem.TryGetData<bool>(uid, BilliardVisuals.Stripe, out var hasStripe, args.Component)
+            && _spriteSystem.LayerMapTryGet((uid, sprite), BilliardVisualLayers.Stripe, out var stripeLayer, false))
         {
-            if (_spriteSystem.LayerMapTryGet((uid, sprite), BilliardVisualLayers.Stripe, out var stripeLayer, false))
-            {
-                _spriteSystem.LayerSetVisible((uid, sprite), stripeLayer, hasStripe);
-            }
+            _spriteSystem.LayerSetVisible((uid, sprite), stripeLayer, hasStripe);
+        }
+
+        if (hasBase
+            && AppearanceSystem.TryGetData<int>(uid, BilliardVisuals.Number, out var number, args.Component)
+            && _spriteSystem.TryGetLayer((uid, sprite), baseLayer, out var layer, false))
+        {
+            layer.Shader?.SetParameter("ballNumber", (float)number);
         }
     }
 }

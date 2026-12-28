@@ -65,7 +65,7 @@ public sealed partial class BilliardBallSpawnerSystem : EntitySystem
                 var finalPos = originPos + worldRot.RotateVec(localPos);
 
                 var ballUid = Spawn(component.BallPrototype, new MapCoordinates(finalPos, mapId));
-                ApplyBallAppearance(ballUid, ballSet[ballIndex].Color, ballSet[ballIndex].IsStriped);
+                ApplyBallAppearance(ballUid, ballSet[ballIndex].Color, ballSet[ballIndex].IsStriped, ballSet[ballIndex].Number);
 
                 ballIndex++;
             }
@@ -75,55 +75,42 @@ public sealed partial class BilliardBallSpawnerSystem : EntitySystem
         var cueBallFinalPos = originPos + worldRot.RotateVec(cueBallLocalPos);
 
         var cueBallUid = Spawn(component.BallPrototype, new MapCoordinates(cueBallFinalPos, mapId));
-        ApplyBallAppearance(cueBallUid, Color.White, false);
+        ApplyBallAppearance(cueBallUid, Color.White, false, 0);
 
         QueueDel(uid);
     }
 
-    private List<(Color Color, bool IsStriped)> GenerateBallSet(BilliardGameType type)
+    private List<(Color Color, bool IsStriped, int Number)> GenerateBallSet(BilliardGameType type)
     {
-        var set = new List<(Color, bool)>();
+        var set = new List<(Color, bool, int)>();
 
         if (type == BilliardGameType.Pyramid)
         {
-            for (int i = 0; i < 15; i++)
+            for (var i = 1; i <= 15; i++)
             {
-                set.Add((Color.White, false));
+                set.Add((Color.White, false, i));
             }
         }
         else if (type == BilliardGameType.AmericanPool)
         {
-            var randomSet = new List<(Color, bool)>();
-
-            for (int i = 0; i < 7; i++)
+            for (var i = 0; i < 7; i++)
             {
-                randomSet.Add((_poolColors[i], false));
-                randomSet.Add((_poolColors[i], true));
+                set.Add((_poolColors[i], false, i + 1)); // 1-7
+                set.Add((_poolColors[i], true, i + 9));  // 9-15
             }
 
-            _random.Shuffle(randomSet);
-
-            for (int i = 0; i < 15; i++)
-            {
-                if (i == 4)
-                {
-                    set.Add((Color.Black, false));
-                }
-                else
-                {
-                    set.Add(randomSet[0]);
-                    randomSet.RemoveAt(0);
-                }
-            }
+            _random.Shuffle(set);
+            set.Insert(4, (Color.Black, false, 8)); // вісімка в центрі
         }
 
         return set;
     }
 
-    private void ApplyBallAppearance(EntityUid uid, Color color, bool isStriped)
+    private void ApplyBallAppearance(EntityUid uid, Color color, bool isStriped, int number)
     {
         _appearance.SetData(uid, BilliardVisuals.Color, color);
         _appearance.SetData(uid, BilliardVisuals.Stripe, isStriped);
+        _appearance.SetData(uid, BilliardVisuals.Number, number);
     }
 }
 
@@ -131,7 +118,8 @@ public sealed partial class BilliardBallSpawnerSystem : EntitySystem
 public enum BilliardVisuals : byte
 {
     Color,
-    Stripe
+    Stripe,
+    Number
 }
 
 [Serializable, NetSerializable]

@@ -7,9 +7,10 @@
   - type: Transform
     anchored: true
   - type: Sprite
-    sprite: Objects/Fun/Billiards/billiard_table.rsi
+    sprite: Objects/Fun/Billiards/new_billiard_table.rsi
     state: table
-    scale: 1.2, 1.2
+    noRot: true
+    scale: 1, 1
   - type: Physics
     bodyType: Static
   - type: Construction
@@ -17,10 +18,19 @@
     node: tableBilliard
   - type: Fixtures
     fixtures:
+      # =====================================
+      # 6 СУЦІЛЬНИХ БОРТИКІВ ЗІ СКОСАМИ
+      # =====================================
       border_north:
         shape:
-          !type:PhysShapeAabb
-          bounds: "-0.408, 0.744, 0.408, 0.864"
+          !type:PolygonShape
+          vertices:
+            - "-0.456, 0.864"
+            - "-0.456, 0.792"
+            - "-0.408, 0.744"
+            - "0.408, 0.744"
+            - "0.456, 0.792"
+            - "0.456, 0.864"
         density: 100
         mask: [ MachineMask, DoorPassable ]
         layer: [ TableLayer ]
@@ -28,8 +38,14 @@
 
       border_south:
         shape:
-          !type:PhysShapeAabb
-          bounds: "-0.408, -0.9, 0.408, -0.792"
+          !type:PolygonShape
+          vertices:
+            - "-0.456, -0.9"
+            - "0.456, -0.9"
+            - "0.456, -0.84"
+            - "0.408, -0.792"
+            - "-0.408, -0.792"
+            - "-0.456, -0.84"
         density: 100
         mask: [ MachineMask, DoorPassable ]
         layer: [ TableLayer ]
@@ -37,17 +53,14 @@
 
       border_west_top:
         shape:
-          !type:PhysShapeAabb
-          bounds: "-0.6, 0.072, -0.48, 0.672"
-        density: 100
-        mask: [ MachineMask, DoorPassable ]
-        layer: [ TableLayer ]
-        friction: 0.0001
-
-      border_west_bottom:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.6, -0.708, -0.48, -0.108"
+          !type:PolygonShape
+          vertices:
+            - "-0.6, 0.72"
+            - "-0.6, 0.044"
+            - "-0.528, 0.044"
+            - "-0.48, 0.072"
+            - "-0.48, 0.672"
+            - "-0.528, 0.72"
         density: 100
         mask: [ MachineMask, DoorPassable ]
         layer: [ TableLayer ]
@@ -55,8 +68,29 @@
 
       border_east_top:
         shape:
-          !type:PhysShapeAabb
-          bounds: "0.48, 0.072, 0.6, 0.672"
+          !type:PolygonShape
+          vertices:
+            - "0.6, 0.72"
+            - "0.528, 0.72"
+            - "0.48, 0.672"
+            - "0.48, 0.072"
+            - "0.528, 0.044"
+            - "0.6, 0.044"
+        density: 100
+        mask: [ MachineMask, DoorPassable ]
+        layer: [ TableLayer ]
+        friction: 0.0001
+
+      border_west_bottom:
+        shape:
+          !type:PolygonShape
+          vertices:
+            - "-0.6, -0.080"
+            - "-0.6, -0.756"
+            - "-0.528, -0.756"
+            - "-0.48, -0.708"
+            - "-0.48, -0.108"
+            - "-0.528, -0.080"
         density: 100
         mask: [ MachineMask, DoorPassable ]
         layer: [ TableLayer ]
@@ -64,13 +98,22 @@
 
       border_east_bottom:
         shape:
-          !type:PhysShapeAabb
-          bounds: "0.48, -0.708, 0.6, -0.108"
+          !type:PolygonShape
+          vertices:
+            - "0.6, -0.080"
+            - "0.528, -0.080"
+            - "0.48, -0.108"
+            - "0.48, -0.708"
+            - "0.528, -0.756"
+            - "0.6, -0.756"
         density: 100
         mask: [ MachineMask, DoorPassable ]
         layer: [ TableLayer ]
         friction: 0.0001
 
+      # =====================================
+      # ЛУЗИ
+      # =====================================
       pocket_nw:
         shape:
           !type:PhysShapeCircle
@@ -143,19 +186,22 @@
   description: Важка і гладка куля для гри в більярд.
   components:
   - type: Sprite
-    sprite: Objects/Fun/Billiards/billiard_ball.rsi
+    sprite: Objects/Fun/Billiards/billiard_ball_3d.rsi
     layers:
-    - state: ball
+    - state: ball_3d
       map: [ "enum.BilliardVisualLayers.Base" ]
-    - state: ball_second
+    - state: ball_strip_3d
       map: [ "enum.BilliardVisualLayers.Stripe" ]
       visible: false
-    scale: 0.096, 0.096
+    scale: 0.042, 0.042
+    noRot: true
+  - type: RollingSphere
+    radius: 0.042
   - type: Appearance
   - type: Item
     size: Tiny
   - type: TileFrictionModifier
-    modifier: 0.2
+    modifier: 0.12
   - type: Physics
     bodyType: Dynamic
     linearDamping: 0.4      # Зменшено (було 1.0), щоб куля котилася довше і реалістичніше
@@ -170,7 +216,7 @@
           !type:PhysShapeCircle
           radius: 0.042
         density: 10
-        restitution: 0.85   # Збільшено (було 0.45). Чим ближче до 1.0, тим сильніший відскік
+        restitution: 0.9   # Збільшено (було 0.45). Чим ближче до 1.0, тим сильніший відскік
         friction: 0.01      # Залишено як є, тертя ідеальне для гладкої кулі
         mask:
         - DoorPassable
@@ -185,7 +231,7 @@
   description: Більярдний кий, щоб грати в більярд
   components:
   - type: Item
-    size: Small
+    size: Huge
   - type: Sprite
     sprite: Objects/Fun/Billiards/billiard_cue.rsi
     state: icon
@@ -197,10 +243,19 @@
           Blunt: 5
           Structural: 1
   - type: BilliardCue
-  - type: MeleeThrowOnHit
-    speed: 5
-    distance: 0.000000001
     cameraRecoilOnThrown: false
+  - type: HeldSpeedModifier
+    walkModifier: 0.2   # повільна хода вдвічі повільніша
+    sprintModifier: 1 # біг без змін
+  # - type: CursorOffsetRequiresWield
+  # - type: EyeCursorOffset
+  #   maxOffset: 1
+  #   pvsIncrease: 0.3
+  # - type: Wieldable
+  #   unwieldOnUse: true
+  # - type: SpeedModifiedOnWield
+  #   sprintModifier: 0.3
+  #   walkModifier: 0.1
 
 - type: entity
   id: SpawnBilliardTriangle
@@ -220,7 +275,7 @@
     node: triangle
   - type: BilliardSpawner
     ballPrototype: BilliardBall
-    ballSpacing: 0.082
+    ballSpacing: 0.085
     rows: 5
     gameType: Pyramid
 

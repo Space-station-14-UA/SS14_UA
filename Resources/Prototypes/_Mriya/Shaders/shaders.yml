@@ -1,0 +1,9 @@
+- type: shader
+  id: SphereRoll
+  kind: source
+  path: "/Textures/_Mriya/Shaders/sphere_roll.swsl"
+
+- type: shader
+  id: BilliardTable3D
+  kind: source
+  path: "/Textures/_Mriya/Shaders/billiard_table.swsl"

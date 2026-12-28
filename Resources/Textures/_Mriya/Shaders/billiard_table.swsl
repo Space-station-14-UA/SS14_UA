@@ -1,0 +1,61 @@
+highp float pocketDist(highp vec2 m) {
+    highp float corner = length(vec2(abs(m.x) - 0.528, abs(m.y + 0.018) - 0.81));
+    highp float side = length(vec2(abs(m.x) - 0.5556, m.y + 0.012));
+    return min(corner, side);
+}
+
+// Відстань від сукна назовні (<= 0 означає сукно)
+highp float railDist(highp vec2 m) {
+    return max(abs(m.x) - 0.48, abs(m.y + 0.024) - 0.768);
+}
+
+highp float tableHeight(highp vec2 m) {
+    highp float d = railDist(m);
+    highp float h = clamp(d / 0.045, 0.0, 1.0) * 0.035; // скошений борт
+    if (d > 0.045) {
+        highp float edge = min(0.6 - abs(m.x), 0.882 - abs(m.y + 0.018));
+        h = 0.02 + 0.03 * smoothstep(0.0, 0.03, edge);   // дерев'яний кант
+    }
+    highp float p = pocketDist(m);
+    if (p < 0.072) {
+        h = -0.07 * (1.0 - p * p / 0.005184);             // луза
+    }
+    return h;
+}
+
+void fragment() {
+    highp vec2 grid = vec2(128.0, 128.0);      // дрібна сітка для плавніших бортів
+    highp vec2 uv = (floor(UV2 * grid) + 0.5) / grid;
+    highp vec2 m = (uv - 0.5) * vec2(2.4, 2.4);
+
+    highp float e = 0.01875;
+    highp float h = tableHeight(m);
+    highp vec3 n = normalize(vec3(
+        tableHeight(m - vec2(e, 0.0)) - tableHeight(m + vec2(e, 0.0)),
+        tableHeight(m - vec2(0.0, e)) - tableHeight(m + vec2(0.0, e)),
+        2.0 * e));
+
+    highp float d = railDist(m);
+    highp float p = pocketDist(m);
+
+    highp vec3 col = vec3(0.34, 0.17, 0.08);              // дерево
+    if (d <= 0.045) col = vec3(0.08, 0.42, 0.25);         // борт
+    if (d <= 0.0) {
+        highp float lamp = 1.0 - clamp(length(m * vec2(1.6, 1.0)), 0.0, 1.0);
+        col = mix(vec3(0.06, 0.32, 0.20), vec3(0.14, 0.56, 0.33), floor(lamp * 6.0) / 6.0);
+    }
+    if (p < 0.098 && d > 0.0) col = vec3(0.78, 0.62, 0.28); // латунь
+
+    highp float diff = max(dot(n, normalize(vec3(-0.4, 0.5, 0.8))), 0.0);
+    col *= 0.35 + 0.82 * floor(diff * 5.0 + 0.5) / 5.0;
+
+    // Тінь від бортів: чи щось вище стоїть з боку світла
+    if (d <= 0.0 && tableHeight(m + vec2(-0.025, 0.03)) > h + 0.01) {
+        col *= 0.6;
+    }
+    if (p < 0.072) {
+        col = vec3(0.09, 0.07, 0.05) * clamp(p / 0.072 - 0.3, 0.0, 1.0); // глибина
+    }
+
+    COLOR = zFromSrgb(vec4(col, 1.0));
+}
