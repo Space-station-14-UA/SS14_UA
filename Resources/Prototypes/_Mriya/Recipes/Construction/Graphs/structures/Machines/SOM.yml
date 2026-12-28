@@ -1,0 +1,151 @@
+
+- type: constructionGraph
+  id: MRSOMFrameGraph
+  start: start
+  graph:
+    - node: start
+      actions:
+        - !type:SpawnPrototype
+          prototype: SheetSteel1
+          amount: 15
+        - !type:DeleteEntity
+      edges:
+        - to: machineFrame
+          completed:
+            - !type:SetAnchor
+              value: false
+          steps:
+            - material: Steel
+              amount: 15
+              doAfter: 10
+
+              
+
+    - node: machineFrame
+      entity: MRSOMFrame
+      edges:
+        - to: SOM
+          conditions:
+            - !type:EntityAnchored
+          steps:
+            - tag:  MRSOMSuperComputingBlock
+              name: som-super-computing-block
+              icon:
+                sprite: _Mriya/Objects/Devices/Circuitboards/SOM.rsi
+                state: super_computing_block
+            - material: Steel
+              amount: 30
+            - material: Glass
+              amount: 20
+            - material: Plasma
+              amount: 10
+            - material: Manipulator
+              amount: 10
+            - material: Cable
+              amount: 30
+            - material: CableHV
+              amount: 30
+            - tool: Screwing
+              doAfter: 1
+
+
+        - to: SOMUpgraded
+          conditions:
+            - !type:EntityAnchored
+          steps:
+            - tag:  MRSOMUpgradedSuperComputingBlock
+              name: som-super-computing-block-upgraded
+              icon:
+                sprite: _Mriya/Objects/Devices/Circuitboards/SOM.rsi
+                state: super_computing_block_upgaded
+            - material: Steel
+              amount: 30
+            - material: Glass
+              amount: 20
+            - material: Plasma
+              amount: 10
+            - material: Manipulator
+              amount: 10
+            - material: Cable
+              amount: 30
+            - material: CableHV
+              amount: 30
+            - tool: Screwing
+              doAfter: 1
+
+
+        - to: start
+          completed:
+            - !type:SpawnPrototype
+              prototype: SheetSteel1
+              amount: 15
+            - !type:DeleteEntity
+          steps:
+            - tool: Welding
+              doAfter: 5
+
+    - node: SOM
+      entity: MRSOM
+      edges:
+        - to: machineFrame
+          completed:
+            - !type:SpawnPrototype
+              prototype: MRSOMSuperComputingBlock
+            - !type:SpawnPrototype
+              prototype: SheetSteel1
+              amount: 30
+            - !type:SpawnPrototype
+              prototype: SheetGlass1
+              amount: 20
+            - !type:SpawnPrototype
+              prototype: SheetPlasma1
+              amount: 10
+            - !type:SpawnPrototype
+              prototype: MicroManipulatorStockPart
+              amount: 10
+            - !type:SpawnPrototype
+              prototype: CableApcStack1
+              amount: 30
+            - !type:SpawnPrototype
+              prototype: CableHVStack1
+              amount: 30
+          conditions:
+            - !type:EntityAnchored
+            - !type:WirePanel
+          steps:
+            - tool: Prying
+              doAfter: 4
+
+
+    - node: SOMUpgraded
+      entity: MRSOMUpgraded
+      edges:
+        - to: machineFrame
+          completed:
+            - !type:EmptyAllContainers
+            - !type:SpawnPrototype
+              prototype: MRSOMSuperComputingBlockUpgraded
+            - !type:SpawnPrototype
+              prototype: SheetSteel1
+              amount: 30
+            - !type:SpawnPrototype
+              prototype: SheetGlass1
+              amount: 20
+            - !type:SpawnPrototype
+              prototype: SheetPlasma1
+              amount: 10
+            - !type:SpawnPrototype
+              prototype: MicroManipulatorStockPart
+              amount: 10
+            - !type:SpawnPrototype
+              prototype: CableApcStack1
+              amount: 30
+            - !type:SpawnPrototype
+              prototype: CableHVStack1
+              amount: 30
+          conditions:
+            - !type:EntityAnchored
+            - !type:WirePanel
+          steps:
+            - tool: Prying
+              doAfter: 4

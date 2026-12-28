@@ -66,6 +66,9 @@
     delay: 2
   - type: Physics
     bodyType: Static
+  - type: Construction
+    graph: MRSOMFrameGraph
+    node: SOM
   - type: Injurable
     damageContainer: MRSOMDamageContainer
   - type: Damageable
@@ -83,6 +86,29 @@
         node: machineFrame
       - !type:DoActsBehavior
         acts: ["Destruction"]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MRSOMSuperComputingBlock:
+            min: 1
+            max: 1
+          SheetSteel1:
+            min: 30
+            max: 30
+          SheetGlass1:
+            min: 20
+            max: 20
+          SheetPlasma1:
+            min: 10
+            max: 10
+          MicroManipulatorStockPart:
+            min: 10
+            max: 10
+          CableApcStack1:
+            min: 30
+            max: 30
+          CableHVStack1:
+            min: 30
+            max: 30
   - type: AtmosExposed
   - type: Temperature
     specificHeat: 42
@@ -109,8 +135,6 @@
   - type: Pullable
   - type: StaticPrice
     price: 1000
-  - type: Machine
-    board: MRSOMSuperComputingBlock
   - type: PowerState
     idlePowerDraw: 100
     workingPowerDraw: 100000
@@ -192,8 +216,6 @@
     idlePowerDraw: 100
     workingPowerDraw: 120000
     ensureApc: false
-  - type: Machine
-    board: MRSOMSuperComputingBlockUpgraded
   - type: Gun
     showExamineText: false
     burstCooldown: 90
@@ -203,3 +225,42 @@
       - Burst
     soundGunshot:
       path: /Audio/Machines/twobeep.ogg
+  - type: Construction
+    graph: MRSOMFrameGraph
+    node: SOMUpgraded
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:ChangeConstructionNodeBehavior
+        node: machineFrame
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MRSOMSuperComputingBlockUpgraded:
+            min: 1
+            max: 1
+          SheetSteel1:
+            min: 30
+            max: 30
+          SheetGlass1:
+            min: 20
+            max: 20
+          SheetPlasma1:
+            min: 10
+            max: 10
+          MicroManipulatorStockPart:
+            min: 10
+            max: 10
+          CableApcStack1:
+            min: 30
+            max: 30
+          CableHVStack1:
+            min: 30
+            max: 30

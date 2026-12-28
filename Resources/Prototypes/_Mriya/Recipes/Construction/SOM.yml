@@ -1,0 +1,7 @@
+- type: construction
+  parent: BaseMachine
+  id: MRSOMFrame
+  graph: MRSOMFrameGraph
+  targetNode: machineFrame
+  canRotate: false
+  canBuildInImpassable: false

@@ -1,6 +1,6 @@
 - type: entity
   id: MRSOMSuperComputingBlock
-  parent: BaseMachineCircuitboard
+  parent: BaseItem
   name: супер обчислювальний блок
   description: Надзвичайно складний та потужний обчислювальний блок, який запихканий усілякою електронікою. Є необхідним для будови супер обчислювальної машини, та має написану інструкцію по її побудові на ньому.
   components:
@@ -9,22 +9,29 @@
       state: super_computing_block
     - type: Item
       size: Normal
-    - type: MachineBoard
-      prototype: MRSOM
-      stackRequirements:
-        Manipulator: 10
-        Glass: 20
-        Steel: 30
-        Plasma: 10
-        Cable: 30
-        CableHV: 30
+    - type: StaticPrice
+      price: 6000
+    - type: PhysicalComposition
+      materialComposition:
+        Glass: 230
+      chemicalComposition:
+        Silicon: 20
+#    - type: MachineBoard
+#      prototype: MRSOM
+#      stackRequirements:
+#        Manipulator: 10
+#        Glass: 20
+#        Steel: 30
+#        Plasma: 10
+#        Cable: 30
+#        CableHV: 30
     - type: Tag
       tags:
       - MRSOMSuperComputingBlock
 
 - type: entity
   id: MRSOMSuperComputingBlockUpgraded
-  parent: BaseMachineCircuitboard
+  parent: BaseItem
   name: покращений супер обчислювальний блок
   description: Надзвичайно складний та потужний покращений обчислювальний блок, який запихканий усілякою електронікою. Є необхідним для будови супер обчислювальної машини, та має написану інструкцію по її побудові на ньому.
   components:
@@ -33,15 +40,25 @@
       state: super_computing_block_upgaded
     - type: Item
       size: Normal
-    - type: MachineBoard
-      prototype: MRSOMUpgraded
-      stackRequirements:
-        Manipulator: 10
-        Glass: 20
-        Steel: 30
-        Plasma: 10
-        Cable: 30
-        CableHV: 30
+    - type: StaticPrice
+      price: 8000
+    - type: PhysicalComposition
+      materialComposition:
+        Glass: 230
+      chemicalComposition:
+        Silicon: 20
+#    - type: MachineBoard
+#      prototype: MRSOMUpgraded
+#      stackRequirements:
+#        Manipulator: 10
+#        Glass: 20
+#        Steel: 30
+#        Plasma: 10
+#        Cable: 30
+#        CableHV: 30
     - type: Construction
       graph: MRSOMUpgrade
       node: somUpgradedBlock
+    - type: Tag
+      tags:
+      - MRSOMUpgradedSuperComputingBlock
