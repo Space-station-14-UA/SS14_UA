@@ -38,6 +38,12 @@ public sealed partial class MRPowerTypesBonus : MRPassiveBonus
 
     [DataField(required: true)]
     public List<MRPowerType> Types = new();
+
+    /// <summary>
+    /// MR. Name of one more type: any other working generator not in <see cref="Types"/>. Null: not counted.
+    /// </summary>
+    [DataField]
+    public LocId? OtherName;
 }
 
 [DataDefinition]

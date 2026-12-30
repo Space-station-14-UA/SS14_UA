@@ -8,9 +8,9 @@
     - ProtectedGrid
   subtractStartScore: true # MR. Score counts from the station as it was at round start.
   startScoreDelay: 30 # MR. Seconds after round start, when lights and power have settled. Until then the score is 0.
-  # MR. Starting value of the outpost (DESIGN.md 4.1), measured with mrstationvalue at 30 s (dirty station, +35%).
+  # MR. Starting value of the outpost (DESIGN.md 4.1), measured with mrstationvalue (new outpost map, 2026-12-30).
   # Re-measure after changing the map, prices or multipliers.
-  startScore: 2566
+  startScore: 7413
   allowNegative: true # MR. Breaking what the station had at start takes the score below zero.
   defaultTilePrice: 2 # MR. Any built floor (steel floor tile: 1 steel sheet = 4 tiles).
   tilePrices:
