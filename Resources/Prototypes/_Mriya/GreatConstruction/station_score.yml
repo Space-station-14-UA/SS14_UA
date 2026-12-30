@@ -10,7 +10,7 @@
   startScoreDelay: 30 # MR. Seconds after round start, when lights and power have settled. Until then the score is 0.
   # MR. Starting value of the outpost (DESIGN.md 4.1), measured with mrstationvalue (new outpost map, 2026-12-30).
   # Re-measure after changing the map, prices or multipliers.
-  startScore: 7413
+  startScore: 6746
   allowNegative: true # MR. Breaking what the station had at start takes the score below zero.
   defaultTilePrice: 2 # MR. Any built floor (steel floor tile: 1 steel sheet = 4 tiles).
   tilePrices:

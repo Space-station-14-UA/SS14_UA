@@ -60,25 +60,8 @@ mr-station-score-help-text = 1. Будуйте й прибирайте стан�
 ## MR. Hint tasks: names, descriptions (DESIGN.md 5.3).
 mr-hint-clean = Приберіть сміття, щоб досягти першої сходинки
 mr-hint-clean-desc = Сміття й калюжі забирають бали в кімнат, тож прибирання саме по собі веде до першої сходинки. Викиньте сміття в смітник чи утилізатор, витріть калюжі шваброю.
-mr-hint-first-room = Збудуйте першу нову закриту кімнату
-mr-hint-first-room-desc = Збудуйте закриту кімнату хоча б із 12 плиток: підлога, стіни й двері. Проведіть світло й живлення, щоб вона давала більше балів.
-mr-hint-three-rooms = Збудуйте 3 нові закриті кімнати
-mr-hint-three-rooms-desc = Кожна нова закрита кімната хоча б із 9 плиток приносить бали.
-mr-hint-rooms-power = Проведіть у нові кімнати світло й живлення
-mr-hint-rooms-power-desc = У темній кімнаті бал нижчий. Поставте лампи й підключіть кімнати до мережі.
-mr-hint-equip-rooms = Обладнайте кімнати за призначенням
-mr-hint-equip-rooms-desc = Медпункт, науковий блок і склад карго з потрібним обладнанням коштують у кілька разів більше. Що бракує, видно на вкладці «Кімнати й журнал».
-mr-hint-corridors = З'єднайте кімнати освітленими коридорами
-mr-hint-corridors-desc = Зручні світлі коридори між кімнатами допомагають екіпажу й готують станцію до розширення.
-mr-hint-living-room = Збудуйте житлову кімнату
-mr-hint-living-room-desc = Гуртожиток: закрита кімната з ліжками й меблями для відпочинку екіпажу.
-mr-hint-discuss = Обговоріть напрямок із командуванням
-mr-hint-discuss-desc = На 1 000 балах станція обере один напрямок розвитку на весь раунд: розважальний, інженерний або аграрний.
-mr-hint-choose-direction = Оберіть напрямок на терміналі
-mr-hint-choose-direction-desc = Командування обирає напрямок на вкладці «Вибір», коли станція набере 1 000 балів.
 mr-hint-build-room = Збудуйте кімнату «{$room}»
 mr-hint-build-room-desc = Збудуйте закриту кімнату з живленням, поставте в ній станційний маяк «{$room}» і все обладнання зі списку. Одного маячка недостатньо: рахується лише те, що стоїть у цій кімнаті.
-mr-hint-build-room-advice = Збудуйте закриту кімнату для «{$room}». Термінал поки не вміє розпізнати таку кімнату.
 
 ## MR. Hint task conditions: $current of $needed.
 mr-hint-line-trash = прибрано сміття: {$current} з {$needed}
@@ -236,9 +219,6 @@ mr-station-score-contents-flatpack = {$name} (у пакунку)
 ## MR. Tab "rooms and log".
 mr-station-score-rooms-header = [bold]Кімнати, які бачить термінал[/bold]
 mr-station-score-rooms-none = [color=gray]Поки немає.[/color]
-mr-station-score-room = {$name} [color=gray]×{$multiplier}[/color]: {$score} балів {$source}
-mr-station-score-room-by-beacon = [color=#4FB7E0](за маячком)[/color]
-mr-station-score-room-by-equipment = [color=gray](за обладнанням)[/color]
 mr-station-score-beacon-unknown = [color=#E07A5F]Маячок «{$text}»: текст не збігається з жодною кімнатою.[/color]
 mr-station-score-beacon-loose = [color=#E07A5F]Маячок «{$text}» не закріплений: закріпіть його гайковим ключем.[/color]
 mr-station-score-beacon-conflict = [color=#E07A5F]Маячки називають різні кімнати ({$text}): не рахується жодна. Залиште один.[/color]
@@ -248,12 +228,6 @@ mr-station-score-beacon-equipment = [color=#E07A5F]Маячок «{$text}»: с�
 mr-station-score-beacon-missing-item = {$name} ({$have} з {$need})
 mr-station-score-beacon-missing-lights = ламп, що світять ({$have} з {$need})
 mr-station-score-room-unnamed = Приміщення ({$tiles} плиток)
-mr-station-score-room-decor = [color=#7FD17F]предмети +{$percent}%[/color]
-mr-station-score-room-trash = [color=#E07A5F]сміття −{$percent}%[/color]
-mr-station-score-room-puddles = [color=#E07A5F]калюжі −{$percent}%[/color]
-mr-station-score-room-dark = [color=#E07A5F]темно −{$percent}%[/color]
-mr-station-score-room-air = [color=#7FD17F]повітря +{$percent}%[/color]
-mr-station-score-room-bad-air = [color=#E07A5F]повітря непридатне: немає бонусу[/color]
 mr-station-score-room-row = [bold]{$name}[/bold] [color=gray]{$score} балів · ×{$multiplier}[/color]
 mr-room-legend-header = [color=gray]Наведіть мишу на іконку біля кімнати, щоб побачити, скільки вона додає чи забирає.[/color]
 mr-room-legend-light = світло
@@ -347,9 +321,6 @@ mr-room-type-harvest = Переробка врожаю
 mr-room-type-biofab = Біофабрикатор
 
 ## MR. Room equipment (what a room type needs).
-mr-room-equipment-booze-dispenser = роздавач алкоголю
-mr-room-equipment-soda-dispenser = роздавач газованки
-mr-room-equipment-counter = прилавок
 mr-room-equipment-autolathe = автолат
 mr-room-equipment-table = стіл
 mr-room-equipment-hydro-tray = гідропонний лоток

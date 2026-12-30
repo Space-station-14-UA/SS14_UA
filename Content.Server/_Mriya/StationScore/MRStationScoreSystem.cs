@@ -87,9 +87,6 @@ public sealed partial class MRStationScoreSystem : EntitySystem
     }
 
     /// <summary>
-    /// MR. Current score of a station, or 0 if it has no score.
-    /// </summary>
-    /// <summary>
     /// MR. A grid of the station counts for the score unless the config ignores it (trading outpost, cargo shuttle).
     /// </summary>
     public bool IsScoredGrid(MRStationScoreConfigPrototype config, EntityUid grid)
@@ -103,6 +100,9 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                || IsScoredGrid(_proto.Index(score.Config), grid);
     }
 
+    /// <summary>
+    /// MR. Current score of a station, or 0 if it has no score.
+    /// </summary>
     public float GetScore(EntityUid station)
     {
         return TryComp<MRStationScoreComponent>(station, out var comp) ? comp.Score : 0f;

@@ -67,17 +67,6 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     }
 
     /// <summary>
-    /// MR. First chosen (main) direction of the station, if any.
-    /// </summary>
-    public ProtoId<MRConstructionDirectionPrototype>? GetDirection(EntityUid station)
-    {
-        if (TryComp<MRConstructionProgressComponent>(station, out var comp) && comp.Chosen.Count > 0)
-            return comp.Chosen[0];
-
-        return null;
-    }
-
-    /// <summary>
     /// MR. Room complexes that count for the station now.
     /// </summary>
     public IReadOnlyCollection<ProtoId<MRRoomComplexPrototype>> GetComplexes(EntityUid station)

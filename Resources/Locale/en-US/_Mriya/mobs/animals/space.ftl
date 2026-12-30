@@ -3,5 +3,5 @@ ent-MobSnail = равлик
   .gender = male
 
 ent-MobSnailMoth = слиміль
-  .desc = Маленький слимачок-тарганоміль, який не проти трохи простору.
+  .desc = {""}
   .gender = female
