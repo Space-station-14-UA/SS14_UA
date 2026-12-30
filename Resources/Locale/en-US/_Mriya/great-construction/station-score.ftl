@@ -9,7 +9,7 @@ mr-station-score-tab-log = Журнал
 mr-station-score-tab-help = Довідка
 mr-station-score-page-title = [font size=16][bold]{$title}[/bold][/font]
 mr-station-score-side-score = [color=gray]Бал станції[/color]
-    [font size=18][bold]{$score}[/bold][/font]
+    {""}[font size=18][bold]{$score}[/bold][/font]
 mr-station-score-side-next = [color=gray]наступна сходинка: {$milestone}[/color]
 mr-station-score-side-done = [color=gray]усі сходинки пройдено[/color]
 

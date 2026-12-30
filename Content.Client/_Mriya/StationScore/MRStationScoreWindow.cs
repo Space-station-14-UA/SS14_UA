@@ -54,7 +54,7 @@ public sealed partial class MRStationScoreWindow : FancyWindow
     private readonly Button _helpButton;
     private const int HelpPage = 4;
 
-    private static readonly SpriteSpecifier TasksTabIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Objects/Misc/clipboard.rsi"), "clipboard");
+    private static readonly SpriteSpecifier TasksTabIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Objects/Misc/folders.rsi"), "folder-white");
     private static readonly SpriteSpecifier ChoiceTabIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Objects/Decoration/present.rsi"), "present");
     private static readonly SpriteSpecifier RoomsTabIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Objects/Devices/station_beacon.rsi"), "icon");
     private static readonly SpriteSpecifier LogTabIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Objects/Misc/bureaucracy.rsi"), "paper");
