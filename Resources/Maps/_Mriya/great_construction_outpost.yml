@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/30/2026 09:21:16
-  entityCount: 1939
+  entityCount: 1956
 maps:
 - 1
 grids:
@@ -12866,4 +12866,104 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -2.5,-23.5
+- proto: ExtinguisherCabinetFilled
+  entities:
+  - uid: 1940
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -5.5,-17.5
+      parent: 2
+  - uid: 1941
+    components:
+    - type: Transform
+      pos: -5.5,-1.5
+      parent: 2
+  - uid: 1942
+    components:
+    - type: Transform
+      pos: -12.5,-17.5
+      parent: 2
+  - uid: 1943
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -10.5,-31.5
+      parent: 2
+  - uid: 1944
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: -16.5,-12.5
+      parent: 2
+  - uid: 1945
+    components:
+    - type: Transform
+      pos: -3.5,3.5
+      parent: 2
+  - uid: 1946
+    components:
+    - type: Transform
+      pos: -11.5,14.5
+      parent: 2
+  - uid: 1947
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: -12.5,3.5
+      parent: 2
+  - uid: 1948
+    components:
+    - type: Transform
+      pos: -2.5,14.5
+      parent: 2
+  - uid: 1949
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -15.5,-31.5
+      parent: 2
+  - uid: 1950
+    components:
+    - type: Transform
+      pos: -14.5,14.5
+      parent: 2
+  - uid: 1951
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 1.5,-10.5
+      parent: 2
+  - uid: 1952
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -18.5,-12.5
+      parent: 2
+- proto: StationMap
+  entities:
+  - uid: 1953
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: -5.5,-21.5
+      parent: 2
+  - uid: 1954
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -1.5,-10.5
+      parent: 2
+  - uid: 1955
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -12.5,-25.5
+      parent: 2
+  - uid: 1956
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -6.5,-31.5
+      parent: 2
 ...
