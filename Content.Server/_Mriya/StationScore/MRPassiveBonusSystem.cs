@@ -59,23 +59,35 @@ public sealed partial class MRPassiveBonusSystem : EntitySystem
     private (float, int) PowerTypes(MRPowerTypesBonus bonus, HashSet<EntityUid> grids)
     {
         var working = new HashSet<int>();
+        var other = false;
         var query = EntityQueryEnumerator<TransformComponent, MetaDataComponent>();
         while (query.MoveNext(out var uid, out var xform, out var meta))
         {
             if (xform.GridUid is not { } grid || !grids.Contains(grid) || meta.EntityPrototype is not { } proto)
                 continue;
 
+            var listed = false;
             for (var i = 0; i < bonus.Types.Count; i++)
             {
-                if (working.Contains(i) || !Matches(proto.ID, bonus.Types[i].Prototypes))
+                if (!Matches(proto.ID, bonus.Types[i].Prototypes))
                     continue;
 
-                if (Supplies(uid, bonus.MinSupply))
+                listed = true;
+                if (!working.Contains(i) && Supplies(uid, bonus.MinSupply))
                     working.Add(i);
             }
+
+            // MR. No exceptions: any other generator that gives power counts as one more type.
+            // Only real generators (power suppliers), not batteries, substations or APCs.
+            if (!listed && !other && bonus.OtherName != null
+                && TryComp<PowerSupplierComponent>(uid, out var supplier)
+                && supplier.Enabled
+                && supplier.MaxSupply >= bonus.MinSupply)
+                other = true;
         }
 
-        return (working.Count * bonus.PerType, working.Count);
+        var count = working.Count + (other ? 1 : 0);
+        return (count * bonus.PerType, count);
     }
 
     private bool Supplies(EntityUid uid, float min)

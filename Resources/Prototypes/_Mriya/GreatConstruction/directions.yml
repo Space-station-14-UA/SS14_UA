@@ -125,7 +125,16 @@
       prototypes:
       - PortableGeneratorPacman
       - PortableGeneratorSuperPacman
-      # MR. Not counted, by author's decision: RTGs and the small fuel generator J.R.P.A.C.M.A.N.
+    # MR. By author's decision every generator counts, no exceptions.
+    - name: mr-power-type-jrpacman
+      prototypes:
+      - PortableGeneratorJrPacman
+    - name: mr-power-type-rtg
+      prototypes:
+      - BaseRTG
+    - name: mr-power-type-generator
+      prototypes:
+      - BaseGenerator
     - name: mr-power-type-ame
       prototypes:
       - AmeController
@@ -138,6 +147,7 @@
     - name: mr-power-type-tesla
       prototypes:
       - TeslaCoil
+    otherName: mr-power-type-other # MR. Any other working generator: one more type.
   milestones:
   - threshold: 1500
     offer:
