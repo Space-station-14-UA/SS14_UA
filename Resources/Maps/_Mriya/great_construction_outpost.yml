@@ -10587,26 +10587,12 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -19.5,-9.5
-    - type: DeviceLinkSink
-      invokeCounter: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        1549:
-        - source: DoorStatus
-          sink: Toggle
   - uid: 1547
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -19.5,-7.5
-    - type: DeviceLinkSink
-      invokeCounter: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        1548:
-        - source: DoorStatus
-          sink: Toggle
 - proto: ShuttersNormalOpen
   entities:
   - uid: 1548
@@ -10615,26 +10601,12 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -16.5,-7.5
-    - type: DeviceLinkSink
-      invokeCounter: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        1547:
-        - source: DoorStatus
-          sink: Toggle
   - uid: 1549
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -16.5,-9.5
-    - type: DeviceLinkSink
-      invokeCounter: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        1546:
-        - source: DoorStatus
-          sink: Toggle
 - proto: ShuttersWindow
   entities:
   - uid: 1550
@@ -10643,39 +10615,18 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -19.5,-6.5
-    - type: DeviceLinkSink
-      invokeCounter: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        1557:
-        - source: DoorStatus
-          sink: Toggle
   - uid: 1551
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -19.5,-10.5
-    - type: DeviceLinkSink
-      invokeCounter: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        1559:
-        - source: DoorStatus
-          sink: Toggle
   - uid: 1552
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -19.5,-8.5
-    - type: DeviceLinkSink
-      invokeCounter: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        1558:
-        - source: DoorStatus
-          sink: Toggle
   - uid: 1553
     components:
     - type: Transform
@@ -10708,39 +10659,18 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -16.5,-6.5
-    - type: DeviceLinkSink
-      invokeCounter: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        1550:
-        - source: DoorStatus
-          sink: Toggle
   - uid: 1558
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -16.5,-8.5
-    - type: DeviceLinkSink
-      invokeCounter: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        1552:
-        - source: DoorStatus
-          sink: Toggle
   - uid: 1559
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -16.5,-10.5
-    - type: DeviceLinkSink
-      invokeCounter: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        1551:
-        - source: DoorStatus
-          sink: Toggle
 - proto: SichAirlockCommandLocked
   entities:
   - uid: 1560
@@ -10797,21 +10727,36 @@ entities:
       pos: -16.5,-11.5
     - type: DeviceLinkSource
       linkedPorts:
-        1559:
+        1546:
         - source: Pressed
-          sink: Open
-        1549:
+          sink: Toggle
+        1547:
         - source: Pressed
-          sink: Open
-        1558:
-        - source: Pressed
-          sink: Open
+          sink: Toggle
         1548:
         - source: Pressed
-          sink: Open
+          sink: Toggle
+        1549:
+        - source: Pressed
+          sink: Toggle
+        1550:
+        - source: Pressed
+          sink: Toggle
+        1551:
+        - source: Pressed
+          sink: Toggle
+        1552:
+        - source: Pressed
+          sink: Toggle
         1557:
         - source: Pressed
-          sink: Open
+          sink: Toggle
+        1558:
+        - source: Pressed
+          sink: Toggle
+        1559:
+        - source: Pressed
+          sink: Toggle
   - uid: 1566
     components:
     - type: Transform
@@ -10820,27 +10765,74 @@ entities:
       pos: -19.5,-5.5
     - type: DeviceLinkSource
       linkedPorts:
-        1550:
-        - source: Pressed
-          sink: Open
-        1547:
-        - source: Pressed
-          sink: Open
-        1552:
-        - source: Pressed
-          sink: Open
         1546:
         - source: Pressed
-          sink: Open
+          sink: Toggle
+        1547:
+        - source: Pressed
+          sink: Toggle
+        1548:
+        - source: Pressed
+          sink: Toggle
+        1549:
+        - source: Pressed
+          sink: Toggle
+        1550:
+        - source: Pressed
+          sink: Toggle
         1551:
         - source: Pressed
-          sink: Open
+          sink: Toggle
+        1552:
+        - source: Pressed
+          sink: Toggle
+        1557:
+        - source: Pressed
+          sink: Toggle
+        1558:
+        - source: Pressed
+          sink: Toggle
+        1559:
+        - source: Pressed
+          sink: Toggle
   - uid: 1567
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -19.5,-11.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        1546:
+        - source: Pressed
+          sink: Toggle
+        1547:
+        - source: Pressed
+          sink: Toggle
+        1548:
+        - source: Pressed
+          sink: Toggle
+        1549:
+        - source: Pressed
+          sink: Toggle
+        1550:
+        - source: Pressed
+          sink: Toggle
+        1551:
+        - source: Pressed
+          sink: Toggle
+        1552:
+        - source: Pressed
+          sink: Toggle
+        1557:
+        - source: Pressed
+          sink: Toggle
+        1558:
+        - source: Pressed
+          sink: Toggle
+        1559:
+        - source: Pressed
+          sink: Toggle
   - uid: 1568
     components:
     - type: Transform
@@ -10849,21 +10841,36 @@ entities:
       pos: -16.5,-5.5
     - type: DeviceLinkSource
       linkedPorts:
-        1557:
+        1546:
         - source: Pressed
-          sink: Open
+          sink: Toggle
+        1547:
+        - source: Pressed
+          sink: Toggle
         1548:
         - source: Pressed
-          sink: Open
-        1558:
-        - source: Pressed
-          sink: Open
+          sink: Toggle
         1549:
         - source: Pressed
-          sink: Open
+          sink: Toggle
+        1550:
+        - source: Pressed
+          sink: Toggle
+        1551:
+        - source: Pressed
+          sink: Toggle
+        1552:
+        - source: Pressed
+          sink: Toggle
+        1557:
+        - source: Pressed
+          sink: Toggle
+        1558:
+        - source: Pressed
+          sink: Toggle
         1559:
         - source: Pressed
-          sink: Open
+          sink: Toggle
 - proto: SignCargoDock
   entities:
   - uid: 1569
