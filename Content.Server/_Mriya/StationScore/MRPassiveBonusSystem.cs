@@ -81,8 +81,7 @@ public sealed partial class MRPassiveBonusSystem : EntitySystem
             // Only real generators (power suppliers), not batteries, substations or APCs.
             if (!listed && !other && bonus.OtherName != null
                 && TryComp<PowerSupplierComponent>(uid, out var supplier)
-                && supplier.Enabled
-                && supplier.MaxSupply >= bonus.MinSupply)
+                && SupplierWorks(supplier, bonus.MinSupply))
                 other = true;
         }
 
@@ -92,13 +91,20 @@ public sealed partial class MRPassiveBonusSystem : EntitySystem
 
     private bool Supplies(EntityUid uid, float min)
     {
-        if (TryComp<PowerSupplierComponent>(uid, out var supplier)
-            && supplier.Enabled
-            && supplier.MaxSupply >= min)
+        if (TryComp<PowerSupplierComponent>(uid, out var supplier) && SupplierWorks(supplier, min))
             return true;
 
         // MR. Radiation collectors and tesla coils charge a battery instead of supplying directly.
         return TryComp<PowerNetworkBatteryComponent>(uid, out var battery) && battery.CurrentSupply >= min;
+    }
+
+    /// <summary>
+    /// MR. A generator works only when it is connected to a power net and really gives power now,
+    /// not just could give it: an unwired or idle generator does not count.
+    /// </summary>
+    private static bool SupplierWorks(PowerSupplierComponent supplier, float min)
+    {
+        return supplier.Enabled && supplier.Net != null && supplier.CurrentSupply >= min;
     }
 
     /// <summary>

@@ -219,6 +219,34 @@ public sealed class MRConstructionProgressTest : GameTest
     config: MRTestProgressScore
   - type: MRConstructionProgress
     progression: MRTestColdProgression
+- type: mrConstructionDirection
+  id: MRTestPowerDirection
+  name: mr-direction-engineering
+  description: mr-direction-engineering-desc
+  passiveBonuses:
+  - !type:MRPowerTypesBonus
+    name: mr-bonus-power
+    perType: 150
+    minSupply: 1
+    types:
+    - name: mr-power-type-other
+      prototypes: [ DebugGenerator ]
+
+- type: mrConstructionProgression
+  id: MRTestPowerProgression
+  directions: [ MRTestPowerDirection ]
+  milestones:
+  - threshold: 10
+    chooseDirection: true
+
+- type: entity
+  id: MRTestPowerStation
+  parent: BaseStation
+  components:
+  - type: MRStationScore
+    config: MRTestProgressScore
+  - type: MRConstructionProgress
+    progression: MRTestPowerProgression
 ";
 
     [SidedDependency(Side.Server)] private MRStationScoreSystem _sScore = default!;
@@ -396,6 +424,60 @@ public sealed class MRConstructionProgressTest : GameTest
             Assert.That(score.Score - before, Is.EqualTo(30f).Within(0.01f));
             Assert.That(score.LastResult!.PassiveBonuses, Has.Count.EqualTo(1));
             Assert.That(score.LastResult.PassiveBonuses[0].Count, Is.EqualTo(3));
+        });
+    }
+
+    [Test]
+    [Description("A generator counts for the power bonus only when it is wired and really gives power.")]
+    public async Task PassiveBonusNeedsWiredGenerator()
+    {
+        EntityUid station = default;
+        EntityUid grid = default;
+
+        await Server.WaitPost(() =>
+        {
+            _sMap.CreateMap(out var mapId);
+            var gridEnt = _sMap.CreateGridEntity(mapId);
+            grid = gridEnt;
+            var steel = new Tile(_sTileDef["FloorSteel"].TileId);
+            for (var x = 0; x < 3; x++)
+            {
+                _sMap.SetTile(gridEnt, new Vector2i(x, 0), steel);
+            }
+
+            // MR. A generator alone: no cable, nothing to power.
+            _sEntMan.SpawnEntity("DebugGenerator", new EntityCoordinates(gridEnt, 0.5f, 0.5f));
+            station = _sEntMan.SpawnEntity("MRTestPowerStation", MapCoordinates.Nullspace);
+            _sStation.AddGridToStation(station, gridEnt);
+        });
+
+        await RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            var score = _sEntMan.GetComponent<MRStationScoreComponent>(station);
+            var progress = _sEntMan.GetComponent<MRConstructionProgressComponent>(station);
+
+            _sScore.SetAdminOverride((station, score), 10);
+            Assert.That(_sProgress.ChooseDirection((station, progress), "MRTestPowerDirection", "test"));
+            _sScore.SetAdminOverride((station, score), null);
+
+            Assert.That(score.LastResult!.PassiveBonuses[0].Count, Is.EqualTo(0));
+
+            // MR. Wire it to a machine that takes power.
+            _sEntMan.SpawnEntity("CableHV", new EntityCoordinates(grid, 0.5f, 0.5f));
+            _sEntMan.SpawnEntity("CableHV", new EntityCoordinates(grid, 1.5f, 0.5f));
+            _sEntMan.SpawnEntity("DebugConsumer", new EntityCoordinates(grid, 1.5f, 0.5f));
+        });
+
+        await RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            var score = _sEntMan.GetComponent<MRStationScoreComponent>(station);
+            _sScore.Recalculate((station, score));
+            Assert.That(score.LastResult!.PassiveBonuses[0].Count, Is.EqualTo(1));
+            Assert.That(score.LastResult.PassiveBonuses[0].Value, Is.EqualTo(150f).Within(0.01f));
         });
     }
 
