@@ -139,6 +139,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
             MaxAdjacencyBonus = config.MaxAdjacencyBonus,
             AirBonus = config.AirBonus,
             MaxDecorBonus = config.MaxDecorBonus,
+            MaxCorridorBonus = config.MaxCorridorBonus,
             BrightBonus = config.BrightBonus,
             BrightFactor = config.BrightFactor,
         };
@@ -166,6 +167,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         var enclosedTiles = new Dictionary<string, int>();
         var enclosedNow = new Dictionary<EntityUid, HashSet<Vector2i>>();
         var snapshots = new List<MRRoomSnapshot>();
+        var presentTypes = new HashSet<string>();
 
         foreach (var grid in grids)
         {
@@ -197,6 +199,17 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                 EvaluateUpkeep(grid, region, config);
             }
 
+            // MR. Room types without a beacon are chosen when all rooms of the grid are seen; then corridors.
+            ResolveRoomTypes(ent, regions, presentTypes);
+            foreach (var region in regions)
+            {
+                if (!region.Enclosed)
+                    continue;
+
+                EvaluateCorridor(grid, region, config);
+                FillEquipment(grid, region);
+            }
+
             // MR. Neighbours need all rooms of the grid classified first.
             ApplyAdjacency(grid, tileRegion, regions, categories, config);
             ApplyComplexes(ent, grid, tileRegion);
@@ -222,6 +235,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                                       * (1f + room.DecorBonus)
                                       * (1f + room.AirBonus)
                                       * (1f + room.LightBonus)
+                                      * (1f + room.CorridorBonus)
                                       * (1f - penalty);
                 }
 

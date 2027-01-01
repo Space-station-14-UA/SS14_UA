@@ -43,6 +43,14 @@ public sealed partial class MRStationScoreSystem
                 data.Doors.Add(_map.TileIndicesFor(grid, grid.Comp, xform.Coordinates));
         }
 
+        // MR. Airlocks and windoors, not shutters or blast doors: the doors a hall is counted by.
+        var airlocks = EntityQueryEnumerator<AirlockComponent, TransformComponent>();
+        while (airlocks.MoveNext(out _, out _, out var xform))
+        {
+            if (xform.GridUid == grid.Owner && xform.Anchored)
+                data.Airlocks.Add(_map.TileIndicesFor(grid, grid.Comp, xform.Coordinates));
+        }
+
         return data;
     }
 
@@ -135,7 +143,13 @@ public sealed partial class MRStationScoreSystem
             var xform = Transform(child);
             var pos = _map.TileIndicesFor(grid.Grid, grid.Grid.Comp, xform.Coordinates);
             if (!tileRegion.TryGetValue(pos, out var region))
+            {
+                // MR. Things on walls (cabinets, signs): rooms look at the walls around them.
+                if (!grid.WallEntities.TryGetValue(pos, out var list))
+                    grid.WallEntities[pos] = list = new List<EntityUid>();
+                list.Add(child);
                 continue;
+            }
 
             region.Entities.Add(child);
             if (xform.Anchored)
@@ -168,6 +182,8 @@ public sealed partial class MRStationScoreSystem
         public readonly HashSet<Vector2i> Doors = new();
         public readonly Dictionary<Vector2i, AtmosDirection> Blocked = new();
         public readonly Dictionary<Vector2i, List<EntityUid>> Lights = new();
+        public readonly HashSet<Vector2i> Airlocks = new();
+        public readonly Dictionary<Vector2i, List<EntityUid>> WallEntities = new();
     }
 
     private sealed class Region
@@ -210,5 +226,15 @@ public sealed partial class MRStationScoreSystem
         /// MR. Room type named by a working beacon, even when the room still lacks its equipment (for room tasks).
         /// </summary>
         public ProtoId<MRRoomTypePrototype>? BeaconTypeId;
+
+        /// <summary>
+        /// MR. Room types whose equipment is all there (no beacon); one is chosen after all rooms are seen.
+        /// </summary>
+        public readonly List<MRRoomTypePrototype> TypeCandidates = new();
+
+        /// <summary>
+        /// MR. The most complete unfinished room type, for the equipment list of the construction map.
+        /// </summary>
+        public MRRoomTypePrototype? ClosestType;
     }
 }

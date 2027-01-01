@@ -83,15 +83,10 @@ public sealed partial class MRStationScoreSystem
 
             if (missing.Count == 0 && !tooSmall)
             {
-                // MR. Room tasks of the chosen directions get their direction factor on top.
-                var multiplier = type.Multiplier * _progress.GetRoomFactor(station, type.ID);
-                if (multiplier > room.TypeMultiplier)
-                {
-                    room.TypeMultiplier = multiplier;
-                    room.RoomType = type.Name;
-                    region.RoomTypeId = type.ID;
-                }
-
+                // MR. Chosen in ResolveRoomTypes, when all rooms are seen. A room with a beacon is what
+                // its beacon says (author's rule): it gets no other type by its equipment.
+                if (room.BeaconProblem == null)
+                    region.TypeCandidates.Add(type);
                 continue;
             }
 
@@ -101,15 +96,107 @@ public sealed partial class MRStationScoreSystem
                 bestClosest = satisfied;
                 room.ClosestRoomType = type.Name;
                 room.Missing = missing;
+                region.ClosestType = type;
             }
         }
 
         // MR. A finished room type needs no hint.
-        if (room.RoomType != null)
+        if (region.TypeCandidates.Count > 0)
         {
             room.TypeSource = MRRoomTypeSource.Equipment;
             room.ClosestRoomType = null;
             room.Missing = new();
+            region.ClosestType = null;
+        }
+    }
+
+    /// <summary>
+    /// MR. A room without a beacon that has the equipment of several room types (author's rule):
+    /// a type the station does not have yet goes first; between equal ones, the one that needs less equipment.
+    /// The chosen type gives both the name and the bonus. Rooms with one type and beacon rooms are counted first.
+    /// </summary>
+    private void ResolveRoomTypes(EntityUid station, List<Region> regions, HashSet<string> present)
+    {
+        foreach (var region in regions)
+        {
+            if (region.RoomTypeId is { } beaconType)
+                present.Add(beaconType);
+        }
+
+        foreach (var region in regions)
+        {
+            if (region.TypeCandidates.Count == 1)
+                SetRoomType(station, region, region.TypeCandidates[0], present);
+        }
+
+        foreach (var region in regions)
+        {
+            if (region.TypeCandidates.Count < 2)
+                continue;
+
+            var chosen = region.TypeCandidates
+                .OrderBy(t => present.Contains(t.ID) ? 1 : 0)
+                .ThenBy(t => t.Equipment.Sum(e => e.Count))
+                .ThenByDescending(t => t.Multiplier)
+                .ThenBy(t => t.ID)
+                .First();
+            SetRoomType(station, region, chosen, present);
+        }
+    }
+
+    private void SetRoomType(EntityUid station, Region region, MRRoomTypePrototype type, HashSet<string> present)
+    {
+        // MR. Room tasks of the chosen directions get their direction factor on top.
+        region.Data.TypeMultiplier = type.Multiplier * _progress.GetRoomFactor(station, type.ID);
+        region.Data.RoomType = type.Name;
+        region.RoomTypeId = type.ID;
+        present.Add(type.ID);
+    }
+
+    /// <summary>
+    /// MR. For the construction map: the equipment of the type the room is built for, what is there and
+    /// what is needed. Its own type first, then the type its beacon names, then the closest unfinished type.
+    /// </summary>
+    private void FillEquipment(GridData grid, Region region)
+    {
+        var room = region.Data;
+        var typeId = region.RoomTypeId ?? region.BeaconTypeId;
+        var type = typeId is { } id ? _proto.Index(id) : region.ClosestType;
+        if (type == null)
+            return;
+
+        room.EquipmentFor = type.Name;
+        var equipment = type.Equipment;
+
+        // MR. A beacon room is checked by the room tasks' equipment (GetBeaconRequirements): show the closest set.
+        if (region.BeaconTypeId != null && region.RoomTypeId == null || type.Equipment.Count == 0)
+        {
+            var best = -1;
+            foreach (var (set, _) in GetBeaconRequirements(type))
+            {
+                var met = set.Count(e => CountEquipment(region.Entities, e) >= e.Count);
+                if (met <= best)
+                    continue;
+
+                best = met;
+                equipment = set;
+            }
+        }
+
+        foreach (var entry in equipment)
+        {
+            var source = entry.RequireAnchored ? region.Anchored : region.Entities;
+            room.Equipment.Add(new MRMissingEquipmentData
+            {
+                Name = entry.Name,
+                Needed = entry.Count,
+                Found = CountEquipment(source, entry),
+                Unpowered = entry.RequirePower
+                    ? source.Count(uid => Matches(uid, entry)
+                                          && TryComp<ApcPowerReceiverComponent>(uid, out var power)
+                                          && !power.Powered)
+                    : 0,
+            });
         }
     }
 

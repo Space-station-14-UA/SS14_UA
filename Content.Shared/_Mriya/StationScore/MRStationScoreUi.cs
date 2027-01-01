@@ -131,6 +131,7 @@ public sealed class MRStationScoreBoundUserInterfaceState : BoundUserInterfaceSt
     /// MR. For the room icons: the full fill bonus, the bright room bonus and how many times the lamps it takes.
     /// </summary>
     public float MaxDecorBonus;
+    public float MaxCorridorBonus;
     public float BrightBonus;
     public float BrightFactor;
     public List<MRRoomScoreData> Rooms = new();

@@ -224,6 +224,39 @@ public sealed partial class MRStationScoreConfigPrototype : IPrototype
     /// <summary>
     /// MR. How often the score is recalculated automatically.
     /// </summary>
+    /// <summary>
+    /// MR. A corridor is at least this many times longer than wide (length = tiles / typical width).
+    /// </summary>
+    [DataField]
+    public float CorridorRatio = 2.5f;
+
+    /// <summary>
+    /// MR. A corridor is not wider than this (tiles).
+    /// </summary>
+    [DataField]
+    public int CorridorMaxWidth = 5;
+
+    /// <summary>
+    /// MR. A room of any shape with this many doors is a hall, counted as a corridor.
+    /// </summary>
+    [DataField]
+    public int HallMinDoors = 6;
+
+    /// <summary>
+    /// MR. Corridor bonus for each corridor thing in it or on its walls, and the cap.
+    /// </summary>
+    [DataField]
+    public float CorridorItemBonus = 0.05f;
+
+    [DataField]
+    public float MaxCorridorBonus = 0.3f;
+
+    /// <summary>
+    /// MR. Corridor things: prototypes and their children.
+    /// </summary>
+    [DataField]
+    public List<EntProtoId> CorridorItems = new();
+
     [DataField]
     public TimeSpan UpdateInterval = TimeSpan.FromSeconds(20);
 

@@ -10,7 +10,7 @@
   startScoreDelay: 30 # MR. Seconds after round start, when lights and power have settled. Until then the score is 0.
   # MR. Starting value of the outpost (DESIGN.md 4.1), taken from "station value now" in the server log at round start.
   # Re-measure after changing the map, prices or multipliers.
-  startScore: 6746
+  startScore: 5907
   allowNegative: true # MR. Breaking what the station had at start takes the score below zero.
   defaultTilePrice: 2 # MR. Any built floor (steel floor tile: 1 steel sheet = 4 tiles).
   tilePrices:
@@ -169,6 +169,20 @@
   - { a: MRCategoryCargo, b: MRCategorySalvage, evidence: medium } # MR. 11 doors on maps.
   - { a: MRCategoryEngineering, b: MRCategoryPowerBank, evidence: medium } # MR. 9 doors on maps.
   - { a: MRCategoryMedbay, b: MRCategorySurgery, evidence: low } # MR. 5 doors on maps.
+  # MR. Corridors (author's rules): 2.5 times longer than wide and not wider than 5 tiles,
+  # or a room of any shape with 6 or more doors. Each corridor thing gives +5%, up to +30%.
+  corridorRatio: 2.5
+  corridorMaxWidth: 5
+  hallMinDoors: 6
+  corridorItemBonus: 0.05
+  maxCorridorBonus: 0.3
+  corridorItems:
+  - ExtinguisherCabinet # MR. Fire extinguisher cabinets on the walls.
+  - ClosetEmergency # MR. Oxygen (emergency) closets.
+  - ClosetFire
+  - VendingMachine
+  - DisposalUnitBase # MR. Trash bins.
+  - PottedPlantBase
   updateInterval: 20
   manualRefreshCooldown: 5
 

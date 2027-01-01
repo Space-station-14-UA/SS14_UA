@@ -62,6 +62,22 @@ public sealed class MRRoomScoreData
     public List<MRMissingEquipmentData> Missing = new();
 
     /// <summary>
+    /// MR. Equipment of the room type the room is built for (its type, its beacon's type or the closest one):
+    /// what is there and what is needed. For the construction map.
+    /// </summary>
+    public string? EquipmentFor;
+    public List<MRMissingEquipmentData> Equipment = new();
+
+    /// <summary>
+    /// MR. A corridor: long and narrow, or a hall with many doors. Corridor things (vending machines, plants,
+    /// emergency closets...) give it a bonus.
+    /// </summary>
+    public bool Corridor;
+    public int Doors;
+    public int CorridorItems;
+    public float CorridorBonus;
+
+    /// <summary>
     /// MR. Multiplier of the built strict room type (with its direction factor), 1 if none.
     /// </summary>
     public float TypeMultiplier = 1f;
