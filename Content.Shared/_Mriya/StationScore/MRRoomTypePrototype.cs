@@ -6,8 +6,9 @@ namespace Content.Shared._Mriya.StationScore;
 /// <summary>
 /// MR. A room type (bar, workshop, hydroponics...). An enclosed room that has all the listed
 /// working equipment gets the bonus multiplier for its tiles. A station beacon with one of
-/// <see cref="BeaconAliases"/> in the room gives the type without equipment (DESIGN.md 4.3).
-/// A type without equipment can only be given by a beacon.
+/// <see cref="BeaconAliases"/> in the room sets the claimed type for hints; to get the bonus,
+/// the room must also have the equipment the type needs (DESIGN.md 4.3).
+/// A type without equipment needs only the beacon.
 /// </summary>
 [Prototype("mrRoomType")]
 public sealed partial class MRRoomTypePrototype : IPrototype
@@ -33,7 +34,7 @@ public sealed partial class MRRoomTypePrototype : IPrototype
     /// <summary>
     /// MR. Beacon texts that name this room type (Ukrainian, English, variants). The type's own name always counts.
     /// Compared ignoring case, punctuation and extra spaces: exact match first, then the longest alias found
-    /// as whole words in the text.
+    /// as whole words in the text. The beacon only names the type: the bonus also needs <see cref="Equipment"/>.
     /// </summary>
     [DataField]
     public List<string> BeaconAliases = new();
