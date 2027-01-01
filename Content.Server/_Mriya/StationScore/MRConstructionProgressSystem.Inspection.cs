@@ -1,3 +1,4 @@
+using Content.Shared._Mriya.StationScore;
 using Content.Shared.Cargo.Components;
 using Robust.Shared.Prototypes;
 
@@ -45,7 +46,7 @@ public sealed partial class MRConstructionProgressSystem
             var minutes = (int) Math.Round(progression.NegativeInspectionDelay.TotalMinutes);
             Announce(ent, Loc.GetString("mr-construction-inspection-warning", ("minutes", minutes)));
             AddLog(ent, Loc.GetString("mr-construction-log-inspection-warning",
-                ("score", FormatNumber(score.Score)), ("minutes", minutes)));
+                ("score", MRNumberFormat.Format(score.Score)), ("minutes", minutes)));
             return;
         }
 
@@ -55,10 +56,10 @@ public sealed partial class MRConstructionProgressSystem
         comp.InspectionDue = null;
         comp.InspectionCame = true;
         Announce(ent, Loc.GetString("mr-construction-inspection-arrived"));
-        AddLog(ent, Loc.GetString("mr-construction-log-inspection-arrived", ("score", FormatNumber(score.Score))));
+        AddLog(ent, Loc.GetString("mr-construction-log-inspection-arrived", ("score", MRNumberFormat.Format(score.Score))));
         _chatManager.SendAdminAlert(Loc.GetString("mr-construction-inspection-admin",
             ("station", Name(ent)),
-            ("score", FormatNumber(score.Score))));
+            ("score", MRNumberFormat.Format(score.Score))));
     }
 
     /// <summary>
@@ -70,9 +71,9 @@ public sealed partial class MRConstructionProgressSystem
             _cargo.UpdateBankAccount((station, bank), -amount, bank.PrimaryAccount);
 
         Announce(station, Loc.GetString("mr-construction-inspection-fine",
-            ("money", FormatNumber(amount)), ("reason", reason)));
+            ("money", MRNumberFormat.Format(amount)), ("reason", reason)));
         if (TryComp<MRConstructionProgressComponent>(station, out var comp))
-            AddLog((station, comp), Loc.GetString("mr-construction-log-inspection-fine", ("money", FormatNumber(amount))));
+            AddLog((station, comp), Loc.GetString("mr-construction-log-inspection-fine", ("money", MRNumberFormat.Format(amount))));
     }
 
     /// <summary>
@@ -82,10 +83,10 @@ public sealed partial class MRConstructionProgressSystem
     {
         GiveReward(station, money, spawns);
         Announce(station, Loc.GetString("mr-construction-inspection-aid",
-            ("money", money), ("moneyText", FormatNumber(money)), ("count", spawns.Count)));
+            ("money", money), ("moneyText", MRNumberFormat.Format(money)), ("count", spawns.Count)));
         if (TryComp<MRConstructionProgressComponent>(station, out var comp))
             AddLog((station, comp), Loc.GetString("mr-construction-log-inspection-aid",
-                ("money", FormatNumber(money)), ("count", spawns.Count)));
+                ("money", MRNumberFormat.Format(money)), ("count", spawns.Count)));
     }
 
     /// <summary>

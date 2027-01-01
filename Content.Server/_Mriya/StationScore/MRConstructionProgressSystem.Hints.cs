@@ -12,6 +12,7 @@ namespace Content.Server._Mriya.StationScore;
 public sealed partial class MRConstructionProgressSystem
 {
     private readonly Dictionary<(string, string), bool> _hintMatchCache = new();
+    private readonly Dictionary<EntityUid, bool> _scoredGridCache = new();
 
     private void FillHints(Entity<MRConstructionProgressComponent> ent,
         MRConstructionProgressionPrototype progression,
@@ -279,7 +280,6 @@ public sealed partial class MRConstructionProgressSystem
     /// </summary>
     private void AddRoomEquipmentLines(EntityUid station, MRHintRoomCondition condition, List<MRHintLineData> lines)
     {
-        var score = EntityManager.System<MRStationScoreSystem>();
         var rooms = TryComp<MRStationScoreComponent>(station, out var scoreComp)
             ? scoreComp.RoomSnapshots.Where(r => r.RoomType == condition.RoomType).ToList()
             : new List<MRRoomSnapshot>();
@@ -289,7 +289,7 @@ public sealed partial class MRConstructionProgressSystem
         var bestMet = -1;
         foreach (var room in rooms)
         {
-            var counts = condition.Equipment.Select(e => score.CountEquipment(room.Entities, e)).ToArray();
+            var counts = condition.Equipment.Select(e => _score.CountEquipment(room.Entities, e)).ToArray();
             var met = counts.Where((c, i) => c >= condition.Equipment[i].Count).Count()
                       + (room.Lights >= condition.Lights ? 1 : 0);
             if (met <= bestMet)
@@ -415,12 +415,10 @@ public sealed partial class MRConstructionProgressSystem
         return count;
     }
 
-    private readonly Dictionary<EntityUid, bool> _scoredGridCache = new();
-
     private bool IsScoredGridCached(EntityUid station, EntityUid grid)
     {
         if (!_scoredGridCache.TryGetValue(grid, out var scored))
-            _scoredGridCache[grid] = scored = EntityManager.System<MRStationScoreSystem>().IsScoredGrid(station, grid);
+            _scoredGridCache[grid] = scored = _score.IsScoredGrid(station, grid);
         return scored;
     }
 
