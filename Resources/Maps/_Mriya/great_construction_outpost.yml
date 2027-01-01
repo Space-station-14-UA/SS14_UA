@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/30/2026 09:21:16
-  entityCount: 1956
+  entityCount: 1959
 maps:
 - 1
 grids:
@@ -9549,6 +9549,23 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -0.5,10.5
+- proto: MRConstructionMap
+  entities:
+  - uid: 1957
+    components:
+    - type: Transform
+      parent: 2
+      pos: -2.6736221,11.606123
+  - uid: 1958
+    components:
+    - type: Transform
+      parent: 2
+      pos: -2.4580832,11.43825
+  - uid: 1959
+    components:
+    - type: Transform
+      parent: 2
+      pos: -2.2425442,11.270377
 - proto: MRConstructionRewardSpawnPoint
   entities:
   - uid: 1362

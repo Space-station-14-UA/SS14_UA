@@ -2,3 +2,17 @@
 mr-station-score-room-corridor = Коридор
 mr-room-legend-corridor = коридор
 mr-room-icon-corridor = Коридор ({$doors} дверей): речей для коридору {$items}, бонус +{$percent}% (найбільше +{$max}%). Рахуються шафки з вогнегасниками, кисневі й пожежні шафи, торгові автомати, смітники й вазони.
+
+## MR. Construction map.
+mr-construction-map-outside = [color=gray]Ви не в кімнаті. Станьте всередині приміщення, закритого стінами й дверима.[/color]
+mr-construction-map-no-station = [color=gray]Мапа не на станції Великого будівництва.[/color]
+mr-construction-map-name = [font size=16][bold]{$name}[/bold][/font]
+mr-construction-map-price = Ціна кімнати: [bold]{$score}[/bold] (множник ×{$multiplier}, плиток {$tiles})
+mr-construction-map-state = [bold]Стан кімнати[/bold]
+mr-construction-map-equipment = [bold]Обладнання для бонусу «{$type}»[/bold]
+mr-construction-map-item-have = [color=#7FD17F]✔[/color] {$name}: {$found} з {$needed}
+mr-construction-map-item-missing = [color=#E05A4F]✘[/color] {$name}: {$found} з {$needed}
+mr-construction-map-item-unpowered = [color=#E8A23A]✘[/color] {$name}: {$found} з {$needed}, без живлення {$unpowered}
+mr-construction-map-no-equipment = [color=gray]Обладнання цієї кімнати не дає бонусу типу кімнати. Поставте маячок з назвою кімнати, щоб побачити, що для неї потрібно.[/color]
+mr-construction-map-refresh = Оновити
+mr-construction-map-click-hint = [color=gray]Клацніть на іншу кімнату, щоб подивитися її; правою кнопкою — назад до вашої.[/color]

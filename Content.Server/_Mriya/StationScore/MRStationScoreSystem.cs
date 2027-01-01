@@ -58,6 +58,8 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(_ => _beaconRequirements = null);
+        SubscribeLocalEvent<MRConstructionMapComponent, BoundUIOpenedEvent>(OnMapOpened);
+        SubscribeLocalEvent<MRConstructionMapComponent, MRConstructionMapRefreshMessage>(OnMapRefresh);
 
         Subs.BuiEvents<MRStationScoreConsoleComponent>(MRStationScoreUiKey.Key,
             subs =>
@@ -168,6 +170,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         var enclosedNow = new Dictionary<EntityUid, HashSet<Vector2i>>();
         var snapshots = new List<MRRoomSnapshot>();
         var presentTypes = new HashSet<string>();
+        var shapes = new List<MRRoomShape>();
 
         foreach (var grid in grids)
         {
@@ -256,6 +259,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                     continue;
 
                 result.Rooms.Add(room);
+                shapes.Add(new MRRoomShape(grid.Grid.Owner, region.Tiles, Boundary(region).ToList(), room));
                 result.TrashCount += room.TrashCount;
                 result.PuddleCount += room.PuddleCount;
                 FillRoomFacts(ent.Comp, config, grid, region, enclosedNow);
@@ -331,9 +335,11 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         ent.Comp.Score = total;
         ent.Comp.LastResult = result;
         ent.Comp.RoomSnapshots = snapshots;
+        ent.Comp.RoomShapes = shapes;
 
         var ev = new MRStationScoreCalculatedEvent(total);
         RaiseLocalEvent(ent, ref ev);
+        UpdateMaps(ent);
     }
 
     /// <summary>
