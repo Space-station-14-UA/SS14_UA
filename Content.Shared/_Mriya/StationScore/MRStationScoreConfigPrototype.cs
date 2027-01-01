@@ -235,7 +235,8 @@ public sealed partial class MRStationScoreConfigPrototype : IPrototype
 
     /// <summary>
     /// MR. Starting value of the station as a constant (DESIGN.md 4.1): the station is the same every round.
-    /// Re-measure it with the mrstationvalue command after changing the map, prices or multipliers.
+    /// After changing the map, prices or multipliers, start a round and take "station value now"
+    /// from the server log (written when the starting value is fixed).
     /// Not set: the value is measured in the round after <see cref="StartScoreDelay"/>.
     /// </summary>
     [DataField]

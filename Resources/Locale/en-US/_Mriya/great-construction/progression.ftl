@@ -58,52 +58,7 @@ cmd-mrsetscore-help = Використання: mrsetscore <бал | clear>
 cmd-mrsetscore-hint = <бал | clear>
 cmd-mrsetscore-invalid = Бал має бути числом або словом «clear».
 cmd-mrsetscore-done = {$station}: бал тепер {$score}.
-cmd-mrconstructionlog-desc = Показує журнал подій режиму «Велике будівництво».
-cmd-mrconstructionlog-help = Використання: mrconstructionlog
-cmd-mrconstructionlog-header = {$station}, бал {$score}:
 cmd-mrconstruction-no-station = Немає станції з підрахунком балів.
-cmd-mrconstructionlog-snapshots = Бал у часі:
-cmd-mrsetmilestone-desc = Встановлює бал станції рівно на поріг сходинки з указаним номером (1 означає першу), щоб перевірити нагороди й розвилки.
-cmd-mrsetmilestone-help = Використання: mrsetmilestone <номер сходинки>
-cmd-mrsetmilestone-hint = <номер сходинки, 1 означає першу>
-cmd-mrsetmilestone-range = Номер сходинки має бути від 1 до {$max}.
-cmd-mrchoosedirection-desc = Обирає напрямок, який зараз пропонує термінал будівництва (без перевірки доступу).
-cmd-mrchoosedirection-help = Використання: mrchoosedirection <id напрямку>
-cmd-mrchoosedirection-hint = <id напрямку>
-cmd-mrchoosedirection-not-offered = Цей напрямок зараз не пропонується. Пропонуються: {$offered}
-cmd-mrchoosedirection-done = Обрано напрямок {$direction}.
-cmd-mrpickoption-desc = Обирає нагороду, що чекає на терміналі (без перевірки доступу).
-cmd-mrpickoption-help = Використання: mrpickoption <id нагороди>
-cmd-mrpickoption-hint = <id нагороди>
-cmd-mrpickoption-not-offered = Такої нагороди зараз немає. Пропонуються: {$offered}
-cmd-mrpickoption-done = Обрано нагороду {$option}.
-cmd-mrnextmilestone-desc = Встановлює бал станції рівно на наступну ціль: сходинку, сходинку гілки або наступну випадкову нагороду.
-cmd-mrnextmilestone-help = Використання: mrnextmilestone
-cmd-mrnextmilestone-none = Наступної цілі немає: усе пройдено.
-cmd-mrconstructionpool-desc = Показує нагороди поточної гілки: що взято, що чекає на терміналі, що закрито.
-cmd-mrconstructionpool-help = Використання: mrconstructionpool
-cmd-mrconstructionpool-header = {$station}:
-cmd-mrconstructionpool-branch = Гілка «{$branch}», випадкових нагород видано: {$mix}{$done ->
-    [1] , нагород більше немає.
-   *[other] .
-}
-cmd-mrconstructionpool-row =   [{$status ->
-    [taken] взято
-    [locked] закрито (спершу потрібна перша кімната)
-    [waiting] чекає на терміналі
-   *[other] вільна
-}] {$id}: {$name}, {$money} кредитів
-cmd-mrconstructionpool-no-branch = Гілку ще не обрано.
-cmd-mrconstructionpool-taken = Отримані нагороди: {$list}
-cmd-mrconstructionpool-offer = Вибір {$number} (сходинка {$threshold}{$mix ->
-    [1] , випадкова нагорода
-   *[other] {""}
-}): {$list}
-cmd-mrconstructionpool-closed = Закриті напрямки: {$list}
-cmd-mrscorerooms-desc = Показує кожну кімнату станції: її бал і штрафи за сміття, калюжі й темряву, бонус за повітря, а також стартову вартість станції.
-cmd-mrscorerooms-help = Використання: mrscorerooms
-cmd-mrscorerooms-station = {$station}: бал {$score}, стартова вартість {$start}.
-cmd-mrscorerooms-room = ({$x}, {$y}) плиток: {$tiles}, бал {$score}, тип {$type} ({$source}), маячок {$beacon}, сміття −{$trash}%, калюжі −{$puddles}%, темрява −{$dark}%, повітря +{$air}%
 
 ## MR. Round summary.
 mr-construction-summary-header = [bold][color=gold]Велике будівництво: {$station}[/color][/bold]
@@ -114,20 +69,12 @@ mr-construction-summary-row =   {$time} {$bar} {$score}
 mr-construction-summary-row-up =   {$time} {$bar} {$score} [color=green](+{$change})[/color]
 mr-construction-summary-row-down =   {$time} {$bar} {$score} [color=red](−{$change})[/color]
 mr-construction-summary-events = Події:
-cmd-mrhints-desc = Показує завдання-підказки наступної сходинки так, як їх бачить термінал будівництва.
-cmd-mrhints-help = Використання: mrhints
-cmd-mrhints-header = {$station}: бал {$score}, мета «{$milestone}», сміття зараз {$trash}, на старті {$start}.
-cmd-mrhints-task =   [{$done}] {$name}
-cmd-mrhints-line =       [{$done}] {$text}
-cmd-mrstationvalue-desc = Показує розраховану вартість станції без віднімання стартової. Нею оновлюють startScore у налаштуваннях після зміни мапи, цін чи множників.
-cmd-mrstationvalue-help = Використання: mrstationvalue
-cmd-mrstationvalue-line = {$station}: вартість зараз {$value}, стартова в налаштуваннях {$constant}, бал {$score}.
 
 ## MR. Check below zero (DESIGN.md 4.2).
 mr-construction-inspection-warning = Будівельне управління зафіксувало: персонал пошкодив надане обладнання станції, і вона коштує менше, ніж на початку раунду. У вас {$minutes} хвилин, щоб відновити станцію, інакше прилетить перевірка.
 mr-construction-inspection-cancelled = Станцію відновлено. Перевірку Будівельного управління скасовано, дякуємо за роботу.
 mr-construction-inspection-arrived = Час на відновлення вийшов. На станцію прибуває перевірка Будівельного управління: рішення щодо командування буде ухвалено найближчим часом.
-mr-construction-inspection-admin = Велике будівництво: на станцію {$station} прибула перевірка, бал {$score}. Рішення за вами. Штраф з рахунку карго: mrfine <сума> [причина]. Допомога: mraid <кредити> [предмети...]. Звільнення командування й завершення раунду: mrdismisscommand [причина]. Стан: mrinspection.
+mr-construction-inspection-admin = Велике будівництво: на станцію {$station} прибула перевірка, бал {$score}. Рішення за вами. Штраф з рахунку карго: mrfine <сума> [причина]. Допомога: mraid <кредити> [предмети...]. Звільнення командування й завершення раунду: mrdismisscommand [причина].
 mr-construction-inspection-default-reason = пошкодження наданого обладнання станції
 mr-construction-inspection-fine = За результатами перевірки станцію оштрафовано на {$money} кредитів з рахунку карго. Причина: {$reason}.
 mr-construction-inspection-aid = За результатами перевірки станція отримує пільгову допомогу{$money ->
@@ -145,18 +92,6 @@ mr-construction-log-inspection-fine = Перевірка: штраф {$money} к
 mr-construction-log-inspection-aid = Перевірка: допомога {$money} кредитів, предметів: {$count}.
 mr-construction-log-inspection-dismissed = Перевірка: командування звільнено, раунд завершено.
 
-cmd-mrinspection-desc = Показує стан перевірки при від'ємному балі: скільки хвилин бал нижче нуля і коли прилетить перевірка.
-cmd-mrinspection-help = Використання: mrinspection
-cmd-mrinspection-line = {$station}: бал {$score}. {$negative ->
-    [-1] Бал не від'ємний.
-   *[other] Бал нижче нуля {$negative} хв.
-} {$due ->
-    [-1] {$came ->
-        [1] Перевірка вже прибула.
-       *[other] Перевірки не очікується.
-    }
-   *[other] Перевірка прилетить через {$due} хв.
-}
 cmd-mrfine-desc = Штрафує станцію «Великого будівництва» з рахунку карго й оголошує це екіпажу.
 cmd-mrfine-help = Використання: mrfine <сума> [причина]
 cmd-mrfine-invalid = Сума має бути додатним цілим числом.

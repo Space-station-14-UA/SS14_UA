@@ -78,11 +78,6 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
         return score;
     }
 
-    public bool IsTaken(MRConstructionProgressComponent comp, ProtoId<MRConstructionRewardPrototype> id)
-    {
-        return comp.Taken.Contains(id);
-    }
-
     /// <summary>
     /// MR. Reward can be given now: not taken yet and everything it requires is taken.
     /// </summary>
@@ -114,14 +109,6 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
     }
 
     /// <summary>
-    /// MR. The branch whose pool is used now: the active one, or the last finished one.
-    /// </summary>
-    public ProtoId<MRConstructionDirectionPrototype>? GetPoolBranch(MRConstructionProgressComponent comp)
-    {
-        return comp.Active ?? comp.FinishedBranch;
-    }
-
-    /// <summary>
     /// MR. Rewards of the first waiting offer that can still be picked.
     /// </summary>
     public List<MRConstructionRewardPrototype> GetOfferedRewards(MRConstructionProgressComponent comp)
@@ -133,11 +120,6 @@ public sealed partial class MRConstructionProgressSystem : EntitySystem
             .Where(id => IsAvailable(comp, id))
             .Select(id => _proto.Index(id))
             .ToList();
-    }
-
-    public IReadOnlyList<MRConstructionLogEntry> GetLog(EntityUid station)
-    {
-        return TryComp<MRConstructionProgressComponent>(station, out var comp) ? comp.Log : [];
     }
 
     private void OnStartup(Entity<MRConstructionProgressComponent> ent, ref ComponentStartup args)

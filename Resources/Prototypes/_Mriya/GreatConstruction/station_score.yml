@@ -8,7 +8,7 @@
     - ProtectedGrid
   subtractStartScore: true # MR. Score counts from the station as it was at round start.
   startScoreDelay: 30 # MR. Seconds after round start, when lights and power have settled. Until then the score is 0.
-  # MR. Starting value of the outpost (DESIGN.md 4.1), measured with mrstationvalue (new outpost map, 2026-12-30).
+  # MR. Starting value of the outpost (DESIGN.md 4.1), taken from "station value now" in the server log at round start.
   # Re-measure after changing the map, prices or multipliers.
   startScore: 6746
   allowNegative: true # MR. Breaking what the station had at start takes the score below zero.
