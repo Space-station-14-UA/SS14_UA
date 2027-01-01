@@ -291,6 +291,10 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                 result.EnclosedTileCount += region.Tiles.Count;
                 if (!EvaluateBeacons(ent, grid, region, roomTypes, aliases))
                     EvaluateRoomTypes(ent, region, roomTypes, region.Data);
+                // MR. Same power check as the room types: a powered machine or a working lamp in the room
+                // or on its walls (power storage rooms have no machines that take power).
+                // ClassifyRoom below may also mark it powered by any powered thing inside.
+                region.Data.Powered = HasPower(grid, region);
                 ClassifyRoom(region, categories, config);
                 EvaluateUpkeep(grid, region, config);
             }

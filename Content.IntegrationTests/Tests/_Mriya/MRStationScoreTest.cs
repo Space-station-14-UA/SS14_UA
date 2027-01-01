@@ -96,6 +96,14 @@ public sealed class MRStationScoreTest : GameTest
   - type: MRStationScore
     config: MRTestStartScore
 
+# MR. A real wall lamp with a tube that works without a power net.
+- type: entity
+  id: MRTestLitLamp
+  parent: Poweredlight
+  components:
+  - type: ApcPowerReceiver
+    needsPower: false
+
 - type: entity
   id: MRTestScoreStation
   parent: BaseStation
@@ -801,6 +809,47 @@ public sealed class MRStationScoreTest : GameTest
             Assert.That(room.RoomTypeId, Is.EqualTo("MRTestBeaconBar"));
             Assert.That(room.TypeSource, Is.EqualTo(Content.Shared._Mriya.StationScore.MRRoomTypeSource.Beacon));
             Assert.That(room.BeaconProblem, Is.Null);
+        });
+    }
+
+    [Test]
+    [Description("A room with no machines is powered when a working lamp hangs on its wall (power storage rooms).")]
+    public async Task WallLampPowersRoom()
+    {
+        EntityUid station = default;
+
+        await Server.WaitPost(() =>
+        {
+            _sMap.CreateMap(out var mapId);
+            var grid = _sMap.CreateGridEntity(mapId);
+            var steel = new Tile(_sTileDef["FloorSteel"].TileId);
+
+            for (var x = 0; x <= 4; x++)
+            for (var y = 0; y <= 4; y++)
+            {
+                _sMap.SetTile(grid, new Vector2i(x, y), steel);
+                if (x == 0 || y == 0 || x == 4 || y == 4)
+                    _sEntMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, x + 0.5f, y + 0.5f));
+            }
+
+            _sEntMan.SpawnEntity("MRTestLitLamp", new EntityCoordinates(grid, 0.5f, 2.5f));
+            station = _sEntMan.SpawnEntity("MRTestScoreStation", MapCoordinates.Nullspace);
+            _sStation.AddGridToStation(station, grid);
+        });
+
+        await RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            var comp = _sEntMan.GetComponent<MRStationScoreComponent>(station);
+            _sScore.Recalculate((station, comp));
+            var powered = false;
+            foreach (var room in comp.LastResult!.Rooms)
+            {
+                powered |= room.Powered;
+            }
+
+            Assert.That(powered, Is.True);
         });
     }
 }
