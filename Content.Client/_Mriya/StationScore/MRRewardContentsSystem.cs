@@ -11,29 +11,30 @@ namespace Content.Client._Mriya.StationScore;
 /// <summary>
 /// MR. What a reward gives, item by item, taken from the prototypes (names as in the game):
 /// crates and kits are opened one level, stacks are counted in pieces, flatpacks show the machine inside.
+/// Only for showing the cards in the terminal: the rewards themselves are given by the server.
 /// </summary>
-public static class MRRewardContents
+public sealed class MRRewardContentsSystem : EntitySystem
 {
-    public static List<(string Name, int Count)> Describe(IEnumerable<string> spawns,
-        IPrototypeManager proto,
-        IComponentFactory factory,
-        IEntityManager entMan)
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IComponentFactory _factory = default!;
+
+    public List<(string Name, int Count)> Describe(IEnumerable<string> spawns)
     {
         var result = new List<(string Name, int Count)>();
 
         void Add(string id, int count)
         {
-            if (count <= 0 || !proto.TryIndex<EntityPrototype>(id, out var entity))
+            if (count <= 0 || !_proto.TryIndex<EntityPrototype>(id, out var entity))
                 return;
 
             var name = entity.Name;
-            if (entity.TryGetComponent<FlatpackComponent>(out var flatpack, factory)
+            if (entity.TryGetComponent<FlatpackComponent>(out var flatpack, _factory)
                 && flatpack.Entity is { } inside
-                && proto.TryIndex<EntityPrototype>(inside, out var machine))
+                && _proto.TryIndex<EntityPrototype>(inside, out var machine))
             {
                 name = Loc.GetString("mr-station-score-contents-flatpack", ("name", machine.Name));
             }
-            else if (entity.TryGetComponent<StackComponent>(out var stack, factory))
+            else if (entity.TryGetComponent<StackComponent>(out var stack, _factory))
             {
                 count *= Math.Max(1, stack.Count);
             }
@@ -56,10 +57,10 @@ public static class MRRewardContents
 
         foreach (var id in spawns)
         {
-            if (!proto.TryIndex<EntityPrototype>(id, out var entity))
+            if (!_proto.TryIndex<EntityPrototype>(id, out var entity))
                 continue;
 
-            if (entity.TryGetComponent<StorageFillComponent>(out var fill, factory) && fill.Contents.Count > 0)
+            if (entity.TryGetComponent<StorageFillComponent>(out var fill, _factory) && fill.Contents.Count > 0)
             {
                 foreach (var entry in fill.Contents)
                 {
@@ -70,12 +71,12 @@ public static class MRRewardContents
                 continue;
             }
 
-            if (entity.TryGetComponent<EntityTableContainerFillComponent>(out var table, factory)
+            if (entity.TryGetComponent<EntityTableContainerFillComponent>(out var table, _factory)
                 && table.Containers.Count > 0)
             {
                 foreach (var selector in table.Containers.Values)
                 {
-                    foreach (var (spawn, average) in selector.AverageSpawns(entMan, proto, new EntityTableContext()))
+                    foreach (var (spawn, average) in selector.AverageSpawns(EntityManager, _proto, new EntityTableContext()))
                     {
                         Add(spawn, (int) Math.Round(average));
                     }
