@@ -162,6 +162,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
         float Price(string type) => config.TilePrices.TryGetValue(type, out var p) ? p : config.DefaultTilePrice;
 
         var roomTypes = config.RoomTypes.Select(id => _proto.Index(id)).ToList();
+        var exclusive = ExclusiveEntries(roomTypes);
         var aliases = BuildBeaconAliases(roomTypes);
         var categories = config.Categories.Select(id => _proto.Index(id)).ToList();
         BuildCategoryIndex(config, categories);
@@ -193,7 +194,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
 
                 result.EnclosedTileCount += region.Tiles.Count;
                 if (!EvaluateBeacons(ent, grid, region, roomTypes, aliases))
-                    EvaluateRoomTypes(ent, region, roomTypes, region.Data);
+                    EvaluateRoomTypes(ent, region, roomTypes, exclusive, region.Data);
                 // MR. Same power check as the room types: a powered machine or a working lamp in the room
                 // or on its walls (power storage rooms have no machines that take power).
                 // ClassifyRoom below may also mark it powered by any powered thing inside.

@@ -34,7 +34,8 @@ public sealed class MRRoomPanel : BoxContainer
     {
         RemoveAllChildren();
 
-        var name = MRRoomView.Name(room) ?? Loc.GetString("mr-station-score-room-unnamed", ("tiles", room.Tiles));
+        var view = _entMan.System<MRRoomViewSystem>();
+        var name = view.Name(room) ?? Loc.GetString("mr-station-score-room-unnamed", ("tiles", room.Tiles));
         AddChild(Line(Loc.GetString("mr-construction-map-name", ("name", FormattedMessage.EscapeText(name)))));
         AddChild(Line(Loc.GetString("mr-construction-map-price",
             ("score", MRNumberFormat.Format(room.Score)),
@@ -45,7 +46,7 @@ public sealed class MRRoomPanel : BoxContainer
         var state = Section(SectionColor, out var stateBox);
         stateBox.AddChild(Line(Loc.GetString("mr-construction-map-state")));
         var sprites = _entMan.System<SpriteSystem>();
-        foreach (var icon in MRRoomView.Icons(settings, room))
+        foreach (var icon in view.Icons(settings, room))
         {
             var row = new BoxContainer { Orientation = LayoutOrientation.Horizontal, SeparationOverride = 6 };
             var rect = Icon(sprites.Frame0(icon.Icon), 1f, 32);

@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Shared._Mriya.StationScore;
 using Robust.Shared.Utility;
 using static Content.Client._Mriya.StationScore.UI.MRTerminalStyle;
@@ -5,15 +6,10 @@ using static Content.Client._Mriya.StationScore.UI.MRTerminalStyle;
 namespace Content.Client._Mriya.StationScore.UI;
 
 /// <summary>
-/// MR. One icon of a room's state: the picture, its colour and what it means in words.
+/// MR. How a room is shown in the terminal and on the construction map: its name, its state icons and the
+/// room names drawn on the map. Texts only, no controls: the pages lay them out their own way.
 /// </summary>
-public readonly record struct MRRoomIcon(SpriteSpecifier Icon, Color Color, string Text);
-
-/// <summary>
-/// MR. How a room is shown in the terminal and on the construction map: its name and its state icons.
-/// Texts only, no controls: the pages lay the icons out their own way.
-/// </summary>
-public static class MRRoomView
+public sealed class MRRoomViewSystem : EntitySystem
 {
     // MR. Room icons: sprites of the game, tinted by state.
     public static readonly SpriteSpecifier LightIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Objects/Power/light_bulb.rsi"), "normal");
@@ -28,7 +24,7 @@ public static class MRRoomView
     /// <summary>
     /// MR. The room type is what names the room: it is there and beats the content category.
     /// </summary>
-    public static bool TypeWins(MRRoomScoreData room)
+    public bool TypeWins(MRRoomScoreData room)
     {
         return room.RoomType != null && room.TypeMultiplier >= room.CategoryMultiplier;
     }
@@ -38,7 +34,7 @@ public static class MRRoomView
     /// (its icon is red); a corridor; its content category; otherwise "room of N tiles". Null for a tiny
     /// closet with nothing in it.
     /// </summary>
-    public static string? Name(MRRoomScoreData room)
+    public string? Name(MRRoomScoreData room)
     {
         if (TypeWins(room))
             return Loc.GetString(room.RoomType!);
@@ -58,7 +54,7 @@ public static class MRRoomView
     /// <summary>
     /// MR. Icons of one room: light, dirt, fill, size, air and how its type was found. Numbers only in tooltips.
     /// </summary>
-    public static List<MRRoomIcon> Icons(MRStationScoreBoundUserInterfaceState state, MRRoomScoreData room)
+    public List<MRRoomIcon> Icons(MRStationScoreBoundUserInterfaceState state, MRRoomScoreData room)
     {
         var icons = new List<MRRoomIcon>();
         var typeWins = TypeWins(room);
@@ -132,5 +128,67 @@ public static class MRRoomView
             icons.Add(new MRRoomIcon(EquipmentIcon, Color.White, Loc.GetString("mr-room-icon-type-equipment")));
 
         return icons;
+    }
+
+    // MR. Label colours: a room type in gold like the outline, a corridor in a cool grey-blue, content in white.
+    private static readonly Color TypeLabel = Color.FromHex("#FFD479");
+    private static readonly Color CorridorLabel = Color.FromHex("#9DB7CF");
+    private static readonly Color ContentLabel = Color.FromHex("#E6E6E6");
+
+    /// <summary>
+    /// MR. Names the score gave to rooms without a beacon: their type, "corridor" or their content.
+    /// Rooms with a beacon already have the beacon's label; plain rooms get none.
+    /// </summary>
+    public List<(Vector2i, string, Color)> RoomLabels(MRConstructionMapBoundUserInterfaceState state)
+    {
+        var labels = new List<(Vector2i, string, Color)>();
+        foreach (var map in state.Rooms)
+        {
+            var room = map.Room;
+            if (room.BeaconText != null || room.TypeSource == MRRoomTypeSource.Beacon || map.Tiles.Count == 0)
+                continue;
+
+            Color color;
+            if (TypeWins(room))
+                color = TypeLabel;
+            else if (room.Corridor)
+                color = CorridorLabel;
+            else if (room.CategoryRecognized && room.Category != null)
+                color = ContentLabel;
+            else
+                continue;
+
+            if (Name(room) is { } name)
+                labels.Add((Middle(map.Tiles), name, color));
+        }
+
+        return labels;
+    }
+
+    /// <summary>
+    /// MR. The room's tile nearest to its centre, so the label is inside even in an L-shaped room.
+    /// </summary>
+    private static Vector2i Middle(List<Vector2i> tiles)
+    {
+        var centre = Vector2.Zero;
+        foreach (var tile in tiles)
+        {
+            centre += tile;
+        }
+
+        centre /= tiles.Count;
+        var best = tiles[0];
+        var bestDistance = float.MaxValue;
+        foreach (var tile in tiles)
+        {
+            var distance = (tile - centre).LengthSquared();
+            if (distance >= bestDistance)
+                continue;
+
+            best = tile;
+            bestDistance = distance;
+        }
+
+        return best;
     }
 }

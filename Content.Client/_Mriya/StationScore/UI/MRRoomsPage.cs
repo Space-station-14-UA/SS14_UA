@@ -42,10 +42,11 @@ public sealed class MRRoomsPage : MRStationScorePage
         var rows = new List<Control>();
         var shownText = new StringBuilder();
         var shown = 0;
+        var view = EntMan.System<MRRoomViewSystem>();
         foreach (var room in state.Rooms)
         {
             // MR. Tiny closets clutter the list; a named room or a beacon problem is always shown.
-            var name = MRRoomView.Name(room);
+            var name = view.Name(room);
             if (name == null)
                 continue;
 
@@ -62,7 +63,7 @@ public sealed class MRRoomsPage : MRStationScorePage
             row.AddChild(text);
             shownText.Append(markup).Append('|');
 
-            foreach (var icon in MRRoomView.Icons(state, room))
+            foreach (var icon in view.Icons(state, room))
             {
                 row.AddChild(RoomIcon(icon.Icon, icon.Color, icon.Text));
                 shownText.Append(icon.Text).Append(icon.Color).Append('|');
@@ -109,13 +110,13 @@ public sealed class MRRoomsPage : MRStationScorePage
             grid.AddChild(new Label { Text = Loc.GetString(text), MinWidth = 110, VAlign = Label.VAlignMode.Center });
         }
 
-        Add(MRRoomView.LightIcon, Color.White, "mr-room-legend-light");
-        Add(MRRoomView.DirtIcon, Warn, "mr-room-legend-dirt");
-        Add(MRRoomView.FillIcon, Good, "mr-room-legend-fill");
-        Add(MRRoomView.SizeIcon, Warn, "mr-room-legend-size");
-        Add(MRRoomView.AirIcon, Good, "mr-room-legend-air");
-        Add(MRRoomView.BeaconIcon, Color.White, "mr-room-legend-type");
-        Add(MRRoomView.CorridorIcon, Good, "mr-room-legend-corridor");
+        Add(MRRoomViewSystem.LightIcon, Color.White, "mr-room-legend-light");
+        Add(MRRoomViewSystem.DirtIcon, Warn, "mr-room-legend-dirt");
+        Add(MRRoomViewSystem.FillIcon, Good, "mr-room-legend-fill");
+        Add(MRRoomViewSystem.SizeIcon, Warn, "mr-room-legend-size");
+        Add(MRRoomViewSystem.AirIcon, Good, "mr-room-legend-air");
+        Add(MRRoomViewSystem.BeaconIcon, Color.White, "mr-room-legend-type");
+        Add(MRRoomViewSystem.CorridorIcon, Good, "mr-room-legend-corridor");
         box.AddChild(grid);
         box.AddChild(Line(Loc.GetString("mr-room-legend-hint")));
         return box;

@@ -26,12 +26,12 @@ namespace Content.Server._Mriya.StationScore;
 /// </summary>
 public sealed partial class MRStationScoreSystem
 {
-    private void EvaluateRoomTypes(EntityUid station, Region region, List<MRRoomTypePrototype> roomTypes, MRRoomScoreData room)
+    private void EvaluateRoomTypes(EntityUid station, Region region, List<MRRoomTypePrototype> roomTypes,
+        HashSet<MRRoomEquipmentEntry> exclusive, MRRoomScoreData room)
     {
         if (roomTypes.Count == 0)
             return;
 
-        var exclusive = ExclusiveEntries(roomTypes);
         var bestClosest = (Exclusive: 0, Fraction: 0f);
         foreach (var type in roomTypes)
         {
