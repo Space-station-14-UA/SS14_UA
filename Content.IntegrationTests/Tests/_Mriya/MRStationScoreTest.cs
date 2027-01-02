@@ -835,10 +835,11 @@ public sealed class MRStationScoreTest : GameTest
     }
 
     [Test]
-    [Description("A room with no machines is powered when a working lamp hangs on its wall (power storage rooms).")]
+    [Description("A room with no machines is powered when a working lamp on its wall shines into it; a lamp on its wall shining out does not count.")]
     public async Task WallLampPowersRoom()
     {
         EntityUid station = default;
+        EntityUid lamp = default;
 
         await Server.WaitPost(() =>
         {
@@ -854,7 +855,9 @@ public sealed class MRStationScoreTest : GameTest
                     _sEntMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, x + 0.5f, y + 0.5f));
             }
 
-            _sEntMan.SpawnEntity("MRTestLitLamp", new EntityCoordinates(grid, 0.5f, 2.5f));
+            // MR. On the west wall, turned west: it shines out of the room.
+            lamp = _sEntMan.SpawnEntity("MRTestLitLamp", new EntityCoordinates(grid, 0.5f, 2.5f));
+            _sEntMan.System<SharedTransformSystem>().SetLocalRotation(lamp, -MathF.PI / 2f);
             station = _sEntMan.SpawnEntity("MRTestScoreStation", MapCoordinates.Nullspace);
             _sStation.AddGridToStation(station, grid);
         });
@@ -871,17 +874,39 @@ public sealed class MRStationScoreTest : GameTest
                 powered |= room.Powered;
             }
 
+            Assert.That(powered, Is.False);
+
+            // MR. Turned east, into the room.
+            _sEntMan.System<SharedTransformSystem>().SetLocalRotation(lamp, MathF.PI / 2f);
+        });
+
+        await RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            var comp = _sEntMan.GetComponent<MRStationScoreComponent>(station);
+            _sScore.Recalculate((station, comp));
+            var powered = false;
+            var lights = 0;
+            foreach (var room in comp.LastResult!.Rooms)
+            {
+                powered |= room.Powered;
+                lights += room.Lights;
+            }
+
             Assert.That(powered, Is.True);
+            Assert.That(lights, Is.EqualTo(1));
         });
     }
 
     [Test]
-    [Description("A long narrow room is a corridor: its plants give a bonus up to the cap; a square room is not one.")]
+    [Description("A long room 2 tiles wide is a corridor: its plants give a bonus up to the cap; a square room and a passage 1 tile wide are not.")]
     public async Task CorridorGetsBonus()
     {
         EntityUid station = default;
 
-        // Layout: a corridor 8x1 inside walls (x 0..9, y 0..2), and a 3x3 room above it (x 0..4, y 2..6).
+        // Layout: a corridor 8x2 inside walls (x 0..9, y 0..3), a 3x3 room above it (x 0..4, y 3..7)
+        // and a passage 1x4 next to the room (x 4..6, y 3..8).
         await Server.WaitPost(() =>
         {
             _sMap.CreateMap(out var mapId);
@@ -889,16 +914,19 @@ public sealed class MRStationScoreTest : GameTest
             var steel = new Tile(_sTileDef["FloorSteel"].TileId);
 
             for (var x = 0; x <= 9; x++)
-            for (var y = 0; y <= 6; y++)
+            for (var y = 0; y <= 8; y++)
             {
-                var corridorWall = y <= 2 && (x == 0 || x == 9 || y == 0 || y == 2);
-                var roomWall = x <= 4 && y >= 2 && (x == 0 || x == 4 || y == 2 || y == 6);
-                var inside = y == 1 && x is > 0 and < 9 || x is > 0 and < 4 && y is > 2 and < 6;
-                if (!corridorWall && !roomWall && !inside)
+                var corridorWall = y <= 3 && (x == 0 || x == 9 || y == 0 || y == 3);
+                var roomWall = x <= 4 && y is >= 3 and <= 7 && (x == 0 || x == 4 || y == 3 || y == 7);
+                var passageWall = x is >= 4 and <= 6 && y >= 3 && (x == 4 || x == 6 || y == 3 || y == 8);
+                var inside = y is 1 or 2 && x is > 0 and < 9
+                             || x is > 0 and < 4 && y is > 3 and < 7
+                             || x == 5 && y is > 3 and < 8;
+                if (!corridorWall && !roomWall && !passageWall && !inside)
                     continue;
 
                 _sMap.SetTile(grid, new Vector2i(x, y), steel);
-                if (corridorWall || roomWall)
+                if (corridorWall || roomWall || passageWall)
                     _sEntMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, x + 0.5f, y + 0.5f));
             }
 
@@ -919,12 +947,15 @@ public sealed class MRStationScoreTest : GameTest
             var result = comp.LastResult!;
             MRRoomScoreData? corridor = null;
             MRRoomScoreData? square = null;
+            MRRoomScoreData? passage = null;
             foreach (var room in result.Rooms)
             {
-                if (room.Tiles == 8)
+                if (room.Tiles == 16)
                     corridor = room;
                 else if (room.Tiles == 9)
                     square = room;
+                else if (room.Tiles == 4)
+                    passage = room;
             }
 
             Assert.That(corridor, Is.Not.Null);
@@ -934,8 +965,10 @@ public sealed class MRStationScoreTest : GameTest
 
             // MR. Two plants give 2 x 10%, capped at 15%.
             Assert.That(corridor.CorridorBonus, Is.EqualTo(0.15f).Within(0.001f));
-            Assert.That(corridor.Score, Is.EqualTo(8f * 2f * 1.15f).Within(0.01f));
+            Assert.That(corridor.Score, Is.EqualTo(16f * 2f * 1.15f).Within(0.01f));
             Assert.That(square!.Corridor, Is.False);
+            Assert.That(passage, Is.Not.Null);
+            Assert.That(passage!.Corridor, Is.False);
         });
     }
 

@@ -231,6 +231,12 @@ public sealed partial class MRStationScoreConfigPrototype : IPrototype
     public float CorridorRatio = 2.5f;
 
     /// <summary>
+    /// MR. A corridor (and a hall) is at least this wide (tiles).
+    /// </summary>
+    [DataField]
+    public int CorridorMinWidth = 2;
+
+    /// <summary>
     /// MR. A corridor is not wider than this (tiles).
     /// </summary>
     [DataField]

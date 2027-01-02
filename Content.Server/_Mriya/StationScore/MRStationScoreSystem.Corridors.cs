@@ -7,7 +7,8 @@ namespace Content.Server._Mriya.StationScore;
 
 /// <summary>
 /// MR. Corridors (author's rules): a room at least <see cref="MRStationScoreConfigPrototype.CorridorRatio"/> times
-/// longer than wide and not wider than <see cref="MRStationScoreConfigPrototype.CorridorMaxWidth"/>, or a hall
+/// longer than wide, from <see cref="MRStationScoreConfigPrototype.CorridorMinWidth"/> to
+/// <see cref="MRStationScoreConfigPrototype.CorridorMaxWidth"/> tiles wide, or a hall
 /// of any shape with <see cref="MRStationScoreConfigPrototype.HallMinDoors"/> doors. A room with a room type or
 /// a beacon is what the beacon or the equipment says, not a corridor. Corridor things give a bonus.
 /// </summary>
@@ -20,7 +21,11 @@ public sealed partial class MRStationScoreSystem
         if (room.RoomType != null || room.BeaconProblem != null || region.BeaconTypeId != null)
             return;
 
+        // MR. A passage one tile wide (an airlock vestibule, a gap behind machines) is not a corridor.
         var width = TypicalWidth(region);
+        if (width < config.CorridorMinWidth)
+            return;
+
         var length = (float) region.Tiles.Count / width;
         var narrow = width <= config.CorridorMaxWidth && length >= config.CorridorRatio * width;
         if (!narrow && room.Doors < config.HallMinDoors)

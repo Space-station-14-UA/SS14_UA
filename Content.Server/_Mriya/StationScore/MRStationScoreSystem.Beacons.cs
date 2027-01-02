@@ -208,12 +208,12 @@ public sealed partial class MRStationScoreSystem
         var lit = new HashSet<EntityUid>();
         foreach (var pos in region.Tiles)
         {
-            AddLights(grid, pos, lit);
+            AddLights(grid, pos, region, lit);
             foreach (var dir in Cardinals)
             {
                 var next = pos + dir.CardinalToIntVec();
                 if (!region.Contains(next))
-                    AddLights(grid, next, lit);
+                    AddLights(grid, next, region, lit);
             }
         }
 
@@ -319,18 +319,6 @@ public sealed partial class MRStationScoreSystem
                 return true;
         }
 
-        foreach (var pos in region.Tiles)
-        {
-            if (grid.Lights.ContainsKey(pos))
-                return true;
-
-            foreach (var dir in Cardinals)
-            {
-                if (grid.Lights.ContainsKey(pos + dir.CardinalToIntVec()))
-                    return true;
-            }
-        }
-
-        return false;
+        return CountLights(grid, region) > 0;
     }
 }

@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Linq;
 using System.Text;
 using Content.Server.Atmos.EntitySystems;
@@ -172,6 +173,10 @@ public sealed partial class MRStationScoreSystem
             if (!grid.Lights.TryGetValue(pos, out var list))
                 grid.Lights[pos] = list = new List<EntityUid>();
             list.Add(uid);
+
+            // MR. A wall lamp shines to one side (rotation 0: the room is to the south): it lights that room only.
+            var facing = xform.LocalRotation.RotateVec(new Vector2(0f, -1f));
+            grid.LightFacing[uid] = pos + new Vector2i((int) MathF.Round(facing.X), (int) MathF.Round(facing.Y));
         }
     }
 
@@ -183,6 +188,7 @@ public sealed partial class MRStationScoreSystem
         public readonly Dictionary<Vector2i, AtmosDirection> Blocked = new();
         public readonly Dictionary<Vector2i, List<EntityUid>> Lights = new();
         public readonly HashSet<Vector2i> Airlocks = new();
+        public readonly Dictionary<EntityUid, Vector2i> LightFacing = new();
         public readonly Dictionary<Vector2i, List<EntityUid>> WallEntities = new();
     }
 

@@ -133,9 +133,21 @@ public sealed partial class MRStationScoreSystem
         return true;
     }
 
-    private static void AddLights(GridData grid, Vector2i pos, HashSet<EntityUid> lit)
+    /// <summary>
+    /// MR. Lamps on a tile that light the room: all of them on its floor, on its walls only those facing into it.
+    /// A lamp on a wall between two rooms counts for the room it shines into, not for the other one.
+    /// </summary>
+    private static void AddLights(GridData grid, Vector2i pos, Region region, HashSet<EntityUid> lit)
     {
-        if (grid.Lights.TryGetValue(pos, out var list))
-            lit.UnionWith(list);
+        if (!grid.Lights.TryGetValue(pos, out var list))
+            return;
+
+        foreach (var uid in list)
+        {
+            if (region.Contains(pos)
+                || !grid.LightFacing.TryGetValue(uid, out var facing)
+                || region.Contains(facing))
+                lit.Add(uid);
+        }
     }
 }
