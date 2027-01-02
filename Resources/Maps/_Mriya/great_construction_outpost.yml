@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/30/2026 09:21:16
-  entityCount: 1959
+  entityCount: 1954
 maps:
 - 1
 grids:
@@ -1225,6 +1225,13 @@ entities:
     - type: Transform
       parent: 2
       pos: -11.004636,-19.2435
+- proto: BoxFolderBlue
+  entities:
+  - uid: 1576
+    components:
+    - type: Transform
+      parent: 2
+      pos: -7.5,11.5
 - proto: BoxFolderClipboardThreePapers
   entities:
   - uid: 126
@@ -4634,33 +4641,10 @@ entities:
     - type: Transform
       parent: 2
       pos: -12.5,-21.5
-  - uid: 730
-    components:
-    - type: Transform
-      parent: 2
-      pos: -15.5,11.5
     - type: NavMapBeacon
-      text: Вихід 3
+      text: Кімната відпочинку
     - type: WarpPoint
-      location: Вихід 3
-  - uid: 731
-    components:
-    - type: Transform
-      parent: 2
-      pos: -14.5,-8.5
-    - type: NavMapBeacon
-      text: Вихід 2
-    - type: WarpPoint
-      location: Вихід 2
-  - uid: 732
-    components:
-    - type: Transform
-      parent: 2
-      pos: -15.5,-28.5
-    - type: NavMapBeacon
-      text: Вихід 1
-    - type: WarpPoint
-      location: Вихід 1
+      location: Кімната відпочинку
 - proto: DefaultStationBeaconArmory
   entities:
   - uid: 733
@@ -9415,6 +9399,11 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -12.391254,2.8250418
+  - uid: 1577
+    components:
+    - type: Transform
+      parent: 2
+      pos: -7.55,10.65
 - proto: LockerAtmosphericsFilledHardsuit
   entities:
   - uid: 1341
@@ -9555,17 +9544,17 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: -2.6736221,11.606123
+      pos: -10.45,11.55
   - uid: 1958
     components:
     - type: Transform
       parent: 2
-      pos: -2.4580832,11.43825
+      pos: -9.5,11.55
   - uid: 1959
     components:
     - type: Transform
       parent: 2
-      pos: -2.2425442,11.270377
+      pos: -8.55,11.55
 - proto: MRConstructionRewardSpawnPoint
   entities:
   - uid: 1362
@@ -9610,6 +9599,23 @@ entities:
     - type: Transform
       parent: 2
       pos: -18.5,-26.5
+- proto: Paper
+  entities:
+  - uid: 1571
+    components:
+    - type: Transform
+      parent: 2
+      pos: -10.55,10.6
+  - uid: 1572
+    components:
+    - type: Transform
+      parent: 2
+      pos: -10.4,10.5
+  - uid: 1573
+    components:
+    - type: Transform
+      parent: 2
+      pos: -8.45,10.55
 - proto: PaperScrap
   entities:
   - uid: 1369
@@ -9632,6 +9638,18 @@ entities:
     - type: Transform
       parent: 2
       pos: -1.8343658,-20.861542
+- proto: Pen
+  entities:
+  - uid: 1574
+    components:
+    - type: Transform
+      parent: 2
+      pos: -10.15,10.4
+  - uid: 1575
+    components:
+    - type: Transform
+      parent: 2
+      pos: -8.2,10.45
 - proto: PlasticFlapsAirtightClear
   entities:
   - uid: 1373
@@ -10903,57 +10921,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -12.5,-10.5
-- proto: SpaceCash1000
-  entities:
-  - uid: 1571
-    components:
-    - type: Transform
-      parent: 2
-      pos: -8.471182,10.65781
-  - uid: 1572
-    components:
-    - type: Transform
-      parent: 2
-      pos: -8.216869,11.046808
-  - uid: 1573
-    components:
-    - type: Transform
-      parent: 2
-      pos: -9.401394,11.71658
-  - uid: 1574
-    components:
-    - type: Transform
-      parent: 2
-      pos: -10.122406,11.721312
-- proto: SpaceCash10000
-  entities:
-  - uid: 1575
-    components:
-    - type: Transform
-      parent: 2
-      pos: -10.0546055,11.342287
-  - uid: 1576
-    components:
-    - type: Transform
-      parent: 2
-      pos: -9.490747,10.804532
-  - uid: 1577
-    components:
-    - type: Transform
-      parent: 2
-      pos: -7.427416,10.813787
-  - uid: 1578
-    components:
-    - type: Transform
-      parent: 2
-      pos: -7.9265213,11.531087
-- proto: SpaceCash1000000
-  entities:
-  - uid: 1579
-    components:
-    - type: Transform
-      parent: 2
-      pos: -8.674122,11.339666
 - proto: SpawnPointAtmos
   entities:
   - uid: 1901
