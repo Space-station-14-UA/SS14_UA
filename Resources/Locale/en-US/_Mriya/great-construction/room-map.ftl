@@ -17,3 +17,8 @@ mr-construction-map-no-equipment = [color=gray]У кімнаті ще нема �
 mr-construction-map-beacon-only = [color=#7FD17F]✔[/color] Для «{$type}» обладнання не потрібне: бонус дає сам маячок.
 mr-construction-map-refresh = Оновити
 mr-construction-map-click-hint = [color=gray]Клацніть на іншу кімнату, щоб подивитися її; правою кнопкою — назад до вашої.[/color]
+
+## MR. Lounge room type.
+mr-room-type-lounge = Кімната відпочинку
+mr-room-equipment-soft-seat = м'яка лавка або зручне крісло
+mr-room-equipment-vending = торговий автомат

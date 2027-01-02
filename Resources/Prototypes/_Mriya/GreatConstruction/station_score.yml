@@ -10,7 +10,7 @@
   startScoreDelay: 30 # MR. Seconds after round start, when lights and power have settled. Until then the score is 0.
   # MR. Starting value of the outpost (DESIGN.md 4.1), taken from "station value now" in the server log at round start.
   # Re-measure after changing the map, prices or multipliers.
-  startScore: 5989
+  startScore: 6587
   allowNegative: true # MR. Breaking what the station had at start takes the score below zero.
   defaultTilePrice: 2 # MR. Any built floor (steel floor tile: 1 steel sheet = 4 tiles).
   tilePrices:
@@ -131,6 +131,7 @@
   - MRRoomSelection
   - MRRoomHarvest
   - MRRoomBiofab
+  - MRRoomLounge
   # MR. Rooms recognized by content (room_categories.yml): multiplier = category multiplier
   # x completeness x purity, never below 1. A built strict room type above is used if it gives more.
   categories:
@@ -367,7 +368,6 @@
   - "спальні"
   - "житлова кімната"
   - "житло"
-  - "кімната відпочинку"
   - "dorms"
   - "dormitory"
   - "dorm"
@@ -961,6 +961,28 @@
   - "біофабрика"
   - "biofab"
   - "biofabricator"
+
+# MR. Lounge (author's request): soft seats and vending machines. Both can be built or bought.
+- type: mrRoomType
+  id: MRRoomLounge
+  name: mr-room-type-lounge
+  multiplier: 2
+  minTiles: 12
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "кімната відпочинку"
+  - "відпочинок"
+  - "зона відпочинку"
+  - "вітальня"
+  - "lounge"
+  - "rest room"
+  equipment:
+  - name: mr-room-equipment-soft-seat
+    prototypes: [ BenchComfy, ComfyChair ]
+    count: 3
+    requirePower: false
+  - name: mr-room-equipment-vending
+    prototypes: [ VendingMachine ]
+    count: 2
 
 - type: mrRoomType
   id: MRRoomBridge # MR. Standard station beacon room: recognized by beacon only.
