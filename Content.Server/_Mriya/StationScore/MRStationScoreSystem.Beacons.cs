@@ -251,7 +251,7 @@ public sealed partial class MRStationScoreSystem
         if (_beaconRequirements.TryGetValue(type.ID, out var found))
             return found;
 
-        return type.Equipment.Count > 0
+        return type.Equipment.Count > 0 && !type.BeaconAlone
             ? [(type.Equipment, 0)]
             : [];
     }

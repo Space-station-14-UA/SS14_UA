@@ -205,6 +205,11 @@ public sealed partial class MRStationScoreSystem
             return;
 
         room.EquipmentFor = type.Name;
+
+        // MR. A standard room with its beacon: the beacon alone gives the bonus, nothing to list.
+        if (type.BeaconAlone && room.TypeSource == MRRoomTypeSource.Beacon)
+            return;
+
         var equipment = type.Equipment;
 
         // MR. A beacon room is checked by the room tasks' equipment (GetBeaconRequirements): show the closest set.

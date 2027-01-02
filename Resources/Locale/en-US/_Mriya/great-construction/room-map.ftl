@@ -22,3 +22,16 @@ mr-construction-map-click-hint = [color=gray]Клацніть на іншу кі
 mr-room-type-lounge = Кімната відпочинку
 mr-room-equipment-soft-seat = м'яка лавка або зручне крісло
 mr-room-equipment-vending = торговий автомат
+
+## MR. Equipment of room types taken from the game maps.
+mr-room-equipment-radar = консоль радара
+mr-room-equipment-crew-monitor = консоль моніторингу екіпажу
+mr-room-equipment-weapon-recharger = зарядник зброї
+mr-room-equipment-camera-monitor = консоль камер
+mr-room-equipment-fax = факс
+mr-room-equipment-comfy-chair = зручне крісло
+mr-room-equipment-wood-table = дерев'яний стіл
+mr-room-equipment-cryo-pod = кріокапсула
+mr-room-equipment-exosuit-fab = фабрикатор екзокостюмів
+mr-room-equipment-borg-charger = зарядна станція боргів
+mr-room-equipment-ai-core = ядро ШІ

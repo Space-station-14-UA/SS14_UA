@@ -40,6 +40,13 @@ public sealed partial class MRRoomTypePrototype : IPrototype
     public List<string> BeaconAliases = new();
 
     /// <summary>
+    /// MR. A beacon alone gives the bonus (standard station rooms: bridge, offices...). <see cref="Equipment"/> then
+    /// only lets the room be recognized without a beacon.
+    /// </summary>
+    [DataField]
+    public bool BeaconAlone;
+
+    /// <summary>
     /// MR. A room named by a beacon needs power (a powered machine or a working lamp) to count as this type.
     /// </summary>
     [DataField]
