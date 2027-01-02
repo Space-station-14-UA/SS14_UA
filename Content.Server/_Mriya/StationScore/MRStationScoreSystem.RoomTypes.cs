@@ -31,7 +31,8 @@ public sealed partial class MRStationScoreSystem
         if (roomTypes.Count == 0)
             return;
 
-        var bestClosest = 0;
+        var exclusive = ExclusiveEntries(roomTypes);
+        var bestClosest = (Exclusive: 0, Fraction: 0f);
         foreach (var type in roomTypes)
         {
             // MR. A type without equipment is given only by a beacon.
@@ -40,6 +41,7 @@ public sealed partial class MRStationScoreSystem
 
             var missing = new List<MRMissingEquipmentData>();
             var satisfied = 0;
+            var satisfiedExclusive = 0;
 
             foreach (var entry in type.Equipment)
             {
@@ -60,6 +62,8 @@ public sealed partial class MRStationScoreSystem
                 if (found - unpowered >= entry.Count)
                 {
                     satisfied++;
+                    if (exclusive.Contains(entry))
+                        satisfiedExclusive++;
                     continue;
                 }
 
@@ -90,10 +94,13 @@ public sealed partial class MRStationScoreSystem
                 continue;
             }
 
-            // MR. Remember the most complete unfinished room type as a hint for the terminal.
-            if (satisfied > bestClosest || satisfied > 0 && room.ClosestRoomType == null)
+            // MR. Remember the most complete unfinished room type as a hint for the terminal and the map.
+            // Only things of this type count as a sign of it: a table or a chair is in many types, so a room
+            // with tables alone is not "almost a kitchen".
+            var closest = (Exclusive: satisfiedExclusive, Fraction: (float) satisfied / type.Equipment.Count);
+            if (satisfiedExclusive > 0 && closest.CompareTo(bestClosest) > 0)
             {
-                bestClosest = satisfied;
+                bestClosest = closest;
                 room.ClosestRoomType = type.Name;
                 room.Missing = missing;
                 region.ClosestType = type;
@@ -108,6 +115,38 @@ public sealed partial class MRStationScoreSystem
             room.Missing = new();
             region.ClosestType = null;
         }
+    }
+
+    /// <summary>
+    /// MR. Equipment entries whose things are in no other room type: a sign of the type.
+    /// </summary>
+    private static HashSet<MRRoomEquipmentEntry> ExclusiveEntries(List<MRRoomTypePrototype> roomTypes)
+    {
+        var owners = new Dictionary<string, HashSet<string>>();
+        foreach (var type in roomTypes)
+        {
+            foreach (var entry in type.Equipment)
+            {
+                foreach (var proto in entry.Prototypes)
+                {
+                    if (!owners.TryGetValue(proto, out var set))
+                        owners[proto] = set = new HashSet<string>();
+                    set.Add(type.ID);
+                }
+            }
+        }
+
+        var result = new HashSet<MRRoomEquipmentEntry>();
+        foreach (var type in roomTypes)
+        {
+            foreach (var entry in type.Equipment)
+            {
+                if (entry.Prototypes.All(p => owners[p].Count == 1))
+                    result.Add(entry);
+            }
+        }
+
+        return result;
     }
 
     /// <summary>

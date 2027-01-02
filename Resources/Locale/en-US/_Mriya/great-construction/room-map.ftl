@@ -13,6 +13,7 @@ mr-construction-map-equipment = [bold]Обладнання для бонусу �
 mr-construction-map-item-have = [color=#7FD17F]✔[/color] {$name}: {$found} з {$needed}
 mr-construction-map-item-missing = [color=#E05A4F]✘[/color] {$name}: {$found} з {$needed}
 mr-construction-map-item-unpowered = [color=#E8A23A]✘[/color] {$name}: {$found} з {$needed}, без живлення {$unpowered}
-mr-construction-map-no-equipment = [color=gray]Обладнання цієї кімнати не дає бонусу типу кімнати. Поставте маячок з назвою кімнати, щоб побачити, що для неї потрібно.[/color]
+mr-construction-map-no-equipment = [color=gray]У кімнаті ще нема речей, за якими можна впізнати її тип. Поставте маячок з назвою кімнати або характерне обладнання (мікрохвильовку, автолат, протолат…), і тут з'явиться список.[/color]
+mr-construction-map-beacon-only = [color=#7FD17F]✔[/color] Для «{$type}» обладнання не потрібне: бонус дає сам маячок.
 mr-construction-map-refresh = Оновити
 mr-construction-map-click-hint = [color=gray]Клацніть на іншу кімнату, щоб подивитися її; правою кнопкою — назад до вашої.[/color]

@@ -259,7 +259,7 @@ public sealed partial class MRStationScoreSystem : EntitySystem
                     continue;
 
                 result.Rooms.Add(room);
-                shapes.Add(new MRRoomShape(grid.Grid.Owner, region.Tiles, Boundary(region).ToList(), room));
+                shapes.Add(new MRRoomShape(grid.Grid.Owner, region.Tiles, Outline(region), room));
                 result.TrashCount += room.TrashCount;
                 result.PuddleCount += room.PuddleCount;
                 FillRoomFacts(ent.Comp, config, grid, region, enclosedNow);

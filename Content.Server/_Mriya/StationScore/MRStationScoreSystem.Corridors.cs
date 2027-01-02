@@ -105,6 +105,26 @@ public sealed partial class MRStationScoreSystem
         return result;
     }
 
+    /// <summary>
+    /// MR. For the construction map: the walls around the room with the corner tiles too, so the outline is closed.
+    /// </summary>
+    private static List<Vector2i> Outline(Region region)
+    {
+        var result = new HashSet<Vector2i>();
+        foreach (var pos in region.Tiles)
+        {
+            for (var x = -1; x <= 1; x++)
+            for (var y = -1; y <= 1; y++)
+            {
+                var next = pos + new Vector2i(x, y);
+                if (!region.Contains(next))
+                    result.Add(next);
+            }
+        }
+
+        return result.ToList();
+    }
+
     private bool IsCorridorItem(EntityUid uid, MRStationScoreConfigPrototype config)
     {
         if (config.CorridorItems.Count == 0 || MetaData(uid).EntityPrototype is not { } proto)

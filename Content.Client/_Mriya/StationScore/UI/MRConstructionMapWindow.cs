@@ -90,9 +90,72 @@ public sealed class MRConstructionMapWindow : FancyWindow
             }
         }
 
+        _map.RoomLabels = RoomLabels(state);
         _shownRoom = -1; // MR. New data: redraw the panel.
         _clickedRoom = null;
         UpdateRoom();
+    }
+
+    // MR. Label colours: a room type in gold like the outline, a corridor in a cool grey-blue, content in white.
+    private static readonly Color TypeLabel = Color.FromHex("#FFD479");
+    private static readonly Color CorridorLabel = Color.FromHex("#9DB7CF");
+    private static readonly Color ContentLabel = Color.FromHex("#E6E6E6");
+
+    /// <summary>
+    /// MR. Names the score gave to rooms without a beacon: their type, "corridor" or their content.
+    /// Rooms with a beacon already have the beacon's label; plain rooms get none.
+    /// </summary>
+    private static List<(Vector2i, string, Color)> RoomLabels(MRConstructionMapBoundUserInterfaceState state)
+    {
+        var labels = new List<(Vector2i, string, Color)>();
+        foreach (var map in state.Rooms)
+        {
+            var room = map.Room;
+            if (room.BeaconText != null || room.TypeSource == MRRoomTypeSource.Beacon || map.Tiles.Count == 0)
+                continue;
+
+            Color color;
+            if (MRRoomView.TypeWins(room))
+                color = TypeLabel;
+            else if (room.Corridor)
+                color = CorridorLabel;
+            else if (room.CategoryRecognized && room.Category != null)
+                color = ContentLabel;
+            else
+                continue;
+
+            if (MRRoomView.Name(room) is { } name)
+                labels.Add((Middle(map.Tiles), name, color));
+        }
+
+        return labels;
+    }
+
+    /// <summary>
+    /// MR. The room's tile nearest to its centre, so the label is inside even in an L-shaped room.
+    /// </summary>
+    private static Vector2i Middle(List<Vector2i> tiles)
+    {
+        var centre = Vector2.Zero;
+        foreach (var tile in tiles)
+        {
+            centre += tile;
+        }
+
+        centre /= tiles.Count;
+        var best = tiles[0];
+        var bestDistance = float.MaxValue;
+        foreach (var tile in tiles)
+        {
+            var distance = (tile - centre).LengthSquared();
+            if (distance >= bestDistance)
+                continue;
+
+            best = tile;
+            bestDistance = distance;
+        }
+
+        return best;
     }
 
     protected override void FrameUpdate(FrameEventArgs args)

@@ -79,6 +79,12 @@ public sealed class MRRoomPanel : BoxContainer
                     ("unpowered", item.Unpowered))));
             }
         }
+        else if (room.EquipmentFor is { } beaconOnly && room.TypeSource == MRRoomTypeSource.Beacon)
+        {
+            // MR. A type given by a beacon alone: nothing to build for its bonus.
+            equipmentBox.AddChild(Line(Loc.GetString("mr-construction-map-beacon-only",
+                ("type", FormattedMessage.EscapeText(Loc.GetString(beaconOnly))))));
+        }
         else
         {
             equipmentBox.AddChild(Line(Loc.GetString("mr-construction-map-no-equipment")));
