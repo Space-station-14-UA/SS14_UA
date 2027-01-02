@@ -1,0 +1,81 @@
+# MR. Shared milestone ladder of the "Great Construction" mode, version 2 (DESIGN.md 5.2): 100 -> 500 -> 750 -> 1000.
+# Every milestone is reached once per round and never taken back, even if the score drops.
+# money: given at once on the milestone (waits on the terminal for the "take reward" button).
+# offer: rewards (rewards.yml) of which command picks exactly one; their money comes with the pick.
+# At 1000 the crew chooses the direction; its milestones are in directions.yml.
+# Thresholds are compared with the score counted from the station value at round start (station_score.yml).
+- type: mrConstructionProgression
+  id: MRGreatConstructionProgression
+  snapshotInterval: 300 # MR. Score saved every 5 minutes for the round summary.
+  offerRemainingDirections: false # MR. One branch per round.
+  mixStep: 1000 # MR. After the last milestone of the branch: every 1000 points one more untaken reward of the branch.
+  mixMode: Choice # MR. Choice = pick one of mixChoices random rewards; Direct = one random reward at once.
+  mixChoices: 3
+  introAnnouncement: mr-construction-intro # MR. Round start help (DESIGN.md 5.3).
+  introDelay: 20
+  reminderAnnouncement: mr-construction-reminder # MR. If no milestone is reached in 5 minutes.
+  reminderDelay: 300
+  negativeCheck: true # MR. Check below zero (DESIGN.md 4.2): warning, then the inspection and an admin notice.
+  negativeWarningDelay: 600 # MR. 10 minutes below zero without a break before the warning.
+  negativeInspectionDelay: 1800 # MR. 30 minutes after the warning to restore the station.
+  startRooms: # MR. Count from the start: cargo, and the medical and science rooms (their heads are always there).
+  - roomType: MRRoomCargo
+    factor: 1.0
+  - roomType: MRRoomMedbay
+    factor: 1.0
+  - roomType: MRRoomScience
+    factor: 1.0
+  directions:
+  - MRDirectionEntertainment
+  - MRDirectionEngineering
+  - MRDirectionAgrarian
+  milestones:
+  # MR. tasks: hint tasks shown while the milestone is the next goal (DESIGN.md 5.3); only the first milestone has
+  # them. After it the terminal shows the tasks of the rewards and directions command chose ("tasks" in rewards.yml and
+  # directions.yml), each until it is done. Milestones open by score. A task without conditions is advice. Conditions:
+  # !type:MRHintCleanCondition (no trash and puddles in rooms), !type:MRHintRoomsCondition (rooms: count, minTiles,
+  # newOnly, roomTypes, requireDoor/Light/Power), !type:MRHintEntitiesCondition (items), !type:MRHintDirectionCondition.
+  - threshold: 100
+    name: mr-milestone-order
+    money: 2500 # MR. Guaranteed, whatever is picked.
+    tasks:
+    - name: mr-hint-clean
+      description: mr-hint-clean-desc
+      conditions:
+      - !type:MRHintCleanCondition
+    offer:
+    - MRRewardCleaning
+    - MRRewardDecorWorkshop
+    - MRRewardRareMaterials
+  - threshold: 500
+    name: mr-milestone-first-rooms
+    offer:
+    - MRRewardMedical
+    - MRRewardScience
+    - MRRewardDefense
+  - threshold: 750
+    name: mr-milestone-links
+    rooms: # MR. Assumption: dorm and vault come here (open question in DESIGN.md 9).
+    - roomType: MRRoomDorm
+      factor: 1.0
+    - roomType: MRRoomVault
+      factor: 1.0
+    offer:
+    - MRRewardKnowledge
+    - MRRewardDecor
+  - threshold: 1000
+    name: mr-milestone-direction
+    money: 15000
+    chooseDirection: true
+
+# MR. Where milestone rewards appear.
+- type: entity
+  id: MRConstructionRewardSpawnPoint
+  parent: MarkerBase
+  name: точка нагород будівництва
+  suffix: Велике будівництво
+  components:
+  - type: Sprite
+    sprite: Markers/jobs.rsi
+    state: green
+  - type: MRConstructionRewardSpawn

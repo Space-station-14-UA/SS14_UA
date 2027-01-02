@@ -1,0 +1,361 @@
+# MR. Direction tree of the "Great Construction" mode, version 2 (DESIGN.md 5.2).
+# Thresholds are on the same ladder score as progression.yml and reached in order.
+# offer: command picks exactly one reward (rewards.yml); a reward not picked comes back where it is listed again.
+# After the last milestone mixing starts (progression.yml, mixStep): untaken rewards of the branch are offered again.
+# passiveBonuses: extra score from the moment the direction is chosen (MRPassiveBonusSystem).
+
+# --- Entertainment: 2 crates of wood and a clown locker; wood bonus ---
+- type: mrConstructionDirection
+  id: MRDirectionEntertainment
+  name: mr-direction-entertainment
+  description: mr-direction-entertainment-desc
+  color: "#C04CD8"
+  icon:
+    sprite: Objects/Fun/Instruments/guitar.rsi
+    state: icon
+  advanceSpawns: # MR. Given right when the direction is chosen.
+  - CrateMaterialWood
+  - CrateMaterialWood
+  - MRLockerClownFilled
+  passiveBonuses: # MR. Wood is worth more: floor inside rooms and wooden objects. Cap 2500.
+  - !type:MRWoodBonus
+    name: mr-bonus-wood
+    cap: 2500
+    tiles: # MR. Extra points for one tile inside a closed room (the tile itself costs 5).
+      FloorWood: 5
+      FloorWoodTile: 5
+      FloorWoodLarge: 5
+    objects: # MR. Extra points per object; children count too.
+    - prototype: ChairWood
+      bonus: 10
+    - prototype: WoodenBench
+      bonus: 10
+    - prototype: TableWood
+      bonus: 15
+    - prototype: TableCounterWood
+      bonus: 15
+    - prototype: Bookshelf
+      bonus: 20
+    - prototype: Dresser
+      bonus: 15
+    - prototype: ShelfWood
+      bonus: 10
+    - prototype: WoodDoor
+      bonus: 20
+    - prototype: WallWood
+      bonus: 3
+  milestones:
+  - threshold: 1500
+    offer:
+    - MRRewardBar
+    - MRRewardCafe
+  - threshold: 1800
+    offer:
+    - MRRewardRecycling
+    - MRRewardService
+  - threshold: 2000
+    offer:
+    - MRRewardBar
+    - MRRewardCafe
+    - MRRewardLibrary
+    - MRRewardChurch
+  - threshold: 2750
+    offer:
+    - MRRewardKnowledgeLarge
+    - MRRewardCorridorsLarge
+  - threshold: 3500
+    offer:
+    - MRRewardTheatre
+    - MRRewardCasino
+    - MRRewardGym
+  - threshold: 4200
+    offer:
+    - MRRewardMaterials
+    - MRRewardCorridors
+  - threshold: 5000
+    offer:
+    - MRRewardTheatre
+    - MRRewardCasino
+    - MRRewardGym
+    - MRRewardNightclub
+    - MRRewardArrival
+    - MRRewardSauna
+  - threshold: 5800
+    offer:
+    - MRRewardJournalist
+    - MRRewardSmallCafe
+    - MRRewardRecycling
+    - MRRewardService
+  - threshold: 6500
+    complexes:
+    - MRComplexEntertainment
+    offer:
+    - MRRewardTheatre
+    - MRRewardCasino
+    - MRRewardGym
+    - MRRewardNightclub
+    - MRRewardArrival
+    - MRRewardSauna
+
+# --- Engineering: 2 crates of steel and a spare uranium generator; power types bonus ---
+- type: mrConstructionDirection
+  id: MRDirectionEngineering
+  name: mr-direction-engineering
+  description: mr-direction-engineering-desc
+  color: "#E8C547"
+  icon:
+    sprite: Objects/Tools/wrench.rsi
+    state: icon
+  advanceSpawns: # MR. Given right when the direction is chosen.
+  - CrateMaterialSteel
+  - CrateMaterialSteel
+  - PortableGeneratorSuperPacman
+  passiveBonuses: # MR. +150 for every different type of power generation that works now. No cap.
+  - !type:MRPowerTypesBonus
+    name: mr-bonus-power
+    perType: 150
+    minSupply: 1
+    types:
+    - name: mr-power-type-solar
+      prototypes:
+      - SolarPanel
+      - SolarPanelPlasma
+      - SolarPanelUranium
+    - name: mr-power-type-portable
+      prototypes:
+      - PortableGeneratorPacman
+      - PortableGeneratorSuperPacman
+    # MR. By author's decision every generator counts, no exceptions.
+    - name: mr-power-type-jrpacman
+      prototypes:
+      - PortableGeneratorJrPacman
+    - name: mr-power-type-rtg
+      prototypes:
+      - BaseRTG
+    - name: mr-power-type-generator
+      prototypes:
+      - BaseGenerator
+    - name: mr-power-type-ame
+      prototypes:
+      - AmeController
+    - name: mr-power-type-teg
+      prototypes:
+      - TegCenter
+    - name: mr-power-type-singularity
+      prototypes:
+      - RadiationCollector
+    - name: mr-power-type-tesla
+      prototypes:
+      - TeslaCoil
+    otherName: mr-power-type-other # MR. Any other working generator: one more type.
+  milestones:
+  - threshold: 1500
+    offer:
+    - MRRewardSubstations
+    - MRRewardProduction
+  - threshold: 1800
+    offer:
+    - MRRewardRepair
+    - MRRewardEmergency
+  - threshold: 2000
+    offer:
+    - MRRewardAtmos
+    - MRRewardAme
+  - threshold: 2750
+    offer:
+    - MRRewardSolar
+    - MRRewardKnowledgeLarge
+    - MRRewardCorridorsLarge
+  - threshold: 3500
+    offer:
+    - MRRewardSmes
+    - MRRewardDocks
+  - threshold: 4200
+    offer:
+    - MRRewardWarehouses
+    - MRRewardFortify
+  - threshold: 5000
+    offer:
+    - MRRewardSalvage
+    - MRRewardTeg
+  - threshold: 5800
+    offer:
+    - MRRewardRepair
+    - MRRewardEmergency
+    - MRRewardBackupGenerators
+  - threshold: 6500
+    complexes:
+    - MRComplexEngineering
+    offer:
+    - MRRewardComms
+    - MRRewardAirlocks
+    - MRRewardAnchor
+
+# --- Agrarian: crates of steel and glass, a freezer; cold storage bonus. At 1500 the final choice of the path ---
+- type: mrConstructionDirection
+  id: MRDirectionAgrarian
+  name: mr-direction-agrarian
+  description: mr-direction-agrarian-desc
+  color: "#5DBB4A"
+  icon:
+    sprite: Objects/Tools/Hydroponics/hoe.rsi
+    state: icon
+  advanceSpawns: # MR. Given right when the direction is chosen.
+  - CrateMaterialSteel
+  - CrateMaterialGlass
+  - MRFlatpackGasThermoMachineFreezer
+  passiveBonuses: # MR. Shared by both paths: +20 per cold box or locker (loose ones too), +150 per cold storage room. Cap 1000.
+  - !type:MRColdStorageBonus
+    name: mr-bonus-cold
+    cap: 1000
+    perStorage: 20
+    storages:
+    - LockerFreezerBase
+    - CrateFreezer
+    perRoom: 150
+    roomType: MRRoomColdStorage
+  milestones:
+  - threshold: 1500 # MR. Final choice of the path: the other one is closed for the round.
+    exclusiveChoice: true
+    choices:
+    - MRDirectionAgrarianLivestock
+    - MRDirectionAgrarianCrops
+
+# --- Agrarian path: livestock (chickens and a cow come in two separate crates: the game has no single one) ---
+- type: mrConstructionDirection
+  id: MRDirectionAgrarianLivestock
+  name: mr-direction-agrarian-livestock
+  description: mr-direction-agrarian-livestock-desc
+  color: "#C8A165"
+  icon:
+    sprite: Objects/Tools/Hydroponics/scythe.rsi
+    state: icon
+  advanceMoney: 5000
+  advanceSpawns: # MR. Given right when the direction is chosen.
+  - CrateNPCChicken
+  - CrateNPCCow
+  - CrateMaterialSteel
+  milestones:
+  - threshold: 1800
+    offer:
+    - MRRewardPenWood
+    - MRRewardKitchen
+  - threshold: 2000
+    offer:
+    - MRRewardPenWood
+    - MRRewardKitchen
+    - MRRewardFarm
+    - MRRewardCoop
+  - threshold: 2750
+    offer:
+    - MRRewardKnowledgeLarge
+    - MRRewardCorridorsLarge
+  - threshold: 3500
+    offer:
+    - MRRewardDairy
+    - MRRewardButcher
+    - MRRewardEggFarm
+    - MRRewardBiotech
+  - threshold: 4200
+    offer:
+    - MRRewardMaterials
+    - MRRewardCorridors
+  - threshold: 5000
+    offer:
+    - MRRewardDairy
+    - MRRewardButcher
+    - MRRewardEggFarm
+    - MRRewardBiotech
+    - MRRewardCheese
+    - MRRewardColdStorage
+    - MRRewardVetChem
+    - MRRewardBiofab
+  - threshold: 5800
+    offer:
+    - MRRewardPenWood
+    - MRRewardKitchen
+    - MRRewardKiosk
+  - threshold: 6500
+    complexes:
+    - MRComplexLivestock
+    offer:
+    - MRRewardDairy
+    - MRRewardButcher
+    - MRRewardEggFarm
+    - MRRewardBiotech
+    - MRRewardCheese
+    - MRRewardColdStorage
+    - MRRewardVetChem
+    - MRRewardBiofab
+
+# --- Agrarian path: crops ---
+- type: mrConstructionDirection
+  id: MRDirectionAgrarianCrops
+  name: mr-direction-agrarian-crops
+  description: mr-direction-agrarian-crops-desc
+  color: "#7FD17F"
+  icon:
+    sprite: Objects/Tools/Hydroponics/spade.rsi
+    state: icon
+  advanceMoney: 5000
+  advanceSpawns: # MR. Given right when the direction is chosen.
+  - CrateMaterialGlass
+  - CrateEngineeringSpaceHeater
+  - CrateHydroponicsSeeds
+  - HydroponicsTrayFlatpack
+  - HydroponicsTrayFlatpack
+  - HydroponicsTrayFlatpack
+  - HydroponicsTrayFlatpack
+  - HydroponicsTrayFlatpack
+  milestones:
+  - threshold: 1800
+    offer:
+    - MRRewardWatering
+    - MRRewardKitchen
+  - threshold: 2000
+    offer:
+    - MRRewardWatering
+    - MRRewardKitchen
+    - MRRewardHydroponics
+    - MRRewardSeedStore
+  - threshold: 2750
+    offer:
+    - MRRewardKnowledgeLarge
+    - MRRewardCorridorsLarge
+  - threshold: 3500
+    offer:
+    - MRRewardVegetables
+    - MRRewardSelection
+    - MRRewardHarvest
+    - MRRewardBiotech
+  - threshold: 4200
+    offer:
+    - MRRewardMaterials
+    - MRRewardCorridors
+  - threshold: 5000
+    offer:
+    - MRRewardVegetables
+    - MRRewardSelection
+    - MRRewardHarvest
+    - MRRewardBiotech
+    - MRRewardGreenhouse
+    - MRRewardMutagenLab
+    - MRRewardColdStorageCrops
+    - MRRewardBiofab
+  - threshold: 5800
+    offer:
+    - MRRewardWatering
+    - MRRewardKitchen
+    - MRRewardFlowerKiosk
+  - threshold: 6500
+    complexes:
+    - MRComplexCrops
+    offer:
+    - MRRewardVegetables
+    - MRRewardSelection
+    - MRRewardHarvest
+    - MRRewardBiotech
+    - MRRewardGreenhouse
+    - MRRewardMutagenLab
+    - MRRewardColdStorageCrops
+    - MRRewardBiofab

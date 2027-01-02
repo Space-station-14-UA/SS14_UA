@@ -1,0 +1,1329 @@
+# MR. Station score of the "Great Construction" mode. All values are for balancing.
+- type: mrStationScoreConfig
+  id: MRGreatConstructionScore
+  ignoreGrids: # MR. Grids the game adds to the station that are not ours to build: trading outpost, cargo shuttle.
+    components:
+    - TradeStation
+    - CargoShuttle
+    - ProtectedGrid
+  subtractStartScore: true # MR. Score counts from the station as it was at round start.
+  startScoreDelay: 30 # MR. Seconds after round start, when lights and power have settled. Until then the score is 0.
+  # MR. Starting value of the outpost (DESIGN.md 4.1), taken from "station value now" in the server log at round start.
+  # Re-measure after changing the map, prices or multipliers.
+  startScore: 6587
+  allowNegative: true # MR. Breaking what the station had at start takes the score below zero.
+  defaultTilePrice: 2 # MR. Any built floor (steel floor tile: 1 steel sheet = 4 tiles).
+  tilePrices:
+    Lattice: 0.5
+    Plating: 1
+    FloorReinforced: 4
+    FloorReinforcedHardened: 4
+    FloorWood: 5
+    FloorWoodTile: 5
+    FloorWoodLarge: 5
+    FloorLino: 4
+    FloorBar: 5
+    FloorCarpetOffice: 5
+    FloorCarpetClown: 5
+    FloorWhiteMarble: 5
+    FloorWhiteMarbleMono: 5
+  enclosedMultiplier: 1.5
+  openFactor: 0.01 # MR. Area open to space (not a room): almost nothing.
+  roomMultiplierScale: 1.35 # MR. Every enclosed room is worth 35% more (DESIGN.md 4.4).
+  maxRoomTiles: 625 # MR. 25 x 25; every tile of a room above it counts with oversizeFactor.
+  oversizeFactor: 0.1
+  # MR. Fill: varied things in the room per tile give up to +30% (furniture, machines, loose items).
+  decorWhitelist:
+    components:
+    - Item
+    - Strap
+    - VendingMachine
+    - PlaceableSurface
+    - Instrument
+    - EntityStorage
+  decorPerPrototype: 3 # MR. Only 3 things of one kind count: the filling has to be varied.
+  decorFullDensity: 0.4 # MR. Things per tile for the full bonus.
+  maxDecorBonus: 0.3
+  # MR. Penalties: trash, puddles, darkness (one working lamp per 20 tiles). Together at most -60%.
+  trashWhitelist:
+    tags:
+    - Trash
+  trashPenalty: 0.03
+  maxTrashPenalty: 0.3
+  puddlePenalty: 0.05
+  maxPuddlePenalty: 0.3
+  tilesPerLight: 20
+  maxDarkPenalty: 0.3
+  brightBonus: 0.05 # MR. A bright room (twice the lamps it needs) gets +5%.
+  brightFactor: 2
+  maxTotalPenalty: 0.6
+  # MR. Breathable air (DESIGN.md 4, stage 2): +20% for a room where every tile has good air, less for part of it.
+  airBonus: 0.2
+  airMinPressure: 80 # MR. kPa; normal station air is about 101.
+  airMaxPressure: 150
+  airMinOxygen: 16 # MR. kPa of oxygen.
+  airMinTemperature: 273.15 # MR. 0 °C.
+  airMaxTemperature: 323.15 # MR. 50 °C.
+  airMaxGases: # MR. Harmful gases, at most this many kPa.
+    CarbonDioxide: 5
+    Plasma: 0.5
+    Tritium: 0.5
+    Ammonia: 1
+    NitrousOxide: 1
+    Frezon: 0.5
+  roomTypes:
+  - MRRoomKitchen
+  - MRRoomBar
+  - MRRoomPower
+  - MRRoomMedbay
+  - MRRoomChemistry
+  - MRRoomScience
+  - MRRoomCargo
+  - MRRoomDorm
+  - MRRoomVault
+  - MRRoomWorkshop
+  - MRRoomHydroponics
+  - MRRoomBioprocessing
+  - MRRoomFarm
+  - MRRoomColdStorage
+  - MRRoomLibrary
+  - MRRoomChapel
+  - MRRoomArcade
+  - MRRoomTheater
+  - MRRoomTelecom
+  - MRRoomSalvage
+  - MRRoomWarehouse
+  - MRRoomBridge
+  - MRRoomOffice
+  - MRRoomSecurity
+  - MRRoomBrig
+  - MRRoomCourtroom
+  - MRRoomMorgue
+  - MRRoomSurgery
+  - MRRoomCryo
+  - MRRoomRobotics
+  - MRRoomAI
+  - MRRoomDocking
+  - MRRoomCafe
+  - MRRoomCasino
+  - MRRoomNightclub
+  - MRRoomGym
+  - MRRoomSauna
+  - MRRoomArrivals
+  - MRRoomNewsroom
+  - MRRoomRecycling
+  - MRRoomJanitor
+  - MRRoomDocks
+  - MRRoomAtmos
+  - MRRoomEngine
+  - MRRoomArmory
+  - MRRoomPen
+  - MRRoomCoop
+  - MRRoomKiosk
+  - MRRoomDairy
+  - MRRoomCheese
+  - MRRoomButcher
+  - MRRoomEggFarm
+  - MRRoomSeedStore
+  - MRRoomFlowerKiosk
+  - MRRoomVegetables
+  - MRRoomGreenhouse
+  - MRRoomSelection
+  - MRRoomHarvest
+  - MRRoomBiofab
+  - MRRoomLounge
+  # MR. Rooms recognized by content (room_categories.yml): multiplier = category multiplier
+  # x completeness x purity, never below 1. A built strict room type above is used if it gives more.
+  categories:
+  - MRCategoryBar
+  - MRCategoryKitchen
+  - MRCategoryBotany
+  - MRCategoryMedbay
+  - MRCategoryChemistry
+  - MRCategorySurgery
+  - MRCategoryEngineering
+  - MRCategoryRND
+  - MRCategoryTelecoms
+  - MRCategoryPowerBank
+  - MRCategoryCargo
+  - MRCategoryLibrary
+  - MRCategoryChapel
+  - MRCategoryVault
+  - MRCategorySalvage
+  - MRCategoryArmory
+  - MRCategoryAtmospherics
+  - MRCategoryMorgue
+  minCompleteness: 0.4
+  minPurity: 0.6
+  categoryMinTiles: 4
+  # MR. Neighbouring recognized rooms connected by a door (from the map analysis).
+  adjacencyBonus:
+    high: 0.15
+    medium: 0.10
+    low: 0.05
+  maxAdjacencyBonus: 0.3
+  adjacencyMinCompleteness: 0.5
+  adjacencyPairs:
+  - { a: MRCategoryBar, b: MRCategoryKitchen, evidence: high } # MR. 23 doors on maps.
+  - { a: MRCategoryChemistry, b: MRCategoryMedbay, evidence: high } # MR. 20 doors on maps.
+  - { a: MRCategoryBotany, b: MRCategoryKitchen, evidence: high } # MR. 20 doors on maps.
+  - { a: MRCategoryCargo, b: MRCategorySalvage, evidence: medium } # MR. 11 doors on maps.
+  - { a: MRCategoryEngineering, b: MRCategoryPowerBank, evidence: medium } # MR. 9 doors on maps.
+  - { a: MRCategoryMedbay, b: MRCategorySurgery, evidence: low } # MR. 5 doors on maps.
+  # MR. Corridors (author's rules): 2.5 times longer than wide and 2 to 5 tiles wide,
+  # or a room of any shape at least 2 tiles wide with 6 or more doors. Each corridor thing gives +5%, up to +30%.
+  corridorRatio: 2.5
+  corridorMinWidth: 2
+  corridorMaxWidth: 5
+  hallMinDoors: 6
+  corridorItemBonus: 0.05
+  maxCorridorBonus: 0.3
+  corridorItems:
+  - ExtinguisherCabinet # MR. Fire extinguisher cabinets on the walls.
+  - ClosetEmergency # MR. Oxygen (emergency) closets.
+  - ClosetFire
+  - VendingMachine
+  - DisposalUnitBase # MR. Trash bins.
+  - PottedPlantBase
+  updateInterval: 20
+  manualRefreshCooldown: 5
+
+# MR. Room types (stage C, DESIGN.md 5.2). Required equipment is only what can be built, printed or bought;
+# map-only items count for the content classifier (room_categories.yml) as a bonus. minTiles: tiles.min from
+# Tools/_Mriya/mode_data/room_items.yml, about halved for the small station. Prototypes in one entry mean OR.
+# The direction factor (directions.yml) is on top: core 1.5, neutral 1.0, low priority 0.6.
+
+# MR. Universal. Data: Kitchen.
+- type: mrRoomType
+  id: MRRoomKitchen
+  name: mr-room-type-kitchen
+  multiplier: 2.5
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "кухня"
+  - "камбуз"
+  - "kitchen"
+  - "galley"
+  equipment:
+  - name: mr-room-equipment-microwave
+    prototypes: [ KitchenMicrowave, KitchenElectricGrill ]
+  - name: mr-room-equipment-grinder
+    prototypes: [ KitchenReagentGrinder ]
+  - name: mr-room-equipment-table
+    prototypes: [ TableBase ]
+    requirePower: false
+
+# MR. Universal (core of entertainment). Data: Bar. Any dispenser or the booze machine, and bar stools.
+- type: mrRoomType
+  id: MRRoomBar
+  name: mr-room-type-bar
+  multiplier: 3
+  minTiles: 9
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "бар"
+  - "барна"
+  - "пивна"
+  - "bar"
+  - "pub"
+  equipment:
+  - name: mr-room-equipment-bar-machine
+    prototypes: [ BoozeDispenserEmpty, SodaDispenserEmpty, VendingMachineBooze ]
+  - name: mr-room-equipment-bar-stool
+    prototypes: [ StoolBar ]
+    count: 3
+    requirePower: false
+
+# MR. Universal (core of engineering). Data: PowerBank. SMESAdvanced is not a child of SMESBasic.
+- type: mrRoomType
+  id: MRRoomPower
+  name: mr-room-type-power
+  multiplier: 2.5
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "енергетичний вузол"
+  - "енергоблок"
+  - "енергетика"
+  - "підстанція"
+  - "накопичувачі енергії"
+  - "СМЕС"
+  - "НМА"
+  - "power"
+  - "smes"
+  - "substation"
+  - "панелі"
+  - "сонячні панелі"
+  equipment:
+  - name: mr-room-equipment-smes
+    prototypes: [ SMESBasic, SMESAdvanced ]
+    count: 2
+  - name: mr-room-equipment-substation
+    prototypes: [ SubstationBasic ]
+
+# MR. Universal, never depends on the direction (heads of medical are always there). Data: Medbay.
+- type: mrRoomType
+  id: MRRoomMedbay
+  name: mr-room-type-medbay
+  multiplier: 2.5
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "медпункт"
+  - "медичний"
+  - "медичний відсік"
+  - "медблок"
+  - "лікарня"
+  - "клініка"
+  - "медбей"
+  - "medbay"
+  - "medical"
+  - "clinic"
+  equipment:
+  - name: mr-room-equipment-bed
+    prototypes: [ Bed ]
+    count: 2
+    requirePower: false
+  - name: mr-room-equipment-stasis-bed
+    prototypes: [ StasisBed ]
+
+# MR. Universal. Data: Chemistry.
+- type: mrRoomType
+  id: MRRoomChemistry
+  name: mr-room-type-chemistry
+  multiplier: 2.5
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "хімічна лабораторія"
+  - "хімлабораторія"
+  - "хімія"
+  - "хім"
+  - "chemistry"
+  - "chem"
+  equipment:
+  - name: mr-room-equipment-chem-dispenser
+    prototypes: [ ChemDispenserEmpty ]
+  - name: mr-room-equipment-chem-master
+    prototypes: [ ChemMaster ]
+
+# MR. Universal, never depends on the direction (heads of science are always there). Data: RND.
+- type: mrRoomType
+  id: MRRoomScience
+  name: mr-room-type-science
+  multiplier: 2.5
+  minTiles: 9
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "науковий блок"
+  - "науковий"
+  - "наука"
+  - "дослідження"
+  - "науково-дослідна лабораторія"
+  - "РНД"
+  - "НДР"
+  - "science"
+  - "research"
+  - "research and development"
+  - "R&D"
+  - "RnD"
+  - "сервер"
+  - "артефакт"
+  - "аномалістика"
+  equipment:
+  - name: mr-room-equipment-protolathe
+    prototypes: [ Protolathe ]
+  - name: mr-room-equipment-circuit-imprinter
+    prototypes: [ CircuitImprinter ]
+
+# MR. Universal, from the start. Data: Cargo.
+- type: mrRoomType
+  id: MRRoomCargo
+  name: mr-room-type-cargo
+  multiplier: 2
+  minTiles: 10
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "склад карго"
+  - "карго"
+  - "логістика"
+  - "постачання"
+  - "вантажний відсік"
+  - "cargo"
+  - "cargo bay"
+  - "supply"
+  - "logistics"
+  equipment:
+  - name: mr-room-equipment-conveyor
+    prototypes: [ ConveyorBelt ]
+    count: 3
+  - name: mr-room-equipment-lever
+    prototypes: [ TwoWayLever ]
+    requirePower: false
+
+# MR. Universal, manual: beds and something to keep clothes in or a table.
+- type: mrRoomType
+  id: MRRoomDorm
+  name: mr-room-type-dorm
+  multiplier: 1.5
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "гуртожиток"
+  - "дорми"
+  - "спальня"
+  - "спальні"
+  - "житлова кімната"
+  - "житло"
+  - "dorms"
+  - "dormitory"
+  - "dorm"
+  equipment:
+  - name: mr-room-equipment-bed
+    prototypes: [ Bed ]
+    count: 2
+    requirePower: false
+  - name: mr-room-equipment-dorm-furniture
+    prototypes: [ Dresser, ClosetBase, TableBase ]
+    requirePower: false
+
+# MR. Universal, manual: a safe (given as a reward at 5000; not buildable).
+- type: mrRoomType
+  id: MRRoomVault
+  name: mr-room-type-vault
+  multiplier: 2
+  minTiles: 4
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "сховище"
+  - "vault"
+  requirePower: false # MR. Needs no power when named by a beacon.
+  equipment:
+  - name: mr-room-equipment-safe
+    prototypes: [ GunSafe, LockerFreezerBase ]
+    requirePower: false
+
+# MR. Engineering core. The autolathe board is in the reward kit.
+- type: mrRoomType
+  id: MRRoomWorkshop
+  name: mr-room-type-workshop
+  multiplier: 2.5
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "майстерня"
+  - "виробництво"
+  - "автономне виробництво"
+  - "workshop"
+  - "production"
+  - "інструменти"
+  equipment:
+  - name: mr-room-equipment-autolathe
+    prototypes: [ Autolathe ]
+  - name: mr-room-equipment-table
+    prototypes: [ TableBase ]
+    count: 2
+    requirePower: false
+
+# MR. Agrarian core. Data: Botany.
+- type: mrRoomType
+  id: MRRoomHydroponics
+  name: mr-room-type-hydroponics
+  multiplier: 3
+  minTiles: 9
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "гідропоніка"
+  - "ботаніка"
+  - "hydroponics"
+  - "botany"
+  equipment:
+  - name: mr-room-equipment-hydro-tray
+    prototypes: [ HydroponicsTray ]
+    count: 3
+  - name: mr-room-equipment-seed-extractor
+    prototypes: [ SeedExtractor ]
+
+# MR. Agrarian, processing.
+- type: mrRoomType
+  id: MRRoomBioprocessing
+  name: mr-room-type-bioprocessing
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "біоцех"
+  - "біопереробка"
+  - "bioprocessing"
+  equipment:
+  - name: mr-room-equipment-biogenerator
+    prototypes: [ Biogenerator ]
+  - name: mr-room-equipment-table
+    prototypes: [ TableBase ]
+    requirePower: false
+
+# MR. Agrarian, farm; manual: a pen of wooden fences.
+- type: mrRoomType
+  id: MRRoomFarm
+  name: mr-room-type-farm
+  multiplier: 2
+  minTiles: 10
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "ферма"
+  - "скотарня"
+  - "farm"
+  - "ranch"
+  requirePower: false # MR. Needs no power when named by a beacon.
+  equipment:
+  - name: mr-room-equipment-fence
+    prototypes: [ BaseFenceWood ]
+    count: 6
+    requirePower: false
+
+# MR. Agrarian, manual: freezers (reward at 8000) and a meat spike.
+- type: mrRoomType
+  id: MRRoomColdStorage
+  name: mr-room-type-cold-storage
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "холодний склад"
+  - "холодильна"
+  - "морозильна"
+  - "холодильник"
+  - "cold storage"
+  - "freezer"
+  equipment:
+  - name: mr-room-equipment-freezer
+    prototypes: [ LockerFreezer ]
+    requirePower: false
+  - name: mr-room-equipment-meat-spike
+    prototypes: [ KitchenSpike ]
+    requirePower: false
+
+# MR. Entertainment, culture. Data: Library.
+- type: mrRoomType
+  id: MRRoomLibrary
+  name: mr-room-type-library
+  multiplier: 2
+  minTiles: 13
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "бібліотека"
+  - "читальня"
+  - "library"
+  equipment:
+  - name: mr-room-equipment-bookshelf
+    prototypes: [ Bookshelf ]
+    count: 3
+    requirePower: false
+  - name: mr-room-equipment-wooden-chair
+    prototypes: [ ChairWood ]
+    count: 2
+    requirePower: false
+
+# MR. Entertainment, culture. Data: Chapel.
+- type: mrRoomType
+  id: MRRoomChapel
+  name: mr-room-type-chapel
+  multiplier: 2
+  minTiles: 10
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "каплиця"
+  - "церква"
+  - "храм"
+  - "chapel"
+  - "church"
+  requirePower: false # MR. Needs no power when named by a beacon.
+  equipment:
+  - name: mr-room-equipment-altar
+    prototypes: [ AltarBase, ChurchOrganInstrument ]
+    requirePower: false
+  - name: mr-room-equipment-wooden-chair
+    prototypes: [ ChairWood ]
+    count: 4
+    requirePower: false
+
+# MR. Entertainment, games; manual.
+- type: mrRoomType
+  id: MRRoomArcade
+  name: mr-room-type-arcade
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "ігрова зала"
+  - "аркада"
+  - "arcade"
+  - "game room"
+  equipment:
+  - name: mr-room-equipment-arcade
+    prototypes: [ ArcadeBase ]
+    count: 2
+
+# MR. Entertainment, manual: a big instrument and seats for the audience.
+- type: mrRoomType
+  id: MRRoomTheater
+  name: mr-room-type-theater
+  multiplier: 2.5
+  minTiles: 10
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "театр"
+  - "сцена"
+  - "theater"
+  - "theatre"
+  equipment:
+  - name: mr-room-equipment-big-instrument
+    prototypes: [ BasePlaceableInstrument ]
+    requirePower: false
+  - name: mr-room-equipment-seat
+    prototypes: [ SeatBase ]
+    count: 4
+    requirePower: false
+
+# MR. Engineering, comms. Data: Telecoms.
+- type: mrRoomType
+  id: MRRoomTelecom
+  name: mr-room-type-telecom
+  multiplier: 2.5
+  minTiles: 4
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "вузол зв'язку"
+  - "телекоми"
+  - "телекомунікації"
+  - "зв'язок"
+  - "telecoms"
+  - "telecommunications"
+  - "comms"
+  equipment:
+  - name: mr-room-equipment-telecom-server
+    prototypes: [ TelecomServer ]
+    count: 2
+
+# MR. Engineering 8000. Data: Salvage (only buildable items).
+- type: mrRoomType
+  id: MRRoomSalvage
+  name: mr-room-type-salvage
+  multiplier: 2.5
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "утилізаційний цех"
+  - "утилізатори"
+  - "шахтарі"
+  - "salvage"
+  equipment:
+  - name: mr-room-equipment-recycler
+    prototypes: [ Recycler ]
+  - name: mr-room-equipment-conveyor
+    prototypes: [ ConveyorBelt ]
+    count: 2
+  - name: mr-room-equipment-lever
+    prototypes: [ TwoWayLever ]
+    requirePower: false
+
+# MR. Complexes of 12000: finished rooms joined by doors directly to each other.
+- type: mrRoomComplex
+  id: MRComplexEntertainment
+  name: mr-room-complex-entertainment
+  members: [ MRRoomBar, MRRoomKitchen, MRRoomArcade, MRRoomLibrary, MRRoomChapel, MRRoomTheater ]
+  minRooms: 3
+  bonus: 0.25
+
+- type: mrRoomComplex
+  id: MRComplexEngineering
+  name: mr-room-complex-engineering
+  members: [ MRRoomWorkshop, MRRoomPower, MRRoomTelecom, MRRoomSalvage, MRRoomCargo ]
+  minRooms: 3
+  bonus: 0.25
+
+# MR. Two agrarian complexes, one for each final path: the path room and a kitchen plus one more.
+- type: mrRoomComplex
+  id: MRComplexLivestock
+  name: mr-room-complex-livestock
+  members: [ MRRoomFarm, MRRoomKitchen, MRRoomColdStorage, MRRoomBioprocessing ]
+  required: [ MRRoomFarm, MRRoomKitchen ]
+  minRooms: 3
+  bonus: 0.25
+
+- type: mrRoomComplex
+  id: MRComplexCrops
+  name: mr-room-complex-crops
+  members: [ MRRoomHydroponics, MRRoomKitchen, MRRoomColdStorage, MRRoomBioprocessing ]
+  required: [ MRRoomHydroponics, MRRoomKitchen ]
+  minRooms: 3
+  bonus: 0.25
+
+# MR. Room types of the milestone rooms (DESIGN.md 4.3, 5.2) that the score cannot recognize by equipment:
+# only a station beacon with their name gives them. All start equal (x2) and are calibrated in tests.
+- type: mrRoomType
+  id: MRRoomWarehouse
+  name: mr-room-type-warehouse
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "склад"
+  - "склади"
+  - "складське приміщення"
+  - "warehouse"
+  - "storage"
+  - "технічне сховище"
+  - "технічне cховище"
+  equipment: # MR. The same as its room task: now recognized without a beacon too.
+  - name: mr-hint-item-crate
+    prototypes: [ CrateBaseWeldable, CrateBaseSecure ]
+    count: 5
+  - name: mr-hint-item-rack
+    prototypes: [ Rack ]
+    count: 4
+
+- type: mrRoomType
+  id: MRRoomCafe
+  name: mr-room-type-cafe
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "кафе"
+  - "кав'ярня"
+  - "маленька кав'ярня"
+  - "cafe"
+  - "coffee shop"
+
+- type: mrRoomType
+  id: MRRoomCasino
+  name: mr-room-type-casino
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "казино"
+  - "casino"
+  equipment: # MR. The same as its room task: now recognized without a beacon too.
+  - name: mr-hint-item-table
+    prototypes: [ TableBase ]
+    count: 8
+  - name: mr-hint-item-dice
+    prototypes: [ BaseDice ]
+    count: 1
+  - name: mr-hint-item-gold
+    prototypes: [ IngotGold ]
+    count: 5
+  - name: mr-hint-item-chair
+    prototypes: [ SeatBase ]
+    count: 8
+
+- type: mrRoomType
+  id: MRRoomNightclub
+  name: mr-room-type-nightclub
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "нічний клуб"
+  - "клуб"
+  - "дискотека"
+  - "nightclub"
+  - "club"
+
+- type: mrRoomType
+  id: MRRoomGym
+  name: mr-room-type-gym
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "спортзал"
+  - "спортивна зала"
+  - "тренажерна зала"
+  - "боксерський ринг"
+  - "gym"
+  - "boxing ring"
+
+- type: mrRoomType
+  id: MRRoomSauna
+  name: mr-room-type-sauna
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "сауна"
+  - "лазня"
+  - "sauna"
+  equipment: # MR. The same as its room task: now recognized without a beacon too.
+  - name: mr-hint-item-vapor
+    prototypes: [ WaterVaporCanister ]
+    count: 1
+  - name: mr-hint-item-heater
+    prototypes: [ SpaceHeater ]
+    count: 1
+  - name: mr-hint-item-wood-bench
+    prototypes: [ WoodenBench ]
+    count: 4
+
+- type: mrRoomType
+  id: MRRoomArrivals
+  name: mr-room-type-arrivals
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "розширене прибуття"
+  - "прибуття"
+  - "зала прибуття"
+  - "arrivals"
+
+- type: mrRoomType
+  id: MRRoomNewsroom
+  name: mr-room-type-newsroom
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "редакція"
+  - "репортерська"
+  - "журналіст"
+  - "кабінет журналіста"
+  - "reporter's office"
+  - "newsroom"
+  equipment: # MR. The same as its room task: now recognized without a beacon too.
+  - name: mr-hint-item-mass-media
+    prototypes: [ ComputerMassMedia ]
+    count: 1
+  - name: mr-hint-item-table
+    prototypes: [ TableBase ]
+    count: 2
+  - name: mr-hint-item-chair
+    prototypes: [ SeatBase ]
+    count: 2
+
+- type: mrRoomType
+  id: MRRoomRecycling
+  name: mr-room-type-recycling
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "переробка сміття"
+  - "смітник"
+  - "recycling"
+  - "disposals"
+
+- type: mrRoomType
+  id: MRRoomJanitor
+  name: mr-room-type-janitor
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "прибиральня"
+  - "комора прибиральника"
+  - "прибиральник"
+  - "janitor"
+  - "janitor closet"
+  equipment: # MR. The same as its room task: now recognized without a beacon too.
+  - name: mr-hint-item-janitor-closet
+    prototypes: [ ClosetJanitor ]
+    count: 1
+  - name: mr-hint-item-water-canister
+    prototypes: [ WaterTank ]
+    count: 1
+
+- type: mrRoomType
+  id: MRRoomDocks
+  name: mr-room-type-docks
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "ремонтні доки"
+  - "доки"
+  - "док"
+  - "docks"
+
+- type: mrRoomType
+  id: MRRoomAtmos
+  name: mr-room-type-atmos
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "атмосферний відділ"
+  - "атмосфера"
+  - "атмос"
+  - "atmospherics"
+  - "atmos"
+  equipment: # MR. The same as its room task: now recognized without a beacon too.
+  - name: mr-hint-item-igniter
+    prototypes: [ Igniter ]
+    count: 1
+  - name: mr-hint-item-pipe
+    prototypes: [ GasPipeBase ]
+    count: 4
+  - name: mr-hint-item-gas-filter
+    prototypes: [ GasFilter, GasFilterAlt1, GasFilterAlt2 ]
+    count: 2
+  - name: mr-hint-item-gas-pump
+    prototypes: [ GasPressurePump, GasPressurePumpAlt1, GasPressurePumpAlt2 ]
+    count: 1
+
+- type: mrRoomType
+  id: MRRoomEngine
+  name: mr-room-type-engine
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "машинне відділення"
+  - "двигун"
+  - "двигун антиматерії"
+  - "АМД"
+  - "ТЕГ"
+  - "термоелектричний генератор"
+  - "engine"
+  - "AME"
+  - "TEG"
+  - "TEG control room"
+  - "інженерія"
+  - "інженерний відділ"
+  - "грав генератор"
+  - "гравітаційний генератор"
+  - "консоль керування пч"
+  - "якір"
+  equipment: # MR. The same as its room task: now recognized without a beacon too.
+  - name: mr-hint-item-ame-controller
+    prototypes: [ AmeController ]
+    count: 1
+  - name: mr-hint-item-ame-shielding
+    prototypes: [ AmeShielding ]
+    count: 6
+
+- type: mrRoomType
+  id: MRRoomArmory
+  name: mr-room-type-armory
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "зброярня"
+  - "арсенал"
+  - "armory"
+  equipment: # MR. The same as its room task: now recognized without a beacon too.
+  - name: mr-hint-item-gun-safe
+    prototypes: [ GunSafe ]
+    count: 3
+
+- type: mrRoomType
+  id: MRRoomPen
+  name: mr-room-type-pen
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "загін"
+  - "pen"
+  requirePower: false # MR. Animals need no power.
+  equipment: # MR. The same as its room task: now recognized without a beacon too.
+  - name: mr-hint-item-fence
+    prototypes: [ BaseFenceWood ]
+    count: 12
+  - name: mr-hint-item-animal
+    prototypes: [ MobCow, MobGoat, MobChicken, MobDuckMallard, MobDuckWhite, MobDuckBrown, MobPig, MobSheep ]
+    count: 2
+
+- type: mrRoomType
+  id: MRRoomCoop
+  name: mr-room-type-coop
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "курник"
+  - "coop"
+  - "chicken coop"
+  requirePower: false # MR. Animals need no power.
+  equipment: # MR. The same as its room task: now recognized without a beacon too.
+  - name: mr-hint-item-fence
+    prototypes: [ BaseFenceWood ]
+    count: 8
+  - name: mr-hint-item-bird
+    prototypes: [ MobChicken, MobDuckMallard, MobDuckWhite, MobDuckBrown ]
+    count: 3
+
+- type: mrRoomType
+  id: MRRoomKiosk
+  name: mr-room-type-kiosk
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "кіоск продукції"
+  - "кіоск"
+  - "магазин"
+  - "kiosk"
+  - "shop"
+
+- type: mrRoomType
+  id: MRRoomDairy
+  name: mr-room-type-dairy
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "молочарня"
+  - "молочний цех"
+  - "dairy"
+
+- type: mrRoomType
+  id: MRRoomCheese
+  name: mr-room-type-cheese
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "сироварня"
+  - "cheese"
+
+- type: mrRoomType
+  id: MRRoomButcher
+  name: mr-room-type-butcher
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "м'ясний цех"
+  - "м'ясна"
+  - "бійня"
+  - "butcher"
+  - "butchery"
+  equipment: # MR. The same as its room task: now recognized without a beacon too.
+  - name: mr-hint-item-meat-spike
+    prototypes: [ KitchenSpike ]
+    count: 1
+  - name: mr-hint-item-table
+    prototypes: [ TableBase ]
+    count: 3
+
+- type: mrRoomType
+  id: MRRoomEggFarm
+  name: mr-room-type-egg-farm
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "яйцеферма"
+  - "egg farm"
+  requirePower: false # MR. Animals need no power.
+
+- type: mrRoomType
+  id: MRRoomSeedStore
+  name: mr-room-type-seed-store
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "склад насіння"
+  - "насіннєвий склад"
+  - "seed store"
+  - "seed storage"
+  equipment: # MR. The same as its room task: now recognized without a beacon too.
+  - name: mr-hint-item-seed-vend
+    prototypes: [ VendingMachineSeeds ]
+    count: 1
+  - name: mr-hint-item-seeds-exotic
+    prototypes: [ CrateHydroponicsSeedsExotic ]
+    count: 1
+  - name: mr-hint-item-seeds-medicinal
+    prototypes: [ CrateHydroponicsSeedsMedicinal ]
+    count: 1
+
+- type: mrRoomType
+  id: MRRoomFlowerKiosk
+  name: mr-room-type-flower-kiosk
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "квітковий кіоск"
+  - "квіткова крамниця"
+  - "квіти"
+  - "flower shop"
+  - "flowers"
+  equipment: # MR. The same as its room task: now recognized without a beacon too.
+  - name: mr-hint-item-any-counter
+    prototypes: [ TableCounterWood, TableCounterMetal ]
+    count: 1
+  - name: mr-hint-item-plant
+    prototypes: [ PottedPlantBase ]
+    count: 6
+
+- type: mrRoomType
+  id: MRRoomVegetables
+  name: mr-room-type-vegetables
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "овочевий цех"
+  - "овочі"
+  - "vegetables"
+  equipment: # MR. The same as its room task: now recognized without a beacon too.
+  - name: mr-hint-item-hydro-tray
+    prototypes: [ HydroponicsTray ]
+    count: 4
+  - name: mr-hint-item-water-tank-big
+    prototypes: [ WaterTankHighCapacity ]
+    count: 1
+
+- type: mrRoomType
+  id: MRRoomGreenhouse
+  name: mr-room-type-greenhouse
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "теплиця"
+  - "оранжерея"
+  - "greenhouse"
+
+- type: mrRoomType
+  id: MRRoomSelection
+  name: mr-room-type-selection
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "селекційна лабораторія"
+  - "селекція"
+  - "selection"
+  equipment: # MR. The same as its room task: now recognized without a beacon too.
+  - name: mr-hint-item-seed-extractor
+    prototypes: [ SeedExtractor ]
+    count: 1
+  - name: mr-hint-item-seeds-exotic
+    prototypes: [ CrateHydroponicsSeedsExotic ]
+    count: 1
+  - name: mr-hint-item-table
+    prototypes: [ TableBase ]
+    count: 2
+
+- type: mrRoomType
+  id: MRRoomHarvest
+  name: mr-room-type-harvest
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "переробка врожаю"
+  - "harvest processing"
+
+- type: mrRoomType
+  id: MRRoomBiofab
+  name: mr-room-type-biofab
+  multiplier: 2
+  minTiles: 8
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "біофабрикатор"
+  - "біофабрика"
+  - "biofab"
+  - "biofabricator"
+  equipment: # MR. The same as its room task: now recognized without a beacon too.
+  - name: mr-hint-item-biofab
+    prototypes: [ Biofabricator ]
+    count: 1
+  - name: mr-hint-item-biogen
+    prototypes: [ Biogenerator ]
+    count: 1
+
+# MR. Lounge (author's request): soft seats and vending machines. Both can be built or bought.
+- type: mrRoomType
+  id: MRRoomLounge
+  name: mr-room-type-lounge
+  multiplier: 2
+  minTiles: 12
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "кімната відпочинку"
+  - "відпочинок"
+  - "зона відпочинку"
+  - "вітальня"
+  - "lounge"
+  - "rest room"
+  equipment:
+  - name: mr-room-equipment-soft-seat
+    prototypes: [ BenchComfy, ComfyChair ]
+    count: 3
+    requirePower: false
+  - name: mr-room-equipment-vending
+    prototypes: [ VendingMachine ]
+    count: 2
+
+- type: mrRoomType
+  id: MRRoomBridge # MR. Standard station room: a beacon alone gives the bonus, equipment also without a beacon.
+  name: mr-room-type-bridge
+  multiplier: 2
+  minTiles: 6
+  beaconAlone: true
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "місток"
+  - "командування"
+  - "командний пункт"
+  - "bridge"
+  - "command"
+  equipment: # MR. From the game maps (Tools/_Mriya/out/item_weights.csv): what most such rooms have.
+  - name: mr-room-equipment-radar
+    prototypes: [ ComputerRadar ]
+    count: 1
+  - name: mr-room-equipment-crew-monitor
+    prototypes: [ ComputerCrewMonitoring ]
+    count: 1
+
+- type: mrRoomType
+  id: MRRoomOffice # MR. Standard station room: a beacon alone gives the bonus, equipment also without a beacon.
+  name: mr-room-type-office
+  multiplier: 2
+  minTiles: 6
+  beaconAlone: true
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "кабінет"
+  - "офіс"
+  - "капітан"
+  - "гп"
+  - "гб"
+  - "гсб"
+  - "гл"
+  - "днв"
+  - "нв"
+  - "км"
+  - "гі"
+  - "сі"
+  - "наглядач"
+  - "детектив"
+  - "адвокатське бюро"
+  - "адвокат"
+  - "кабінет психолога"
+  - "психолог"
+  - "captain"
+  - "hop"
+  - "hos"
+  - "cmo"
+  - "rd"
+  - "qm"
+  - "ce"
+  - "warden"
+  - "detective"
+  - "lawyer"
+  - "psychologist"
+  equipment: # MR. From the game maps (Tools/_Mriya/out/item_weights.csv): what most such rooms have.
+  - name: mr-room-equipment-fax
+    prototypes: [ FaxMachineBase ]
+    count: 1
+  - name: mr-room-equipment-comfy-chair
+    prototypes: [ ComfyChair ]
+    count: 1
+    requirePower: false
+  - name: mr-room-equipment-wood-table
+    prototypes: [ TableWood ]
+    count: 2
+    requirePower: false
+
+- type: mrRoomType
+  id: MRRoomSecurity # MR. Standard station room: a beacon alone gives the bonus, equipment also without a beacon.
+  name: mr-room-type-security
+  multiplier: 2
+  minTiles: 6
+  beaconAlone: true
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "охорона"
+  - "служба безпеки"
+  - "сб"
+  - "контрольний пункт"
+  - "пост охорони"
+  - "security"
+  - "checkpoint"
+  equipment: # MR. From the game maps (Tools/_Mriya/out/item_weights.csv): what most such rooms have.
+  - name: mr-room-equipment-weapon-recharger
+    prototypes: [ WeaponCapacitorRecharger ]
+    count: 1
+  - name: mr-room-equipment-camera-monitor
+    prototypes: [ ComputerSurveillanceCameraMonitor ]
+    count: 1
+
+- type: mrRoomType
+  id: MRRoomBrig # MR. Standard station beacon room: recognized by beacon only.
+  name: mr-room-type-brig
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "бріг"
+  - "пермабріг"
+  - "бріг мед"
+  - "в'язниця"
+  - "камера"
+  - "brig"
+  - "permabrig"
+  - "prison"
+
+- type: mrRoomType
+  id: MRRoomCourtroom # MR. Standard station beacon room: recognized by beacon only.
+  name: mr-room-type-courtroom
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "зала суду"
+  - "суд"
+  - "courtroom"
+  - "court"
+
+- type: mrRoomType
+  id: MRRoomMorgue # MR. Standard station beacon room: recognized by beacon only.
+  name: mr-room-type-morgue
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "морг"
+  - "morgue"
+
+- type: mrRoomType
+  id: MRRoomSurgery # MR. Standard station beacon room: recognized by beacon only.
+  name: mr-room-type-surgery
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "операційна"
+  - "хірургія"
+  - "surgery"
+  - "operating room"
+
+- type: mrRoomType
+  id: MRRoomCryo # MR. Standard station room: a beacon alone gives the bonus, equipment also without a beacon.
+  name: mr-room-type-cryo
+  multiplier: 2
+  minTiles: 6
+  beaconAlone: true
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "кріоподи"
+  - "кріосон"
+  - "кріо"
+  - "кріокамера"
+  - "cryo"
+  - "cryosleep"
+  - "cryonics"
+  equipment: # MR. From the game maps (Tools/_Mriya/out/item_weights.csv): what most such rooms have.
+  - name: mr-room-equipment-cryo-pod
+    prototypes: [ CryoPod ]
+    count: 1
+
+- type: mrRoomType
+  id: MRRoomRobotics # MR. Standard station room: a beacon alone gives the bonus, equipment also without a beacon.
+  name: mr-room-type-robotics
+  multiplier: 2
+  minTiles: 6
+  beaconAlone: true
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "робототехніка"
+  - "robotics"
+  equipment: # MR. From the game maps (Tools/_Mriya/out/item_weights.csv): what most such rooms have.
+  - name: mr-room-equipment-exosuit-fab
+    prototypes: [ ExosuitFabricator ]
+    count: 1
+  - name: mr-room-equipment-borg-charger
+    prototypes: [ BorgCharger ]
+    count: 1
+
+- type: mrRoomType
+  id: MRRoomAI # MR. Standard station room: a beacon alone gives the bonus, equipment also without a beacon.
+  name: mr-room-type-ai
+  multiplier: 2
+  minTiles: 6
+  beaconAlone: true
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "ші"
+  - "ядро ші"
+  - "супутник ші"
+  - "завантаження ші"
+  - "живлення ші"
+  - "штучний інтелект"
+  - "ai"
+  - "ai core"
+  - "ai sat"
+  equipment: # MR. From the game maps (Tools/_Mriya/out/item_weights.csv): what most such rooms have.
+  - name: mr-room-equipment-ai-core
+    prototypes: [ PlayerStationAiEmpty ]
+    count: 1
+    requirePower: false
+
+- type: mrRoomType
+  id: MRRoomDocking # MR. Standard station beacon room: recognized by beacon only.
+  name: mr-room-type-docking
+  multiplier: 2
+  minTiles: 6
+  beaconAliases: # MR. Beacon texts (DESIGN.md 4.3); the type's own name counts too.
+  - "шлюз"
+  - "евак"
+  - "евакуація"
+  - "стикувальний кронштейн"
+  - "стикувальний відсік"
+  - "рятівна капсула"
+  - "evac"
+  - "escape pod"
+  - "docking arm"

@@ -1,0 +1,28 @@
+# MR. Construction map: a handheld station map for the Great Construction mode. It shows the room you stand in
+# (gold outline), its price, state icons and the equipment of its room type. Needs no power cell.
+- type: entity
+  parent: [ BaseItem, BaseItemDestructible ]
+  id: MRConstructionMap
+  name: будівельна мапа
+  description: Ручна мапа станції для Великого будівництва. Золотим обведено кімнату, де ви стоїте; поруч видно її ціну, стан і чого бракує для бонусу.
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/tablets.rsi
+    layers:
+    - state: tablet
+      color: "#FFF1D0" # MR. White-yellow-orange, to tell it from the usual station map.
+    - state: generic
+      shader: unshaded
+      color: "#FFA53A"
+  - type: MRConstructionMap
+  - type: ActivatableUI
+    inHandsOnly: true
+    singleUser: true
+    key: enum.MRConstructionMapUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.MRConstructionMapUiKey.Key:
+        type: MRConstructionMapBoundUserInterface
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic

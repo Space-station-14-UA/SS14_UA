@@ -1,0 +1,1934 @@
+# MR. Rewards of the "Great Construction" ladder, version 2 (DESIGN.md 5.2).
+# A reward can be listed at several milestones (progression.yml, directions.yml): command picks exactly one
+# card per milestone, the rest come back where they are listed again. A taken reward never comes again.
+# requires: the second room of a big branch is offered only after the first was taken.
+# Money goes to the cargo account; spawns appear at the reward point. Kits are in reward_kits.yml.
+
+- type: mrConstructionReward
+  id: MRRewardCleaning # MR. 100 (1)
+  name: mr-reward-cleaning
+  description: mr-reward-cleaning-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomJanitor
+      equipment:
+      - name: mr-hint-item-janitor-closet
+        prototypes: [ ClosetJanitor ]
+        count: 1
+      - name: mr-hint-item-water-canister
+        prototypes: [ WaterTank ]
+        count: 1
+  roomType: MRRoomJanitor # MR. Hint task "build the room" checks this room type.
+  color: "#5DBB4A"
+  icon:
+    entity: AdvMopItem
+  spawns:
+  - CrateJanitorialSupplies
+  - JanitorialTrolley
+  - MRKitCleaning
+  - ClosetJanitor # MR. For the task conditions.
+  - WaterTankFull # MR. For the task conditions.
+
+- type: mrConstructionReward
+  id: MRRewardDecorWorkshop # MR. 100 (2)
+  name: mr-reward-decor-workshop
+  description: mr-reward-decor-workshop-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-cutter
+    description: mr-hint-task-cutter-desc
+    conditions:
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-cutter
+      prototypes: [ CutterMachine ]
+      count: 1
+  color: "#4FB7E0"
+  icon:
+    entity: SprayPainter
+  spawns:
+  - MRKitDecorWorkshop
+  - CrateMaterialSteel
+  - CrateMaterialWood
+  - CrateMaterialGlass
+
+- type: mrConstructionReward
+  id: MRRewardRareMaterials # MR. 100 (3)
+  name: mr-reward-rare-materials
+  description: mr-reward-rare-materials-desc
+  color: "#E8C547"
+  icon:
+    entity: IngotGold
+  spawns:
+  - CrateMaterialGold
+  - CrateMaterialSilver
+  - CrateMaterialPlasma
+  - CrateMaterialPlasteel
+  - SheetUranium
+
+- type: mrConstructionReward
+  id: MRRewardMedical # MR. 500 (1)
+  name: mr-reward-medical
+  description: mr-reward-medical-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomMedbay
+      equipment:
+      - name: mr-hint-item-med-bed
+        prototypes: [ MedicalBed ]
+        count: 2
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 1
+      - name: mr-hint-item-medkit
+        prototypes: [ Medkit ]
+        count: 1
+  roomType: MRRoomMedbay # MR. Hint task "build the room" checks this room type.
+  color: "#D9534F"
+  icon:
+    entity: MedkitFilled
+  money: 10000
+  spawns:
+  - MRKitMedkits
+  - MRKitMedBeds
+  - MRKitChemistry
+  - LockerChemistryFilled
+  - CrateMaterialSteel # MR. For the task conditions.
+  rooms:
+  - roomType: MRRoomMedbay
+    factor: 1.0
+  - roomType: MRRoomChemistry
+    factor: 1.0
+
+- type: mrConstructionReward
+  id: MRRewardScience # MR. 500 (2)
+  name: mr-reward-science
+  description: mr-reward-science-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomScience
+      equipment:
+      - name: mr-hint-item-science-machine
+        prototypes: [ ComputerAnalysisConsole, MachineArtifactAnalyzer, ResearchAndDevelopmentServer, ComputerResearchAndDevelopment ]
+        count: 2
+    - !type:MRHintEntitiesCondition # MR. Anywhere on the station.
+      name: mr-hint-item-science-machine-station
+      prototypes: [ ComputerAnalysisConsole, MachineArtifactAnalyzer, ResearchAndDevelopmentServer, ComputerResearchAndDevelopment ]
+      count: 4
+      newOnly: false
+      anchored: true
+  roomType: MRRoomScience # MR. Hint task "build the room" checks this room type.
+  color: "#C04CD8"
+  icon:
+    entity: ResearchAndDevelopmentServer
+  money: 3500
+  spawns:
+  - MRKitScienceLab
+  - CrateArtifactContainer
+  - MRFlatpackArtifactAnalyzer # MR. For the task conditions.
+  rooms:
+  - roomType: MRRoomScience
+    factor: 1.0
+
+- type: mrConstructionReward
+  id: MRRewardDefense # MR. 500 (3)
+  name: mr-reward-defense
+  description: mr-reward-defense-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomArmory
+      equipment:
+      - name: mr-hint-item-gun-safe
+        prototypes: [ GunSafe ]
+        count: 3
+  roomType: MRRoomArmory # MR. Hint task "build the room" checks this room type.
+  color: "#E0884F"
+  icon:
+    entity: WeaponDisabler
+  money: 9500
+  spawns:
+  - GunSafeDisabler
+  - CrateArmoryLaser
+  - CrateArmoryRifle
+  - GunSafe # MR. For the task conditions.
+  - GunSafe # MR. For the task conditions.
+
+- type: mrConstructionReward
+  id: MRRewardKnowledge # MR. 750 (1)
+  name: mr-reward-knowledge
+  description: mr-reward-knowledge-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-bookshelves
+    description: mr-hint-task-bookshelves-desc
+    conditions:
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-bookshelf
+      prototypes: [ Bookshelf ]
+      count: 2
+  color: "#4FB7E0"
+  icon:
+    entity: BookSpaceEncyclopedia
+  money: 10000
+  spawns:
+  - CrateServiceGuidebooks
+  - CrateMaterialWood # MR. For the task conditions.
+
+- type: mrConstructionReward
+  id: MRRewardDecor # MR. 750 (2)
+  name: mr-reward-decor
+  description: mr-reward-decor-desc
+  color: "#5DBB4A"
+  icon:
+    entity: PottedPlant1
+  spawns:
+  - CrateMaterialWood
+  - CrateMaterialGlass
+  - CrateMaterialSteel
+  - MRKitVending5
+  - MRKitVendingRestock
+  - PottedPlantRandom
+  - PottedPlantRandom
+  - PottedPlantRandom
+  - CrateAirlockKit
+  rooms:
+  - roomType: MRRoomDorm
+    factor: 1.0
+
+- type: mrConstructionReward
+  id: MRRewardKnowledgeLarge # MR. 2750 (1)
+  name: mr-reward-knowledge-large
+  description: mr-reward-knowledge-large-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomLibrary
+      equipment:
+      - name: mr-hint-item-bookshelf
+        prototypes: [ Bookshelf ]
+        count: 5
+      - name: mr-hint-item-games-vend
+        prototypes: [ VendingMachineGames ]
+        count: 1
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 3
+      - name: mr-hint-item-chair
+        prototypes: [ SeatBase ]
+        count: 3
+  color: "#4FB7E0"
+  icon:
+    entity: BookSpaceEncyclopedia
+  money: 13300
+  spawns:
+  - CrateServiceGuidebooks
+  - CrateServiceBooks
+
+- type: mrConstructionReward
+  id: MRRewardCorridorsLarge # MR. 2750 (2)
+  name: mr-reward-corridors-large
+  description: mr-reward-corridors-large-desc
+  color: "#5DBB4A"
+  icon:
+    entity: VendingMachineCola
+  spawns:
+  - CrateMaterialWood
+  - CrateMaterialGlass
+  - CrateMaterialSteel
+  - MRKitVending7
+  - MRKitVendingRestock
+  - PottedPlantRandom
+  - PottedPlantRandom
+  - PottedPlantRandom
+  - PottedPlantRandom
+  - CrateAirlockKit
+
+- type: mrConstructionReward
+  id: MRRewardMaterials # MR. 4200 (1)
+  name: mr-reward-materials
+  description: mr-reward-materials-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-two-rooms
+    description: mr-hint-task-two-rooms-desc
+    conditions:
+    - !type:MRHintRoomsCondition
+      count: 2
+      minTiles: 9
+  color: "#E8C547"
+  icon:
+    entity: CrateMaterialWood
+  money: 3000
+  spawns:
+  - CrateMaterialWood
+  - CrateMaterialWood
+  - CrateMaterialGlass
+  - CrateMaterialSteel
+
+- type: mrConstructionReward
+  id: MRRewardCorridors # MR. 4200 (2)
+  name: mr-reward-corridors
+  description: mr-reward-corridors-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-corridors
+    description: mr-hint-task-corridors-desc
+    conditions:
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-vending
+      prototypes: [ VendingMachine ]
+      count: 5
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-plant
+      prototypes: [ PottedPlantBase ]
+      count: 3
+  color: "#5DBB4A"
+  icon:
+    entity: VendingMachineSnack
+  money: 3000
+  spawns:
+  - MRKitVending5
+  - MRKitVendingRestock
+  - PottedPlantRandom
+  - PottedPlantRandom
+  - PottedPlantRandom
+
+- type: mrConstructionReward
+  id: MRRewardKitchen # MR. 1800 агр. (2)
+  name: mr-reward-kitchen
+  description: mr-reward-kitchen-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomKitchen
+      equipment:
+      - name: mr-hint-item-microwave
+        prototypes: [ KitchenMicrowave ]
+        count: 1
+      - name: mr-hint-item-grill
+        prototypes: [ KitchenElectricGrill ]
+        count: 1
+      - name: mr-hint-item-grinder
+        prototypes: [ KitchenReagentGrinder ]
+        count: 1
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 4
+      - name: mr-hint-item-chair
+        prototypes: [ SeatBase ]
+        count: 4
+  roomType: MRRoomKitchen # MR. Hint task "build the room" checks this room type.
+  color: "#E0884F"
+  icon:
+    entity: KitchenMicrowave
+  money: 4000
+  spawns:
+  - MRKitKitchenV2
+  - ClosetChefFilled
+  rooms:
+  - roomType: MRRoomKitchen
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardBiotech # MR. біотехнології, перша
+  name: mr-reward-biotech
+  description: mr-reward-biotech-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomBioprocessing
+      equipment:
+      - name: mr-hint-item-biomass
+        prototypes: [ BiomassReclaimer ]
+        count: 1
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 2
+  roomType: MRRoomBioprocessing # MR. Hint task "build the room" checks this room type.
+  color: "#3FC1A5"
+  icon:
+    entity: BiomassReclaimer
+  money: 5000
+  spawns:
+  - MRFlatpackBiomassReclaimer
+  - CrateMaterialSteel # MR. For the task conditions.
+
+- type: mrConstructionReward
+  id: MRRewardBiofab # MR. біотехнології, друга
+  name: mr-reward-biofab
+  description: mr-reward-biofab-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomBiofab
+      equipment:
+      - name: mr-hint-item-biofab
+        prototypes: [ Biofabricator ]
+        count: 1
+      - name: mr-hint-item-biogen
+        prototypes: [ Biogenerator ]
+        count: 1
+    - !type:MRHintEntitiesCondition # MR. Anywhere on the station.
+      name: mr-hint-item-biomass
+      prototypes: [ BiomassReclaimer ]
+      count: 1
+      newOnly: false
+      anchored: true
+  roomType: MRRoomBiofab # MR. Hint task "build the room" checks this room type.
+  color: "#3FC1A5"
+  icon:
+    entity: Biofabricator
+  money: 7000
+  spawns:
+  - MRFlatpackBiofabricator
+  - MRFlatpackBiogenerator
+  rooms:
+  - roomType: MRRoomBioprocessing
+    factor: 1.5
+  requires:
+  - MRRewardBiotech
+
+- type: mrConstructionReward
+  id: MRRewardBar
+  name: mr-reward-bar
+  description: mr-reward-bar-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomBar
+      equipment:
+      - name: mr-hint-item-soda
+        prototypes: [ SodaDispenserEmpty ]
+        count: 1
+      - name: mr-hint-item-booze
+        prototypes: [ BoozeDispenserEmpty ]
+        count: 1
+      - name: mr-hint-item-booze-vend
+        prototypes: [ VendingMachineBooze ]
+        count: 1
+      - name: mr-hint-item-bar-table
+        prototypes: [ TableWood, TableCounterWood, TableCounterMetal ]
+        count: 4
+      - name: mr-hint-item-bar-stool
+        prototypes: [ StoolBar ]
+        count: 3
+  roomType: MRRoomBar # MR. Hint task "build the room" checks this room type.
+  color: "#C04CD8"
+  icon:
+    entity: VendingMachineBooze
+  money: 1500
+  spawns:
+  - MRKitBarV2
+  - CrateMaterialWood # MR. For the task conditions.
+  rooms:
+  - roomType: MRRoomBar
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardCafe
+  name: mr-reward-cafe
+  description: mr-reward-cafe-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomCafe
+      equipment:
+      - name: mr-hint-item-microwave
+        prototypes: [ KitchenMicrowave ]
+        count: 1
+      - name: mr-hint-item-grinder
+        prototypes: [ KitchenReagentGrinder ]
+        count: 1
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 4
+      - name: mr-hint-item-chair
+        prototypes: [ SeatBase ]
+        count: 4
+  roomType: MRRoomCafe # MR. Hint task "build the room" checks this room type.
+  color: "#E0884F"
+  icon:
+    entity: KitchenMicrowave
+  money: 3000
+  spawns:
+  - MRKitCafe
+  - ClosetChefFilled
+  - CrateMaterialWood # MR. For the task conditions.
+  - CrateMaterialSteel # MR. For the task conditions.
+  rooms:
+  - roomType: MRRoomKitchen
+    factor: 1.0
+
+- type: mrConstructionReward
+  id: MRRewardRecycling
+  name: mr-reward-recycling
+  description: mr-reward-recycling-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomRecycling
+      equipment:
+      - name: mr-hint-item-recycler
+        prototypes: [ Recycler ]
+        count: 1
+      - name: mr-hint-item-conveyor
+        prototypes: [ ConveyorBelt ]
+        count: 3
+      - name: mr-hint-item-lever
+        prototypes: [ TwoWayLever ]
+        count: 1
+  roomType: MRRoomRecycling # MR. Hint task "build the room" checks this room type.
+  color: "#5DBB4A"
+  icon:
+    entity: Recycler
+  money: 500
+  spawns:
+  - CrateJanitorialSupplies
+  - MRFlatpackRecycler
+  - ConveyorBeltAssembly # MR. For the task conditions.
+  - ConveyorBeltAssembly # MR. For the task conditions.
+  - ConveyorBeltAssembly # MR. For the task conditions.
+  - TwoWayLever # MR. For the task conditions.
+
+- type: mrConstructionReward
+  id: MRRewardService
+  name: mr-reward-service
+  description: mr-reward-service-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomTheater
+      equipment:
+      - name: mr-hint-item-clothes-vend
+        prototypes: [ VendingMachineClothing, VendingMachineWinter, VendingMachineTheater ]
+        count: 3
+      - name: mr-hint-item-chair
+        prototypes: [ SeatBase ]
+        count: 6
+  color: "#4FB7E0"
+  icon:
+    entity: ClothingMaskMime
+  money: 4000
+  spawns:
+  - MRLockerMimeFilled
+  - CrateFunInstrumentsBrass
+  - MRKitTheaterV2 # MR. For the task conditions.
+  - CrateMaterialWood # MR. For the task conditions.
+
+- type: mrConstructionReward
+  id: MRRewardLibrary
+  name: mr-reward-library
+  description: mr-reward-library-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomLibrary
+      equipment:
+      - name: mr-hint-item-bookshelf
+        prototypes: [ Bookshelf ]
+        count: 5
+      - name: mr-hint-item-games-vend
+        prototypes: [ VendingMachineGames ]
+        count: 1
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 3
+      - name: mr-hint-item-chair
+        prototypes: [ SeatBase ]
+        count: 3
+  roomType: MRRoomLibrary # MR. Hint task "build the room" checks this room type.
+  color: "#E8C547"
+  icon:
+    entity: VendingMachineGames
+  money: 3000
+  spawns:
+  - CrateFunBoardGames
+  - MRFlatpackVendingMachineGames
+  - CrateServiceBooks
+  - CrateMaterialWood # MR. For the task conditions.
+  rooms:
+  - roomType: MRRoomLibrary
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardChurch
+  name: mr-reward-church
+  description: mr-reward-church-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomChapel
+      equipment:
+      - name: mr-hint-item-altar
+        prototypes: [ AltarBase ]
+        count: 1
+      - name: mr-hint-item-morgue
+        prototypes: [ Morgue ]
+        count: 1
+      - name: mr-hint-item-crematorium
+        prototypes: [ Crematorium ]
+        count: 1
+      - name: mr-hint-item-chapel-vend
+        prototypes: [ VendingMachineChapel ]
+        count: 1
+      - name: mr-hint-item-bench
+        prototypes: [ WoodenBench, SteelBench, BenchComfy ]
+        count: 4
+  roomType: MRRoomChapel # MR. Hint task "build the room" checks this room type.
+  color: "#C04CD8"
+  icon:
+    entity: Crematorium
+  money: 3000
+  spawns:
+  - MRFlatpackMorgue
+  - MRFlatpackCrematorium
+  - MRFlatpackVendingMachineChapel
+  - AltarNanotrasen # MR. For the task conditions.
+  - CrateMaterialWood # MR. For the task conditions.
+  rooms:
+  - roomType: MRRoomChapel
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardTheatre
+  name: mr-reward-theatre
+  description: mr-reward-theatre-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomTheater
+      equipment:
+      - name: mr-hint-item-clothes-vend
+        prototypes: [ VendingMachineClothing, VendingMachineWinter, VendingMachineTheater ]
+        count: 3
+      - name: mr-hint-item-chair
+        prototypes: [ SeatBase ]
+        count: 6
+  roomType: MRRoomTheater # MR. Hint task "build the room" checks this room type.
+  color: "#C04CD8"
+  icon:
+    entity: VendingMachineTheater
+  money: 5000
+  spawns:
+  - MRKitTheaterV2
+  - CrateMaterialWood # MR. For the task conditions.
+  - PianoInstrument # MR. For the task conditions.
+  rooms:
+  - roomType: MRRoomTheater
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardCasino
+  name: mr-reward-casino
+  description: mr-reward-casino-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomCasino
+      equipment:
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 8
+      - name: mr-hint-item-dice
+        prototypes: [ BaseDice ]
+        count: 1
+      - name: mr-hint-item-gold
+        prototypes: [ IngotGold ]
+        count: 5
+      - name: mr-hint-item-chair
+        prototypes: [ SeatBase ]
+        count: 8
+  roomType: MRRoomCasino # MR. Hint task "build the room" checks this room type.
+  color: "#E8C547"
+  icon:
+    sprite: Objects/Fun/dice.rsi
+    state: d6_6
+  money: 6000
+  spawns:
+  - CrateMaterialCloth
+  - CrateMaterialGold
+  - CrateMaterialSilver
+  - CrateMaterialWood # MR. For the task conditions.
+  - DiceBag # MR. For the task conditions.
+
+- type: mrConstructionReward
+  id: MRRewardGym
+  name: mr-reward-gym
+  description: mr-reward-gym-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomGym
+  roomType: MRRoomGym # MR. Hint task "build the room" checks this room type.
+  color: "#D9534F"
+  icon:
+    entity: CrateFunBoxing
+  money: 4500
+  spawns:
+  - CrateFunBoxing
+
+- type: mrConstructionReward
+  id: MRRewardNightclub
+  name: mr-reward-nightclub
+  description: mr-reward-nightclub-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomNightclub
+      lights: 6
+      equipment:
+      - name: mr-hint-item-soda
+        prototypes: [ SodaDispenserEmpty ]
+        count: 1
+      - name: mr-hint-item-booze
+        prototypes: [ BoozeDispenserEmpty ]
+        count: 1
+      - name: mr-hint-item-booze-vend
+        prototypes: [ VendingMachineBooze ]
+        count: 1
+      - name: mr-hint-item-bar-table
+        prototypes: [ TableWood, TableCounterWood, TableCounterMetal ]
+        count: 4
+      - name: mr-hint-item-bar-stool
+        prototypes: [ StoolBar ]
+        count: 3
+  roomType: MRRoomNightclub # MR. Hint task "build the room" checks this room type.
+  color: "#C04CD8"
+  icon:
+    entity: BoxLighttubeColorfulMixed
+  money: 7000
+  spawns:
+  - BoxLighttubeColorfulMixed
+  - BoxLighttubeColorfulMixed
+  - CrateMaterialGlass
+  - CrateMaterialSteel
+  - MRKitBarV2 # MR. For the task conditions.
+  - CrateMaterialWood # MR. For the task conditions.
+  requires:
+  - MRRewardTheatre
+
+- type: mrConstructionReward
+  id: MRRewardArrival
+  name: mr-reward-arrival
+  description: mr-reward-arrival-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomArrivals
+      equipment:
+      - name: mr-hint-item-vend
+        prototypes: [ VendingMachine ]
+        count: 2
+    - !type:MRHintEntitiesCondition # MR. Anywhere on the station.
+      name: mr-hint-item-airlock-shuttle
+      prototypes: [ AirlockShuttle, AirlockGlassShuttle ]
+      count: 4
+      newOnly: false
+      anchored: true
+  roomType: MRRoomArrivals # MR. Hint task "build the room" checks this room type.
+  color: "#4FB7E0"
+  icon:
+    entity: CrateAirlockKit
+  money: 6500
+  spawns:
+  - CrateMaterialCloth
+  - CrateMaterialSilver
+  - CrateAirlockKit
+  - MRFlatpackVendingMachineCola # MR. For the task conditions.
+  - MRFlatpackVendingMachineSnack # MR. For the task conditions.
+  requires:
+  - MRRewardCasino
+
+- type: mrConstructionReward
+  id: MRRewardSauna
+  name: mr-reward-sauna
+  description: mr-reward-sauna-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomSauna
+      equipment:
+      - name: mr-hint-item-vapor
+        prototypes: [ WaterVaporCanister ]
+        count: 1
+      - name: mr-hint-item-heater
+        prototypes: [ SpaceHeater ]
+        count: 1
+      - name: mr-hint-item-wood-bench
+        prototypes: [ WoodenBench ]
+        count: 4
+  roomType: MRRoomSauna # MR. Hint task "build the room" checks this room type.
+  color: "#E0884F"
+  icon:
+    entity: WaterVaporCanister
+  money: 6500
+  spawns:
+  - WaterVaporCanister
+  - SpaceHeaterFlatpack
+  - CrateMaterialWood # MR. For the task conditions.
+  requires:
+  - MRRewardGym
+
+- type: mrConstructionReward
+  id: MRRewardJournalist
+  name: mr-reward-journalist
+  description: mr-reward-journalist-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomNewsroom
+      equipment:
+      - name: mr-hint-item-mass-media
+        prototypes: [ ComputerMassMedia ]
+        count: 1
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 2
+      - name: mr-hint-item-chair
+        prototypes: [ SeatBase ]
+        count: 2
+  roomType: MRRoomNewsroom # MR. Hint task "build the room" checks this room type.
+  color: "#4FB7E0"
+  icon:
+    entity: ComputerMassMedia
+  money: 4000
+  spawns:
+  - MRKitJournalist
+  - CrateServiceBureaucracy
+  - CrateMaterialWood # MR. For the task conditions.
+
+- type: mrConstructionReward
+  id: MRRewardSmallCafe
+  name: mr-reward-small-cafe
+  description: mr-reward-small-cafe-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomCafe
+      equipment:
+      - name: mr-hint-item-soda
+        prototypes: [ SodaDispenserEmpty ]
+        count: 1
+      - name: mr-hint-item-coffee-vend
+        prototypes: [ VendingMachineCoffee ]
+        count: 1
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 4
+      - name: mr-hint-item-chair
+        prototypes: [ SeatBase ]
+        count: 4
+  roomType: MRRoomCafe # MR. Hint task "build the room" checks this room type.
+  color: "#E0884F"
+  icon:
+    entity: VendingMachineCoffee
+  money: 4000
+  spawns:
+  - MRFlatpackSodaDispenserEmpty
+  - MRFlatpackVendingMachineCoffee
+  - CrateServiceDinnerware
+  - CrateMaterialWood # MR. For the task conditions.
+
+- type: mrConstructionReward
+  id: MRRewardSubstations
+  name: mr-reward-substations
+  description: mr-reward-substations-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-task-substations
+    description: mr-hint-task-substations-desc
+    conditions:
+    - !type:MRHintEntitiesCondition # MR. Anywhere on the station.
+      name: mr-hint-item-substation
+      prototypes: [ SubstationBasic ]
+      count: 3
+      newOnly: false
+      anchored: true
+  color: "#E8C547"
+  icon:
+    entity: SubstationBasic
+  money: 3000
+  spawns:
+  - CrateMaterialSteel
+  - MRFlatpackSubstationBasic
+  - MRFlatpackSubstationBasic
+  - CrateEngineeringCableMV # MR. For the task conditions.
+  rooms:
+  - roomType: MRRoomPower
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardProduction
+  name: mr-reward-production
+  description: mr-reward-production-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomWorkshop
+      equipment:
+      - name: mr-hint-item-autolathe
+        prototypes: [ Autolathe ]
+        count: 1
+      - name: mr-hint-item-protolathe
+        prototypes: [ Protolathe ]
+        count: 1
+      - name: mr-hint-item-imprinter
+        prototypes: [ CircuitImprinter ]
+        count: 1
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 2
+  color: "#4FB7E0"
+  icon:
+    entity: Autolathe
+  money: 3000
+  spawns:
+  - MRFlatpackProtolathe
+  - MRFlatpackAutolathe
+  - MRFlatpackCircuitImprinter
+  - CrateMaterialSteel # MR. For the task conditions.
+  rooms:
+  - roomType: MRRoomWorkshop
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardRepair
+  name: mr-reward-repair
+  description: mr-reward-repair-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomWorkshop
+      equipment:
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 2
+      - name: mr-hint-item-production
+        prototypes: [ Autolathe, Protolathe, CircuitImprinter ]
+        count: 1
+  color: "#5DBB4A"
+  icon:
+    entity: Welder
+  money: 500
+  spawns:
+  - CrateEngineeringToolbox
+  - MRKitRepair
+  - MRFlatpackAutolathe # MR. For the task conditions.
+  - CrateMaterialSteel # MR. For the task conditions.
+
+- type: mrConstructionReward
+  id: MRRewardEmergency
+  name: mr-reward-emergency
+  description: mr-reward-emergency-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-emergency
+    description: mr-hint-task-emergency-desc
+    conditions:
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-extinguisher
+      prototypes: [ FireExtinguisher, ExtinguisherCabinet ]
+      count: 4
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-emergency-light
+      prototypes: [ EmergencyLight ]
+      count: 4
+  color: "#D9534F"
+  icon:
+    entity: FireExtinguisher
+  money: 4000
+  spawns:
+  - MRKitEmergency
+
+- type: mrConstructionReward
+  id: MRRewardAtmos
+  name: mr-reward-atmos
+  description: mr-reward-atmos-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomAtmos
+      equipment:
+      - name: mr-hint-item-igniter
+        prototypes: [ Igniter ]
+        count: 1
+      - name: mr-hint-item-pipe
+        prototypes: [ GasPipeBase ]
+        count: 4
+      - name: mr-hint-item-gas-filter
+        prototypes: [ GasFilter, GasFilterAlt1, GasFilterAlt2 ]
+        count: 2
+      - name: mr-hint-item-gas-pump
+        prototypes: [ GasPressurePump, GasPressurePumpAlt1, GasPressurePumpAlt2 ]
+        count: 1
+  roomType: MRRoomAtmos # MR. Hint task "build the room" checks this room type.
+  color: "#3FC1A5"
+  icon:
+    entity: SheetPlasteel
+  money: 7000
+  spawns:
+  - CrateMaterialGlass
+  - CrateMaterialSteel
+  - SheetPlasteel
+  - SheetPlasteel
+  - Igniter # MR. For the task conditions.
+
+- type: mrConstructionReward
+  id: MRRewardAme
+  name: mr-reward-ame
+  description: mr-reward-ame-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomEngine
+      equipment:
+      - name: mr-hint-item-ame-controller
+        prototypes: [ AmeController ]
+        count: 1
+      - name: mr-hint-item-ame-shielding
+        prototypes: [ AmeShielding ]
+        count: 6
+  roomType: MRRoomEngine # MR. Hint task "build the room" checks this room type.
+  color: "#C04CD8"
+  icon:
+    entity: AmeJar
+  money: 10000
+  spawns:
+  - CrateEngineeringAMEJar
+  - CrateEngineeringAMEControl # MR. For the task conditions.
+  - CrateEngineeringAMEShielding # MR. For the task conditions.
+
+- type: mrConstructionReward
+  id: MRRewardSolar
+  name: mr-reward-solar
+  description: mr-reward-solar-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomPower
+      equipment:
+      - name: mr-hint-item-solar-console
+        prototypes: [ ComputerSolarControl ]
+        count: 1
+    - !type:MRHintEntitiesCondition # MR. Anywhere on the station.
+      name: mr-hint-item-solar-panel
+      prototypes: [ SolarPanel ]
+      count: 9
+      newOnly: false
+      anchored: true
+  roomType: MRRoomPower # MR. Hint task "build the room" checks this room type.
+  color: "#E8C547"
+  icon:
+    entity: SolarPanel
+  money: 3000
+  spawns:
+  - CrateEngineeringSolar
+  - CrateEngineeringSolar
+  - CrateEngineeringSolar
+  - CrateEngineeringCableHV
+  - MRFlatpackComputerSolarControl # MR. For the task conditions.
+
+- type: mrConstructionReward
+  id: MRRewardSmes
+  name: mr-reward-smes
+  description: mr-reward-smes-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomPower
+      equipment:
+      - name: mr-hint-item-smes
+        prototypes: [ SMESBasic ]
+        count: 3
+  color: "#4FB7E0"
+  icon:
+    entity: SMESBasic
+  money: 6000
+  spawns:
+  - MRFlatpackSMESBasic
+  - MRFlatpackSMESBasic
+  - MRFlatpackSMESBasic
+  - CrateEngineeringCableHV
+  rooms:
+  - roomType: MRRoomPower
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardDocks
+  name: mr-reward-docks
+  description: mr-reward-docks-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomDocks
+      equipment:
+      - name: mr-hint-item-vend
+        prototypes: [ VendingMachine ]
+        count: 4
+    - !type:MRHintEntitiesCondition # MR. Anywhere on the station.
+      name: mr-hint-item-airlock-shuttle
+      prototypes: [ AirlockShuttle, AirlockGlassShuttle ]
+      count: 8
+      newOnly: false
+      anchored: true
+  roomType: MRRoomDocks # MR. Hint task "build the room" checks this room type.
+  color: "#5DBB4A"
+  icon:
+    entity: CrateAirlockKit
+  money: 13000
+  spawns:
+  - CrateMaterialSilver
+  - CrateMaterialSilver
+  - CrateAirlockKit
+  - CrateAirlockKit
+  - MRFlatpackVendingMachineCola # MR. For the task conditions.
+  - MRFlatpackVendingMachineSnack # MR. For the task conditions.
+  - MRFlatpackVendingMachineCoffee # MR. For the task conditions.
+  - MRFlatpackVendingMachineDiscount # MR. For the task conditions.
+
+- type: mrConstructionReward
+  id: MRRewardWarehouses
+  name: mr-reward-warehouses
+  description: mr-reward-warehouses-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomWarehouse
+      equipment:
+      - name: mr-hint-item-crate
+        prototypes: [ CrateBaseWeldable, CrateBaseSecure ]
+        count: 5
+      - name: mr-hint-item-rack
+        prototypes: [ Rack ]
+        count: 4
+  roomType: MRRoomWarehouse # MR. Hint task "build the room" checks this room type.
+  color: "#E8C547"
+  icon:
+    entity: CrateMaterialSteel
+  money: 3000
+  spawns:
+  - CrateMaterialSteel
+  - CrateMaterialSteel
+  - CrateMaterialSteel
+  - CrateMaterialSteel
+  - CrateMaterialSteel
+
+- type: mrConstructionReward
+  id: MRRewardFortify
+  name: mr-reward-fortify
+  description: mr-reward-fortify-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-fortify
+    description: mr-hint-task-fortify-desc
+    conditions:
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-wall-reinforced
+      prototypes: [ WallReinforced ]
+      count: 30
+  color: "#D9534F"
+  icon:
+    entity: SheetPlasteel
+  money: 3000
+  spawns:
+  - SheetPlasteel
+  - CrateMaterialSteel
+
+- type: mrConstructionReward
+  id: MRRewardSalvage
+  name: mr-reward-salvage
+  description: mr-reward-salvage-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomSalvage
+      equipment:
+      - name: mr-hint-item-recycler
+        prototypes: [ Recycler ]
+        count: 1
+      - name: mr-hint-item-conveyor
+        prototypes: [ ConveyorBelt ]
+        count: 6
+      - name: mr-hint-item-lever
+        prototypes: [ TwoWayLever ]
+        count: 1
+  roomType: MRRoomSalvage # MR. Hint task "build the room" checks this room type.
+  color: "#E0884F"
+  icon:
+    entity: Recycler
+  money: 7000
+  spawns:
+  - MRKitSalvageV2
+  rooms:
+  - roomType: MRRoomSalvage
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardTeg
+  name: mr-reward-teg
+  description: mr-reward-teg-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomEngine
+      equipment:
+      - name: mr-hint-item-teg-center
+        prototypes: [ TegCenter ]
+        count: 1
+      - name: mr-hint-item-teg-circulator
+        prototypes: [ TegCirculator ]
+        count: 2
+  roomType: MRRoomEngine # MR. Hint task "build the room" checks this room type.
+  color: "#C04CD8"
+  icon:
+    entity: TegCenter
+  money: 6000
+  spawns:
+  - MRFlatpackTegCenter
+  - MRFlatpackTegCirculator
+  - MRFlatpackTegCirculator
+
+- type: mrConstructionReward
+  id: MRRewardBackupGenerators
+  name: mr-reward-backup-generators
+  description: mr-reward-backup-generators-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomPower
+      equipment:
+      - name: mr-hint-item-pacman
+        prototypes: [ PortableGeneratorPacman ]
+        count: 2
+      - name: mr-hint-item-plasma-crate
+        prototypes: [ CrateMaterialPlasma ]
+        count: 1
+  roomType: MRRoomPower # MR. Hint task "build the room" checks this room type.
+  color: "#5DBB4A"
+  icon:
+    entity: PortableGeneratorPacman
+  money: 4000
+  spawns:
+  - PortableGeneratorPacman
+  - PortableGeneratorPacman
+  - CrateMaterialPlasma
+
+- type: mrConstructionReward
+  id: MRRewardComms
+  name: mr-reward-comms
+  description: mr-reward-comms-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomTelecom
+      equipment:
+      - name: mr-hint-item-telecom
+        prototypes: [ TelecomServer ]
+        count: 2
+  roomType: MRRoomTelecom # MR. Hint task "build the room" checks this room type.
+  color: "#4FB7E0"
+  icon:
+    entity: TelecomServer
+  money: 6000
+  spawns:
+  - MRFlatpackTelecomServerFilled
+  - MRFlatpackTelecomServerFilled
+  rooms:
+  - roomType: MRRoomTelecom
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardAirlocks
+  name: mr-reward-airlocks
+  description: mr-reward-airlocks-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-firelocks
+    description: mr-hint-task-firelocks-desc
+    conditions:
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-firelock
+      prototypes: [ Firelock ]
+      count: 4
+  color: "#D9534F"
+  icon:
+    entity: FirelockGlass
+  money: 6000
+  spawns:
+  - CrateAirlockKit
+  - CrateAirlockKit
+  - CrateAirlockKit
+  - CrateAirlockKit
+  - MRKitFirelocks
+
+- type: mrConstructionReward
+  id: MRRewardAnchor
+  name: mr-reward-anchor
+  description: mr-reward-anchor-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-anchor
+    description: mr-hint-task-anchor-desc
+    conditions:
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-anchor
+      prototypes: [ StationAnchor ]
+      count: 1
+  color: "#E8C547"
+  icon:
+    entity: StationAnchor
+  money: 6000
+  spawns:
+  - MRFlatpackStationAnchor
+
+- type: mrConstructionReward
+  id: MRRewardPenWood
+  name: mr-reward-pen-wood
+  description: mr-reward-pen-wood-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomPen
+      equipment:
+      - name: mr-hint-item-fence
+        prototypes: [ BaseFenceWood ]
+        count: 12
+      - name: mr-hint-item-animal
+        prototypes: [ MobCow, MobGoat, MobChicken, MobDuckMallard, MobDuckWhite, MobDuckBrown, MobPig, MobSheep ]
+        count: 2
+  roomType: MRRoomPen # MR. Hint task "build the room" checks this room type.
+  color: "#5DBB4A"
+  icon:
+    entity: FenceWoodSmallStraight
+  money: 500
+  spawns:
+  - CrateMaterialWood
+
+- type: mrConstructionReward
+  id: MRRewardFarm
+  name: mr-reward-farm
+  description: mr-reward-farm-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomFarm
+      equipment:
+      - name: mr-hint-item-fence
+        prototypes: [ BaseFenceWood ]
+        count: 16
+      - name: mr-hint-item-animal
+        prototypes: [ MobCow, MobGoat, MobChicken, MobDuckMallard, MobDuckWhite, MobDuckBrown, MobPig, MobSheep ]
+        count: 3
+  color: "#5DBB4A"
+  icon:
+    entity: CrateNPCGoat
+  money: 3000
+  spawns:
+  - CrateMaterialWood
+  - CrateNPCGoat
+  rooms:
+  - roomType: MRRoomFarm
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardCoop
+  name: mr-reward-coop
+  description: mr-reward-coop-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomCoop
+      equipment:
+      - name: mr-hint-item-fence
+        prototypes: [ BaseFenceWood ]
+        count: 8
+      - name: mr-hint-item-bird
+        prototypes: [ MobChicken, MobDuckMallard, MobDuckWhite, MobDuckBrown ]
+        count: 3
+  roomType: MRRoomCoop # MR. Hint task "build the room" checks this room type.
+  color: "#E8C547"
+  icon:
+    entity: CrateNPCChicken
+  money: 3000
+  spawns:
+  - CrateNPCChicken
+  - CrateNPCDuck
+  - CrateMaterialWood # MR. For the task conditions.
+
+- type: mrConstructionReward
+  id: MRRewardKiosk
+  name: mr-reward-kiosk
+  description: mr-reward-kiosk-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomKiosk
+      equipment:
+      - name: mr-hint-item-counter
+        prototypes: [ TableCounterWood ]
+        count: 2
+      - name: mr-hint-item-vend
+        prototypes: [ VendingMachine ]
+        count: 1
+  roomType: MRRoomKiosk # MR. Hint task "build the room" checks this room type.
+  color: "#E0884F"
+  icon:
+    entity: TableCounterWood
+  money: 4000
+  spawns:
+  - TableCounterWood
+  - TableCounterWood
+  - MRFlatpackVendingMachineDiscount
+  - CrateCargoParcelWrap
+
+- type: mrConstructionReward
+  id: MRRewardDairy
+  name: mr-reward-dairy
+  description: mr-reward-dairy-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomDairy
+      equipment:
+      - name: mr-hint-item-grinder
+        prototypes: [ KitchenReagentGrinder ]
+        count: 1
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 4
+      - name: mr-hint-item-liquid
+        prototypes: [ BaseBarrelChem, StorageTank ]
+        count: 2
+  roomType: MRRoomDairy # MR. Hint task "build the room" checks this room type.
+  color: "#4FB7E0"
+  icon:
+    entity: CrateServiceDinnerware
+  money: 5000
+  spawns:
+  - CrateServiceDinnerware
+  - MRFlatpackKitchenReagentGrinder
+  - CrateMaterialSteel # MR. For the task conditions.
+  - WaterTank # MR. For the task conditions.
+  - WaterTank # MR. For the task conditions.
+
+- type: mrConstructionReward
+  id: MRRewardCheese
+  name: mr-reward-cheese
+  description: mr-reward-cheese-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomCheese
+      equipment:
+      - name: mr-hint-item-grill
+        prototypes: [ KitchenElectricGrill ]
+        count: 2
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 4
+  roomType: MRRoomCheese # MR. Hint task "build the room" checks this room type.
+  color: "#E8C547"
+  icon:
+    entity: KitchenElectricGrill
+  money: 7000
+  spawns:
+  - MRFlatpackKitchenElectricGrill
+  - MRFlatpackKitchenElectricGrill
+  - CrateMaterialSteel
+  requires:
+  - MRRewardDairy
+
+- type: mrConstructionReward
+  id: MRRewardButcher
+  name: mr-reward-butcher
+  description: mr-reward-butcher-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomButcher
+      equipment:
+      - name: mr-hint-item-meat-spike
+        prototypes: [ KitchenSpike ]
+        count: 1
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 3
+  roomType: MRRoomButcher # MR. Hint task "build the room" checks this room type.
+  color: "#D9534F"
+  icon:
+    entity: KitchenSpike
+  money: 5500
+  spawns:
+  - MRFlatpackKitchenSpike
+  - CrateMaterialSteel
+
+- type: mrConstructionReward
+  id: MRRewardColdStorage
+  name: mr-reward-cold-storage
+  description: mr-reward-cold-storage-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomColdStorage
+      equipment:
+      - name: mr-hint-item-freezer
+        prototypes: [ LockerFreezer ]
+        count: 2
+      - name: mr-hint-item-freezer-crate
+        prototypes: [ CrateFreezer ]
+        count: 1
+  roomType: MRRoomColdStorage # MR. Hint task "build the room" checks this room type.
+  color: "#4FB7E0"
+  icon:
+    entity: LockerFreezer
+  money: 7500
+  spawns:
+  - MRKitColdStorage
+  rooms:
+  - roomType: MRRoomColdStorage
+    factor: 1.5
+  requires:
+  - MRRewardButcher
+
+- type: mrConstructionReward
+  id: MRRewardEggFarm
+  name: mr-reward-egg-farm
+  description: mr-reward-egg-farm-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomEggFarm
+      equipment:
+      - name: mr-hint-item-fence
+        prototypes: [ BaseFenceWood ]
+        count: 8
+      - name: mr-hint-item-chicken
+        prototypes: [ MobChicken ]
+        count: 4
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 2
+  roomType: MRRoomEggFarm # MR. Hint task "build the room" checks this room type.
+  color: "#E8C547"
+  icon:
+    entity: CrateNPCChicken
+  money: 4500
+  spawns:
+  - CrateNPCChicken
+  - CrateMaterialWood
+
+- type: mrConstructionReward
+  id: MRRewardVetChem
+  name: mr-reward-vet-chem
+  description: mr-reward-vet-chem-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomChemistry
+      equipment:
+      - name: mr-hint-item-chem-master
+        prototypes: [ ChemMaster ]
+        count: 1
+      - name: mr-hint-item-chem-dispenser
+        prototypes: [ ChemDispenserEmpty ]
+        count: 1
+      - name: mr-hint-item-chem-locker
+        prototypes: [ LockerChemistry ]
+        count: 1
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 2
+  color: "#D9534F"
+  icon:
+    entity: ChemMaster
+  money: 6500
+  spawns:
+  - MRKitChemistry
+  - LockerChemistryFilled
+  - CrateMaterialSteel # MR. For the task conditions.
+  rooms:
+  - roomType: MRRoomChemistry
+    factor: 1.5
+  requires:
+  - MRRewardEggFarm
+
+- type: mrConstructionReward
+  id: MRRewardWatering
+  name: mr-reward-watering
+  description: mr-reward-watering-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3).
+  - name: mr-hint-task-watering
+    description: mr-hint-task-watering-desc
+    conditions:
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-water-tank
+      prototypes: [ WaterTankHighCapacity ]
+      count: 1
+    - !type:MRHintEntitiesCondition
+      name: mr-hint-item-nutri
+      prototypes: [ VendingMachineNutri ]
+      count: 1
+  color: "#5DBB4A"
+  icon:
+    entity: VendingMachineNutri
+  money: 500
+  spawns:
+  - MRFlatpackVendingMachineNutri
+  - MRFlatpackWaterTankHighCapacity
+
+- type: mrConstructionReward
+  id: MRRewardHydroponics
+  name: mr-reward-hydroponics
+  description: mr-reward-hydroponics-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomHydroponics
+      equipment:
+      - name: mr-hint-item-hydro-tray
+        prototypes: [ HydroponicsTray ]
+        count: 3
+  roomType: MRRoomHydroponics # MR. Hint task "build the room" checks this room type.
+  color: "#5DBB4A"
+  icon:
+    entity: HydroponicsTray
+  money: 3000
+  spawns:
+  - HydroponicsTrayFlatpack
+  - HydroponicsTrayFlatpack
+  - HydroponicsTrayFlatpack
+  - CrateHydroponicsSeeds
+  rooms:
+  - roomType: MRRoomHydroponics
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardSeedStore
+  name: mr-reward-seed-store
+  description: mr-reward-seed-store-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomSeedStore
+      equipment:
+      - name: mr-hint-item-seed-vend
+        prototypes: [ VendingMachineSeeds ]
+        count: 1
+      - name: mr-hint-item-seeds-exotic
+        prototypes: [ CrateHydroponicsSeedsExotic ]
+        count: 1
+      - name: mr-hint-item-seeds-medicinal
+        prototypes: [ CrateHydroponicsSeedsMedicinal ]
+        count: 1
+  roomType: MRRoomSeedStore # MR. Hint task "build the room" checks this room type.
+  color: "#C04CD8"
+  icon:
+    entity: VendingMachineSeedsUnlocked
+  money: 3000
+  spawns:
+  - MRFlatpackVendingMachineSeedsUnlocked
+  - CrateHydroponicsSeedsExotic
+  - CrateHydroponicsSeedsMedicinal
+
+- type: mrConstructionReward
+  id: MRRewardFlowerKiosk
+  name: mr-reward-flower-kiosk
+  description: mr-reward-flower-kiosk-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomFlowerKiosk
+      equipment:
+      - name: mr-hint-item-any-counter
+        prototypes: [ TableCounterWood, TableCounterMetal ]
+        count: 1
+      - name: mr-hint-item-plant
+        prototypes: [ PottedPlantBase ]
+        count: 6
+  roomType: MRRoomFlowerKiosk # MR. Hint task "build the room" checks this room type.
+  color: "#C04CD8"
+  icon:
+    entity: PottedPlant2
+  money: 4000
+  spawns:
+  - CratePlants
+  - PottedPlantRandom
+  - PottedPlantRandom
+  - TableCounterWood
+  - BoxLighttube
+
+- type: mrConstructionReward
+  id: MRRewardVegetables
+  name: mr-reward-vegetables
+  description: mr-reward-vegetables-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomVegetables
+      equipment:
+      - name: mr-hint-item-hydro-tray
+        prototypes: [ HydroponicsTray ]
+        count: 4
+      - name: mr-hint-item-water-tank-big
+        prototypes: [ WaterTankHighCapacity ]
+        count: 1
+  roomType: MRRoomVegetables # MR. Hint task "build the room" checks this room type.
+  color: "#5DBB4A"
+  icon:
+    entity: HydroponicsTray
+  money: 5000
+  spawns:
+  - HydroponicsTrayFlatpack
+  - HydroponicsTrayFlatpack
+  - HydroponicsTrayFlatpack
+  - HydroponicsTrayFlatpack
+  - MRFlatpackWaterTankHighCapacity
+  rooms:
+  - roomType: MRRoomHydroponics
+    factor: 1.5
+
+- type: mrConstructionReward
+  id: MRRewardGreenhouse
+  name: mr-reward-greenhouse
+  description: mr-reward-greenhouse-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomGreenhouse
+      lights: 6
+      equipment:
+      - name: mr-hint-item-heater
+        prototypes: [ SpaceHeater ]
+        count: 2
+      - name: mr-hint-item-hydro-tray
+        prototypes: [ HydroponicsTray ]
+        count: 4
+  roomType: MRRoomGreenhouse # MR. Hint task "build the room" checks this room type.
+  color: "#E0884F"
+  icon:
+    entity: SpaceHeater
+  money: 7000
+  spawns:
+  - SpaceHeaterFlatpack
+  - SpaceHeaterFlatpack
+  - BoxLighttube
+  - BoxLighttube
+  - CrateMaterialGlass
+  requires:
+  - MRRewardVegetables
+
+- type: mrConstructionReward
+  id: MRRewardSelection
+  name: mr-reward-selection
+  description: mr-reward-selection-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomSelection
+      equipment:
+      - name: mr-hint-item-seed-extractor
+        prototypes: [ SeedExtractor ]
+        count: 1
+      - name: mr-hint-item-seeds-exotic
+        prototypes: [ CrateHydroponicsSeedsExotic ]
+        count: 1
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 2
+  roomType: MRRoomSelection # MR. Hint task "build the room" checks this room type.
+  color: "#C04CD8"
+  icon:
+    entity: SeedExtractor
+  money: 5500
+  spawns:
+  - MRFlatpackSeedExtractor
+  - CrateHydroponicsSeedsExotic
+  - CrateMaterialSteel # MR. For the task conditions.
+
+- type: mrConstructionReward
+  id: MRRewardMutagenLab
+  name: mr-reward-mutagen-lab
+  description: mr-reward-mutagen-lab-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomChemistry
+      equipment:
+      - name: mr-hint-item-chem-master
+        prototypes: [ ChemMaster ]
+        count: 1
+      - name: mr-hint-item-chem-dispenser
+        prototypes: [ ChemDispenserEmpty ]
+        count: 1
+      - name: mr-hint-item-chem-locker
+        prototypes: [ LockerChemistry ]
+        count: 1
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 2
+  color: "#D9534F"
+  icon:
+    entity: ChemMaster
+  money: 7500
+  spawns:
+  - MRKitChemistry
+  - LockerChemistryFilled
+  - CrateMaterialSteel # MR. For the task conditions.
+  rooms:
+  - roomType: MRRoomChemistry
+    factor: 1.5
+  requires:
+  - MRRewardSelection
+
+- type: mrConstructionReward
+  id: MRRewardHarvest
+  name: mr-reward-harvest
+  description: mr-reward-harvest-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomHarvest
+      equipment:
+      - name: mr-hint-item-grinder
+        prototypes: [ KitchenReagentGrinder ]
+        count: 2
+      - name: mr-hint-item-table
+        prototypes: [ TableBase ]
+        count: 4
+  roomType: MRRoomHarvest # MR. Hint task "build the room" checks this room type.
+  color: "#E0884F"
+  icon:
+    entity: KitchenReagentGrinder
+  money: 4500
+  spawns:
+  - MRFlatpackKitchenReagentGrinder
+  - MRFlatpackKitchenReagentGrinder
+  - CrateMaterialSteel # MR. For the task conditions.
+
+- type: mrConstructionReward
+  id: MRRewardColdStorageCrops
+  name: mr-reward-cold-storage-crops
+  description: mr-reward-cold-storage-crops-desc
+  tasks: # MR. Hint task until done (DESIGN.md 5.3): beacon + equipment in one room.
+  - name: mr-hint-build-room
+    description: mr-hint-build-room-desc
+    conditions:
+    - !type:MRHintRoomCondition
+      roomType: MRRoomColdStorage
+      equipment:
+      - name: mr-hint-item-freezer
+        prototypes: [ LockerFreezer ]
+        count: 2
+      - name: mr-hint-item-freezer-crate
+        prototypes: [ CrateFreezer ]
+        count: 1
+  roomType: MRRoomColdStorage # MR. Hint task "build the room" checks this room type.
+  color: "#4FB7E0"
+  icon:
+    entity: LockerFreezer
+  money: 6500
+  spawns:
+  - MRKitColdStorage
+  rooms:
+  - roomType: MRRoomColdStorage
+    factor: 1.5
+  requires:
+  - MRRewardHarvest

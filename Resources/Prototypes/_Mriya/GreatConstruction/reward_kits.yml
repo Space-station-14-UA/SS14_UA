@@ -1,0 +1,820 @@
+# MR. Reward kits of the "Great Construction" mode: a crate of flatpacks for the rooms of a milestone.
+# Flatpacks are unpacked with a multitool. They hold things players cannot build on the starter station:
+# map-only items (vending machines, sinks, lockers) and machines whose boards need a lathe.
+# Contents are data: change them freely after the play-test.
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineBooze
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок автомата з алкоголем
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineBooze
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineCigs
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок автомата з цигарками
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineCigs
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackBoozeDispenserEmpty
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок роздавача алкоголю
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: BoozeDispenserEmpty
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackSodaDispenserEmpty
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок роздавача газованки
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: SodaDispenserEmpty
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackKitchenMicrowave
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок мікрохвильовки
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: KitchenMicrowave
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackKitchenReagentGrinder
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок подрібнювача
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: KitchenReagentGrinder
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackKitchenElectricGrill
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок електрогриля
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: KitchenElectricGrill
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackAutolathe
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок автолата
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: Autolathe
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackSeedExtractor
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок екстрактора насіння
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: SeedExtractor
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineSeedsUnlocked
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок автомата з насінням
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineSeedsUnlocked
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineNutri
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок автомата з добривами
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineNutri
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackWaterTankHighCapacity
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок великого бака з водою
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: WaterTankHighCapacity
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackSMESBasic
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок СМЕС
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: SMESBasic
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackSubstationBasic
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок підстанції
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: SubstationBasic
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackTelecomServerFilled
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок телекомунікаційного сервера
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: TelecomServerFilled
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackBiogenerator
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок біогенератора
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: Biogenerator
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineGames
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок автомата з іграми
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineGames
+
+# MR. Stage C: equipment of new rooms that cannot be built or bought on the starter station.
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackRecycler
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок переробника
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: Recycler
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackChemDispenserEmpty
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок хімічного роздавача
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: ChemDispenserEmpty
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackChemMaster
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок ХімМайстра
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: ChemMaster
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackProtolathe
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок протолата
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: Protolathe
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackCircuitImprinter
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок принтера плат
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: CircuitImprinter
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackLockerFreezer
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок морозильної шафи
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: LockerFreezer
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitChemistry
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: набір для хімлабораторії
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку — пакунки обладнання для нових кімнат.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackChemDispenserEmpty
+    - id: MRFlatpackChemMaster
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitColdStorage
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: набір для холодного складу
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку — пакунки обладнання для нових кімнат.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackLockerFreezer
+      amount: 2
+
+# MR. Version 2 (DESIGN.md 5.2): flatpacks of things that are only on maps or need a lathe board.
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackCutterMachine
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок плиткоріз
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: CutterMachine
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackResearchAndDevelopmentServer
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок сервер НВ
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: ResearchAndDevelopmentServer
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackComputerResearchAndDevelopment
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок консоль досліджень
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: ComputerResearchAndDevelopment
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackComputerAnalysisConsole
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок консоль аналізу артефактів
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: ComputerAnalysisConsole
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackComputerMassMedia
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок консоль мас-медіа
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: ComputerMassMedia
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineClothing
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок автомат з одягом
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineClothing
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineWinter
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок автомат з теплим одягом
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineWinter
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineTheater
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок автомат ТеатрМат
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineTheater
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineChapel
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок автомат капелана
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineChapel
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineCoffee
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок автомат гарячих напоїв
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineCoffee
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineCola
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок автомат з напоями
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineCola
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineSnack
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок автомат із закусками
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineSnack
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineDiscount
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок автомат «Закуски Дена»
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineDiscount
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineSovietSoda
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок автомат з газованою водою
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineSovietSoda
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackVendingMachineDonut
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок автомат з пончиками
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: VendingMachineDonut
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackMorgue
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок камери моргу
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: Morgue
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackCrematorium
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок крематорію
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: Crematorium
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackBiomassReclaimer
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок утилізатора біомаси
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: BiomassReclaimer
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackBiofabricator
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок біофабрикатора
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: Biofabricator
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackKitchenSpike
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок м'ясного гака
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: KitchenSpike
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackTegCenter
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок термоелектричного генератора
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: TegCenter
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackTegCirculator
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок циркулятора
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: TegCirculator
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackStationAnchor
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок якоря станції
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: StationAnchor
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackGasThermoMachineFreezer
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок морозильної камери
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: GasThermoMachineFreezer
+
+# MR. Version 2 kits: crates with the items of one reward.
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitCleaning
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: набір прибиральника
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: AdvMopItem
+    - id: LightReplacer
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitDecorWorkshop
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: набір декоратора
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackCutterMachine
+    - id: SprayPainter
+      amount: 2
+    - id: SprayPainterAmmo
+      amount: 2
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitMedkits
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: набір аптечок
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MedkitFilled
+    - id: MedkitBruteFilled
+    - id: MedkitBurnFilled
+    - id: MedkitToxinFilled
+    - id: MedkitOxygenFilled
+    - id: MedkitRadiationFilled
+    - id: MedkitAdvancedFilled
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitMedBeds
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: матеріали на 2 лікарняні ліжка
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: SheetPlasteel1
+      amount: 4
+    - id: MaterialDurathread1
+      amount: 4
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitScienceLab
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: набір наукового блоку
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackResearchAndDevelopmentServer
+    - id: MRFlatpackComputerResearchAndDevelopment
+    - id: MRFlatpackComputerAnalysisConsole
+    - id: MRFlatpackCircuitImprinter
+    - id: MRFlatpackAutolathe
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitVending5
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: набір з 5 автоматів
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackVendingMachineCola
+    - id: MRFlatpackVendingMachineSnack
+    - id: MRFlatpackVendingMachineCoffee
+    - id: MRFlatpackVendingMachineCigs
+    - id: MRFlatpackVendingMachineDiscount
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitVending7
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: набір з 7 автоматів
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackVendingMachineCola
+    - id: MRFlatpackVendingMachineSnack
+    - id: MRFlatpackVendingMachineCoffee
+    - id: MRFlatpackVendingMachineCigs
+    - id: MRFlatpackVendingMachineDiscount
+    - id: MRFlatpackVendingMachineSovietSoda
+    - id: MRFlatpackVendingMachineDonut
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitVendingRestock
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: поповнення для автоматів
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: VendingMachineRestockRobustSoftdrinks
+    - id: VendingMachineRestockGetmoreChocolateCorp
+    - id: VendingMachineRestockHotDrinks
+    - id: VendingMachineRestockSmokes
+    - id: VendingMachineRestockDiscountDans
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitBarV2
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: набір для бару
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackBoozeDispenserEmpty
+    - id: MRFlatpackSodaDispenserEmpty
+    - id: MRFlatpackVendingMachineBooze
+    - id: MRFlatpackVendingMachineClothing
+    - id: ClothingUniformJumpsuitBartender
+      amount: 2
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitCafe
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: набір для кафе
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MicrowaveMachineCircuitboard
+      amount: 2
+    - id: MRFlatpackKitchenReagentGrinder
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitKitchenV2
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: набір для кухні
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackKitchenElectricGrill
+    - id: MRFlatpackKitchenMicrowave
+    - id: MRFlatpackKitchenReagentGrinder
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitTheaterV2
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: набір для театру
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackVendingMachineClothing
+    - id: MRFlatpackVendingMachineWinter
+    - id: MRFlatpackVendingMachineTheater
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitJournalist
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: набір журналіста
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackComputerMassMedia
+    - id: ClothingUniformJumpsuitJournalist
+    - id: ClothingUniformJumpsuitReporter
+    - id: ClothingHeadHatFedoraBrown
+    - id: BoxFolderBlue
+      amount: 2
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitRepair
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: ремонтний набір
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: Welder
+      amount: 2
+    - id: ClothingOuterHardsuitEVA
+      amount: 2
+    - id: ClothingHeadHelmetEVA
+      amount: 2
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitEmergency
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: аварійний набір
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: FireExtinguisher
+      amount: 4
+    - id: BoxLightMixed
+      amount: 2
+    - id: SheetSteel10
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitSalvageV2
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: набір для утилізаційного цеху
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MRFlatpackRecycler
+    - id: ConveyorBeltAssembly
+      amount: 6
+    - id: TwoWayLever
+
+- type: entity
+  parent: CrateGenericSteel
+  id: MRKitFirelocks
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: плати протипожежних дверей
+  suffix: Велике будівництво
+  description: Нагорода Будівельного управління за сходинку.
+  components:
+  - type: StorageFill
+    contents:
+    - id: FirelockElectronics
+      amount: 4
+
+# MR. Lockers of the theatre roles with their clothes (the game has only empty ones).
+
+- type: entity
+  parent: LockerClown
+  id: MRLockerClownFilled
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  suffix: Велике будівництво, заповнена
+  components:
+  - type: StorageFill
+    contents:
+    - id: ClothingUniformJumpsuitClown
+    - id: ClothingShoesClown
+    - id: ClothingMaskClown
+    - id: ClothingBackpackClown
+    - id: BikeHorn
+
+- type: entity
+  parent: LockerMime
+  id: MRLockerMimeFilled
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  suffix: Велике будівництво, заповнена
+  components:
+  - type: StorageFill
+    contents:
+    - id: ClothingUniformJumpsuitMime
+    - id: ClothingMaskMime
+    - id: ClothingHeadHatMimesoft
+    - id: ClothingBackpackMime
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackArtifactAnalyzer # MR. Science kit: the artifact scanner of the task.
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок сканер артефактів
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: MachineArtifactAnalyzer
+
+- type: entity
+  parent: BaseFlatpack
+  id: MRFlatpackComputerSolarControl # MR. Solar panels: the control console of the task.
+  categories: [ HideSpawnMenu ] # MR. Reward kits are given by the terminal, not spawned by hand.
+  name: пакунок пульт керування сонячними панелями
+  description: Пакунок Будівельного управління. Розгорніть його мультитулом там, де хочете поставити річ.
+  components:
+  - type: Flatpack
+    entity: ComputerSolarControl
